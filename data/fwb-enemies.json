@@ -62,6 +62,7 @@
         5
       ]
     },
+    "drawDist": 24,
     "farAI": {
       "dist": 40,
       "interval": 0.25

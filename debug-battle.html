@@ -177,12 +177,13 @@ const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261128b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128b';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128c';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
 app.setCanvasFillMode(FILLMODE_FILL_WINDOW); app.setCanvasResolution(RESOLUTION_AUTO);
-app.graphicsDevice.maxPixelRatio = Math.min(2, devicePixelRatio || 1);
+const DR = { max: Math.min(1.5, devicePixelRatio || 1), r: Math.min(1.5, devicePixelRatio || 1), t: 0, n: 0, good: 0 };   // 解像度の 自動調整
+app.graphicsDevice.maxPixelRatio = DR.r;
 addEventListener('resize', () => app.resizeCanvas());
 app.scene.ambientLight = new Color(.55, .58, .64);
 app.start();
@@ -1391,6 +1392,14 @@ let fpsT = 0, fpsN = 0;
 app.on('update', (rdt) => {
   const dt = Math.min(rdt, 1 / 20); now += dt;
   fpsT += rdt; fpsN++; if (fpsT > .5) { $('vFps').textContent = (fpsN / fpsT).toFixed(0); fpsT = 0; fpsN = 0; }
+  // 重いときは 自動で 画面の きめこまかさを 下げる（FPS が もどったら 上げる）
+  DR.t += rdt; DR.n++;
+  if (DR.t > 1) {
+    const fps = DR.n / DR.t, gd = app.graphicsDevice; DR.t = 0; DR.n = 0;
+    if (fps < 45 && DR.r > .6) { DR.r = Math.max(.6, DR.r - (fps < 30 ? .25 : .15)); gd.maxPixelRatio = DR.r; app.resizeCanvas(); DR.good = 0; }
+    else if (fps > 57 && DR.r < DR.max && ++DR.good >= 4) { DR.r = Math.min(DR.max, DR.r + .1); gd.maxPixelRatio = DR.r; app.resizeCanvas(); DR.good = 0; }
+    if (DR.r < .9 && sun.light.shadowResolution > 1024) sun.light.shadowResolution = 1024;
+  }
   // ヒットストップ中は キャラと敵の時間を止める（エフェクトは動く）
   let gdt = dt; if (hitstop > 0) { hitstop -= dt; gdt = 0; }
   hero.anim.speed = gdt > 0 ? animSpeed : 0;
