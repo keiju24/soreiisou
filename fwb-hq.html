@@ -644,12 +644,14 @@ const BOSSES = [
   { key: 'chinta', name: '朕太', desc: '声の攻撃で、こちらの攻撃とスキルを封じてくる。', mats: ['録音テープ', '朕太のマイク', '黄金のマイク'], draw: ['tape', 'mic', 'mic'] },
   { key: 'ichigo', name: 'いちご', desc: '二刀流の連続斬り。', mats: ['いちごのヘタ', '練乳', '宝石いちご'], draw: ['stem', 'milk', 'berry'] },
   { key: 'unko', name: 'うんこいちご', desc: '毒の沼を広げて、足場をせまくしてくる。', mats: ['謎の結晶', '茶色いかけら', '金のうんこ'], draw: ['crystal', 'shard', 'poop'] },
+  { key: 'sensei', name: 'シンメトリ仙生', desc: '左右対称を 愛する 先生の 大ブスイ。鏡写しの 攻撃と 鬼火を つかう。ダウンさせると 頭が ねらえる。', mats: ['仙生の眼鏡', '対称の帽子', '鏡写しの魂'], draw: ['screen', 'tape', 'crystal'] },
   { key: 'kenshin', name: 'Kenshin', desc: '砲台やバリアを置いて守りを固める。設置物を先に壊そう。', mats: ['ネジ', '歯車', '試作コア'], draw: ['screw', 'gear', 'core'] },
 ];
 // 素材の id は「敵のキー＋レア度」。ボスは b_ をつける
 const MATS = {};
 ENEMIES.forEach(e => e.mats.forEach((n, i) => MATS[e.key + (i + 1)] = { id: e.key + (i + 1), name: n, r: i + 1, src: e.name, draw: e.draw[i] }));
 BOSSES.forEach(e => e.mats.forEach((n, i) => MATS['b_' + e.key + (i + 1)] = { id: 'b_' + e.key + (i + 1), name: n, r: i + 1, src: e.name + '（ボス）', draw: e.draw[i] }));
+MATS.b_sensei4 = { id: 'b_sensei4', name: '完全対称の結晶', r: 3, src: 'シンメトリ仙生（ボス）', draw: 'crystal' };   // 超レア
 MATS.x_evo = { id: 'x_evo', name: '進化の玉', r: 3, src: '合成でつくる・ガシャ・ボス', draw: 'evo' };   // 隊員の進化に使う
 
 // ---- 装備（1人1つ。★1〜★3、＋0〜＋5） ----
@@ -715,6 +717,7 @@ const QUESTS = [
   { key: 'q2', name: '商店街の暴走ランナー', diff: 'ふつう', lv: 15, boss: 'henry', area: '商店街', desc: '商店街をヘンリーが超高速で走り回っている。止まったところをねらえ。', reward: 1500 },
   { key: 'q3', name: '雨の横丁の紳士', diff: 'むずかしい', lv: 30, boss: 'kotan', area: '横丁', desc: '傘をさした紳士が、通行人にマナーを説いてまわっている。', reward: 3000 },
   { key: 'q4', name: '深夜のカラオケさわぎ', diff: 'むずかしい', lv: 45, boss: 'chinta', area: '繁華街', desc: '朕太の歌声で、繁華街の風情が吹き飛びそうだ。', reward: 5000 },
+  { key: 'q6', name: 'シンメトリ仙生を追え！', diff: 'げきむず', lv: 40, boss: 'sensei', area: '風見ニュータウン→小学校', goal: 'シンメトリ仙生を倒せ！', mission: 'sensei', desc: '左右対称を 愛する 大ブスイが 街を 見回っている。見つけ出して 戦い、逃げたら 小学校まで 追いかけろ！', reward: 7000 },
   { key: 'q5', name: 'いちご畑の二刀流', diff: 'げきむず', lv: 60, boss: 'ichigo', area: 'いちご畑', desc: '二刀流のいちごが畑を荒らしている。', reward: 8000 },
 ];
 const COMMENTS = ['よろしくお願いします', '初心者歓迎', '素材集め', 'のんびり', '上級者向け', 'クリア目的'];
@@ -857,6 +860,8 @@ const icSk = (i, role, size = 30) => `<img class="ic" style="width:${size}px;hei
 //  Esc / M で Hu-jo Pad（隊員用端末）を開く
 // =====================================================================
 const F = {};                                   // 顔の画像（window.FACES から読みこむ）
+const QBOSS = { sensei: { key: 'sensei', name: 'シンメトリ仙生', img: 'SENSEI' } };   // 隊員ではない ボス（顔は img/）
+const bossOf = (k) => crewByKey[k] || QBOSS[k];
 const INK = '#1d1b19';
 const JP = '"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","WenQuanYi Zen Hei",sans-serif';
 // ---------------------------------------------------------------------
@@ -2013,6 +2018,7 @@ function startGame() {
 tcv.addEventListener('click', startGame);
 async function boot() {
   await Promise.all(Object.keys(window.FACES).map(k => new Promise(res => { const im = new Image(); im.onload = res; im.onerror = res; im.src = window.FACES[k]; F[k] = im; })));
+  await new Promise(res => { const im = new Image(); im.onload = res; im.onerror = res; im.src = 'img/sensei_face.png'; F.SENSEI = im; });
   build1F(); furnNoCol = false; build2F(); furnNoCol = false; buildRoof(); furnNoCol = false; stairs(); stairs2(); root = app.root;
   await useHqModel();
   await Promise.all([loadGachaData(), loadGlbModels()]);
@@ -2339,7 +2345,7 @@ function whoPanel(key, o = {}) {
       <div class="moves">${c.moves.map((m, i) => `<div class="mv">${icSk(i, c.role, 28)}<span class="t">${MOVE_TYPES[i]}</span>${m}<span class="lv">Lv${ml}</span></div>`).join('')}</div>
     </div></div>`;
 }
-const faceImg = (key, size, lock) => `<span class="face${lock ? ' lock' : ''}" style="width:${size}px;height:${size}px"><img src="${F[crewByKey[key].img].src}"></span>`;
+const faceImg = (key, size, lock) => `<span class="face${lock ? ' lock' : ''}" style="width:${size}px;height:${size}px"><img src="${F[bossOf(key).img].src}"></span>`;
 const roleTag = (r) => `<span class="role" style="background:${ROLE[r][1]}">${r}</span>`;
 const B = (act, label, key = '', cls = '') => `<button class="btn ${cls}" data-act="${act}">${key ? `<span class="key">${key}</span>` : ''}${label}</button>`;
 const charStep = (cur, d) => { const L = ownedCrew(), i = L.findIndex(c => c.key === cur); return L[(i + d + L.length) % L.length].key; };
@@ -2803,7 +2809,7 @@ SCREENS.zukan = () => {
     left = list.map((e, i) => { const ok = save.seen[pre + e.key]; return `<div class="row ${i === Z.sel ? 'on' : ''} ${ok ? '' : 'unk'}" data-act="zkSel:${i}"><span class="mono" style="width:50px">No.${String(i + 1).padStart(2, '0')}</span><b>${ok ? e.name : '？？？'}</b><span class="mono" style="margin-left:auto">${ok ? '討伐 ' + ok : '未調査'}</span></div>`; }).join('');
     const e = list[Z.sel], ok = save.seen[pre + e.key];
     right = `<div style="display:grid;grid-template-columns:190px 1fr;gap:14px">
-        <div class="photo">${tab === 1 && ok ? `<img src="${F[crewByKey[e.key].img].src}" style="filter:grayscale(1) sepia(1) hue-rotate(40deg) saturate(2)">` : '<span>？</span>'}${ok ? '<span class="stamp">調査済</span>' : ''}</div>
+        <div class="photo">${tab === 1 && ok ? `<img src="${F[bossOf(e.key).img].src}" style="filter:grayscale(1) sepia(1) hue-rotate(40deg) saturate(2)">` : '<span>？</span>'}${ok ? '<span class="stamp">調査済</span>' : ''}</div>
         <div><div class="h3">No.${String(Z.sel + 1).padStart(2, '0')} ${ok ? e.name : '？？？'}</div>
           <div class="b15">${ok ? (tab === 0 ? '出現：' + e.where + '　／　' : 'ボス　／　') + '討伐数 ' + ok : 'まだ出会っていません'}</div>
           <p class="small" style="font-size:14px;line-height:1.6">${ok ? e.desc : '出動して倒すと、くわしい情報が記録されます。'}</p></div></div>
@@ -3014,15 +3020,15 @@ SCREENS.dispatch = () => {
 };
 // ---- ミッションをえらぶ（左：くわしい内容、右：一覧） ----
 function msDetail(i) {
-  const q = QUESTS[i], boss = crewByKey[q.boss], done = (save.cleared || {})[q.key];
+  const q = QUESTS[i], boss = bossOf(q.boss), done = (save.cleared || {})[q.key];
   return `<div class="mshead"><b>${q.name}</b><span class="drec"><small>おすすめ<br>レベル</small>Lv ${q.lv}</span></div>
     <div class="msbody">
       <div class="msboss"><img src="${F[boss.img].src}"><span class="stamp">${done ? 'クリア済' : 'ブスイ反応'}</span></div>
       <div class="msinfo">
-        <div class="mf wide"><small>もくてき</small><b>${boss.name}を正気にもどせ！</b></div>
+        <div class="mf wide"><small>もくてき</small><b>${q.goal || boss.name + 'を正気にもどせ！'}</b></div>
         <div class="mf"><small>ばしょ</small><b>${q.area}</b></div>
         <div class="mf"><small>ランク</small><b>${'★'.repeat(RANK_OF[q.diff] || 1)}　${q.diff}</b></div>
-        <div class="mf"><small>制限時間</small><b>${mmss(BT_TIME)}</b></div>
+        <div class="mf"><small>制限時間</small><b>${mmss(q.mission === 'sensei' ? 900 : BT_TIME)}</b></div>
         <div class="mf"><small>クリア報酬</small><b><span class="coin"></span> ${fmt(q.reward)}</b></div>
       </div></div>
     <div class="msdesc">${q.desc}</div>`;
@@ -4676,7 +4682,7 @@ const kzInArena = (p) => p.x > KZ.arena[0][0] && p.x < KZ.arena[1][0] && p.z > K
 function startSortie(q) {
   if (NET.on) { showTalk('救急車', 'オンラインでの出動は、次のアップデートで遊べるようになる。いまは、ひとりで出動しよう（マルチ募集をとじてから乗ってね）。'); return; }
   se('cdgo1', .5); save.quest = q.key; writeSave(); saveTimer = 1e9;
-  fade(() => { location.href = `debug-battle.html?map=kazami&mission=kazami&slot=${SLOT}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}`; });
+  fade(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}`; });
 }
 // 出動から もどったとき：報酬（朕銭・素材・アイテム）を セーブに入れて、結果を見せる
 function applyBattleResult() {

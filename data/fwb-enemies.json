@@ -152,6 +152,14 @@
         1,
         1
       ]
+    },
+    "dark": {
+      "name": "闇",
+      "color": [
+        0.6,
+        0.3,
+        1
+      ]
     }
   },
   "skills": {
@@ -1101,6 +1109,151 @@
         "max": 2.3,
         "weight": 10
       }
+    },
+    "s_fist": {
+      "name": "左右対称拳",
+      "kind": "s_fist",
+      "stat": "chi",
+      "power": 120,
+      "range": 4,
+      "angle": 140,
+      "windup": 0.65,
+      "lockAt": 0.5,
+      "active": 0.2,
+      "recovery": 0.9,
+      "cooldown": 3,
+      "knockP": 1.2,
+      "react": "knockback",
+      "hitstop": 0.08,
+      "dist": "near",
+      "weight": 4
+    },
+    "s_volley": {
+      "name": "六連鬼火授業",
+      "kind": "s_volley",
+      "stat": "you",
+      "power": 55,
+      "speed": 6,
+      "range": 18,
+      "radius": 0.45,
+      "windup": 0.8,
+      "interval": 0.25,
+      "pairs": 3,
+      "recovery": 0.7,
+      "cooldown": 8,
+      "curve": 2.2,
+      "curveLen": 10,
+      "react": "heavy",
+      "dist": [
+        "mid",
+        "far"
+      ],
+      "weight": 3
+    },
+    "s_press": {
+      "name": "仙生プレス",
+      "kind": "s_press",
+      "stat": "chi",
+      "power": 180,
+      "radius": 4,
+      "rise": 3,
+      "windup": 1.2,
+      "lockAt": 0.7,
+      "fall": 0.3,
+      "active": 0.2,
+      "recovery": 1.5,
+      "cooldown": 10,
+      "knockP": 1.5,
+      "react": "knockback",
+      "shake": 0.45,
+      "hitstop": 0.1,
+      "dist": "near",
+      "weight": 2
+    },
+    "s_mirror": {
+      "name": "鏡写しの刑",
+      "kind": "s_mirror",
+      "stat": "you",
+      "power": 150,
+      "radius": 2,
+      "windup": 1.4,
+      "active": 0.2,
+      "recovery": 0.8,
+      "cooldown": 12,
+      "knockP": 1.0,
+      "react": "knockback",
+      "dist": "mid",
+      "weight": 3
+    },
+    "s_clone": {
+      "name": "分身授業",
+      "kind": "s_clone",
+      "count": 2,
+      "life": 15,
+      "windup": 1.0,
+      "recovery": 1.0,
+      "cooldown": 25,
+      "dist": "mid",
+      "weight": 2
+    },
+    "s_beam": {
+      "name": "説教光線",
+      "kind": "s_beam",
+      "stat": "you",
+      "power": 200,
+      "range": 18,
+      "width": 2.5,
+      "windup": 1.5,
+      "lockAt": 1.0,
+      "active": 0.8,
+      "recovery": 1.2,
+      "cooldown": 15,
+      "knockP": 1.5,
+      "react": "knockback",
+      "hitstop": 0.1,
+      "dist": "far",
+      "weight": 3
+    },
+    "s_reverse": {
+      "name": "反転授業",
+      "kind": "s_reverse",
+      "radius": 6,
+      "time": 3,
+      "windup": 1.5,
+      "active": 0.2,
+      "recovery": 1.0,
+      "cooldown": 25,
+      "dist": "near",
+      "weight": 2
+    },
+    "s_ult": {
+      "name": "究極奥義・完全シンメトリー",
+      "kind": "s_ult",
+      "stat": "you",
+      "power": 350,
+      "windup": 3,
+      "active": 0.5,
+      "recovery": 3,
+      "cooldown": 45,
+      "cols": 8,
+      "rows": 5,
+      "knockP": 2,
+      "react": "knockback",
+      "hitstop": 0.12,
+      "dist": "any",
+      "weight": 3
+    },
+    "c_shot": {
+      "name": "分身の鬼火",
+      "stat": "you",
+      "power": 60,
+      "speed": 6,
+      "range": 14,
+      "radius": 0.4,
+      "windup": 0.8,
+      "recovery": 0.6,
+      "cooldown": 3.5,
+      "react": "light"
     }
   },
   "types": {
@@ -1927,6 +2080,279 @@
           0.6
         ]
       }
+    },
+    "sensei": {
+      "name": "シンメトリ仙生",
+      "role": "boss",
+      "glb": "sensei",
+      "ai": "sensei",
+      "height": 4.5,
+      "modelBase": 0.0,
+      "modelHeight": 4.93,
+      "hp": 8000,
+      "chi": 180,
+      "you": 220,
+      "mam": 150,
+      "speed": 1.5,
+      "chaseSpeed": 2.5,
+      "turn": 120,
+      "collider": 1.2,
+      "poise": 160,
+      "size": "boss",
+      "element": "dark",
+      "weak": [
+        "light"
+      ],
+      "resist": [],
+      "dmgMul": 0.4,
+      "orbs": [
+        250,
+        400
+      ],
+      "drops": [
+        {
+          "item": "b_sensei1",
+          "p": 1
+        },
+        {
+          "item": "b_sensei2",
+          "p": 0.6
+        },
+        {
+          "item": "b_sensei3",
+          "p": 0.1
+        },
+        {
+          "item": "b_sensei4",
+          "p": 0.03
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "胴体",
+          "part": "body",
+          "p0": [
+            0,
+            2.2,
+            0
+          ],
+          "p1": [
+            0,
+            3.2,
+            0
+          ],
+          "r": 1.15
+        },
+        {
+          "name": "頭",
+          "part": "head",
+          "p0": [
+            0,
+            4.1,
+            0
+          ],
+          "r": 0.85
+        },
+        {
+          "name": "左腕",
+          "part": "armL",
+          "p0": [
+            0.95,
+            3.0,
+            0.85
+          ],
+          "r": 0.5
+        },
+        {
+          "name": "右腕",
+          "part": "armR",
+          "p0": [
+            -0.95,
+            3.0,
+            0.85
+          ],
+          "r": 0.5
+        },
+        {
+          "name": "霊体",
+          "part": "tail",
+          "p0": [
+            0,
+            0.3,
+            0
+          ],
+          "p1": [
+            0,
+            1.8,
+            0
+          ],
+          "r": 1.0
+        }
+      ],
+      "parts": {
+        "head": {
+          "mul": 1.25
+        },
+        "body": {
+          "mul": 1
+        },
+        "armL": {
+          "mul": 1
+        },
+        "armR": {
+          "mul": 1
+        },
+        "tail": {
+          "mul": 1
+        }
+      },
+      "down": {
+        "time": 4,
+        "getup": 1,
+        "mul": 1.3,
+        "immune": 8
+      },
+      "phases": [
+        {
+          "hp": 1,
+          "skills": []
+        }
+      ],
+      "sensei": {
+        "_説明": "長さ・速さは 身長1m のときの値（U 倍）。phases は 形態（第一戦目は 0、第二戦目は 1→2）",
+        "float": 0.6,
+        "bob": 0.12,
+        "period": 2.8,
+        "patrolSpeed": 1.5,
+        "flee": 5.5,
+        "floor": 0.6,
+        "leash": 40,
+        "lose": 6,
+        "detect": {
+          "range": 12,
+          "angle": 140,
+          "near": 3
+        },
+        "wait": [
+          2,
+          5
+        ],
+        "points": [
+          8,
+          15
+        ],
+        "range": {
+          "near": 5,
+          "far": 10
+        },
+        "rest": [
+          0.4,
+          0.8
+        ],
+        "phases": [
+          {
+            "name": "通常授業",
+            "skills": [
+              "s_fist",
+              "s_volley",
+              "s_press"
+            ],
+            "atkSpeed": 1.0,
+            "recMul": 1.0,
+            "flame": 1.0
+          },
+          {
+            "name": "怒りの補習",
+            "hp": 0.6,
+            "skills": [
+              "s_fist",
+              "s_volley",
+              "s_press",
+              "s_mirror",
+              "s_clone",
+              "s_beam"
+            ],
+            "atkSpeed": 1.1,
+            "recMul": 1.0,
+            "flame": 1.2
+          },
+          {
+            "name": "完全対称",
+            "hp": 0.3,
+            "skills": [
+              "s_fist",
+              "s_volley",
+              "s_press",
+              "s_mirror",
+              "s_clone",
+              "s_beam",
+              "s_reverse",
+              "s_ult"
+            ],
+            "atkSpeed": 1.2,
+            "recMul": 0.85,
+            "flame": 1.5
+          }
+        ]
+      }
+    },
+    "sensei_clone": {
+      "name": "仙生の分身",
+      "role": "ranged",
+      "glb": "sensei",
+      "ai": "senseiClone",
+      "clone": true,
+      "height": 2.6,
+      "modelBase": 0.0,
+      "modelHeight": 4.93,
+      "hp": 250,
+      "chi": 80,
+      "you": 120,
+      "mam": 40,
+      "speed": 2.4,
+      "turn": 240,
+      "collider": 0.7,
+      "poise": 30,
+      "size": "small",
+      "element": "dark",
+      "weak": [
+        "light"
+      ],
+      "resist": [],
+      "dmgMul": 0.45,
+      "orbs": [
+        0,
+        0
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.8,
+            0
+          ],
+          "p1": [
+            0,
+            2.3,
+            0
+          ],
+          "r": 0.75
+        }
+      ],
+      "skills": [
+        "c_shot"
+      ],
+      "sensei": {
+        "float": 0.35,
+        "bob": 0.1,
+        "period": 2.4,
+        "phases": [
+          {
+            "flame": 0.9
+          }
+        ]
+      }
     }
   },
   "variants": {
@@ -2044,6 +2470,44 @@
         1,
         0.9,
         0.6
+      ],
+      "rare": true,
+      "mat": true
+    },
+    "b_sensei1": {
+      "name": "仙生の眼鏡",
+      "color": [
+        0.3,
+        0.2,
+        0.4
+      ],
+      "mat": true
+    },
+    "b_sensei2": {
+      "name": "対称の帽子",
+      "color": [
+        0.3,
+        0.1,
+        0.5
+      ],
+      "mat": true
+    },
+    "b_sensei3": {
+      "name": "鏡写しの魂",
+      "color": [
+        0.8,
+        0.5,
+        1
+      ],
+      "rare": true,
+      "mat": true
+    },
+    "b_sensei4": {
+      "name": "完全対称の結晶",
+      "color": [
+        1,
+        0.8,
+        1
       ],
       "rare": true,
       "mat": true
@@ -2346,6 +2810,188 @@
           "placed": true
         }
       ]
+    },
+    "sensei": {
+      "name": "シンメトリ仙生を追え！",
+      "type": "sensei",
+      "start": [
+        150,
+        462
+      ],
+      "timeLimit": 900,
+      "_座標": "地図の 画像の ピクセル（kazami_layout.py と 同じ）",
+      "groups": [
+        {
+          "area": "夕凪坂の道",
+          "at": [
+            250,
+            462
+          ],
+          "list": [
+            "mimawari",
+            "mimawari"
+          ],
+          "placed": true
+        },
+        {
+          "area": "まる福マート",
+          "at": [
+            515,
+            672
+          ],
+          "list": [
+            "melee",
+            "mimawari"
+          ],
+          "placed": true
+        },
+        {
+          "area": "水路ぞいの道",
+          "at": [
+            452,
+            866
+          ],
+          "list": [
+            "mimawari",
+            "melee"
+          ],
+          "placed": true
+        },
+        {
+          "area": "南の商店街",
+          "at": [
+            650,
+            1066
+          ],
+          "list": [
+            "mimawari",
+            "ranged"
+          ],
+          "placed": true
+        },
+        {
+          "area": "東通り",
+          "at": [
+            1012,
+            950
+          ],
+          "list": [
+            "mimawari",
+            "mimawari"
+          ],
+          "placed": true
+        }
+      ],
+      "sensei": {
+        "type": "sensei",
+        "patrol": [
+          [
+            315,
+            560
+          ],
+          [
+            515,
+            672
+          ],
+          [
+            622,
+            612
+          ],
+          [
+            452,
+            866
+          ],
+          [
+            725,
+            800
+          ],
+          [
+            578,
+            940
+          ],
+          [
+            650,
+            1066
+          ],
+          [
+            520,
+            1226
+          ],
+          [
+            1012,
+            950
+          ],
+          [
+            600,
+            575
+          ],
+          [
+            470,
+            700
+          ],
+          [
+            700,
+            1030
+          ],
+          [
+            282,
+            505
+          ],
+          [
+            205,
+            765
+          ],
+          [
+            880,
+            880
+          ],
+          [
+            760,
+            700
+          ],
+          [
+            380,
+            760
+          ],
+          [
+            560,
+            780
+          ]
+        ],
+        "minStartDist": 70,
+        "hintAfter": 60,
+        "arena": [
+          [
+            342,
+            326
+          ],
+          [
+            556,
+            440
+          ]
+        ],
+        "gates": [
+          [
+            320,
+            452,
+            6.2
+          ],
+          [
+            540,
+            452,
+            5.2
+          ],
+          [
+            462,
+            300,
+            5.2
+          ]
+        ],
+        "center": [
+          449,
+          383
+        ]
+      }
     }
   },
   "_collider": "collider と hurtboxes は モデルの大きさ（scale × unit）倍になる"

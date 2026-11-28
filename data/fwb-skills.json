@@ -246,7 +246,7 @@
       "type": "dodge",
       "attr": "なし",
       "icon": "dodge",
-      "cooldown": 5,
+      "cooldown": 2,
       "desc": "入力した方向へ すばやく よける。方向を入れないと うしろへ。とちゅうは 無敵。",
       "anim": {
         "f": "dodge_f",

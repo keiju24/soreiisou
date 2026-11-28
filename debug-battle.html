@@ -92,6 +92,9 @@
   #banner { position: fixed; left: 0; right: 0; top: 24%; text-align: center; pointer-events: none; opacity: 0; }
   #banner span { display: inline-block; padding: 8px 40px; font: 52px 'FWB', sans-serif; color: #ffe04a; -webkit-text-stroke: 8px #2a1a00; paint-order: stroke fill; background: linear-gradient(90deg, transparent, rgba(255, 120, 20, .7) 20%, rgba(255, 120, 20, .7) 80%, transparent); transform: skewX(-8deg); }
   #banner.on { animation: banner 1.4s ease-out forwards; }
+  #banner.long.on { animation: banner 2.6s ease-out forwards; }
+  #line { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); max-width: min(760px, 90vw); padding: 10px 22px 12px; border-radius: 14px; background: rgba(30, 10, 50, .82); border: 3px solid #b48cff; color: #fff; font: 20px/1.5 'FWB', sans-serif; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 9; }
+  #line.on { opacity: 1; } #line b { display: block; font-size: 14px; color: #d8b8ff; }
   @keyframes banner { 0% { opacity: 0; transform: translateX(-60px) scale(1.4); } 12% { opacity: 1; transform: translateX(0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(40px); } }
   #flash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255,255,240,.0) 30%, rgba(255,250,210,1) 100%); opacity: 0; }
   #toast { position: fixed; left: 50%; top: 12%; transform: translateX(-50%); padding: 8px 18px; border-radius: 10px; background: rgba(0, 0, 0, .7); color: #fff; font: 18px 'FWB', sans-serif; opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -149,6 +152,7 @@
 <div class="ov" id="pause"><div class="card"><h2>ポーズ</h2><button id="pBack">つづける</button><br><button id="pShake">画面のゆれ：ON</button><br><button id="pRetire">リタイア</button></div></div>
 <div class="ov" id="result"><div class="card"><h2 id="rTitle">ミッション クリア！</h2><div class="rank" id="rRank">A</div><div id="rRows"></div><button id="rBack">本部に もどる</button><button id="rRetry">もう一度</button></div></div>
 <div id="banner"><span id="bannerTxt"></span></div>
+<div id="line"><b id="lineWho"></b><span id="lineTxt"></span></div>
 <div id="flash"></div>
 <div id="toast"></div>
 <div id="skills"></div>
@@ -176,8 +180,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
-import { setupField } from './lib/fwb-field.mjs?v=20261128b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128e';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { setupField } from './lib/fwb-field.mjs?v=20261128c';
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128f';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
@@ -199,12 +203,13 @@ app.root.addChild(camE);
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
 const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261128c';   // モデルを直したら かえる（古いキャッシュを 使わない）
-const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes] = await Promise.all([
+const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),
   loadAsset(`models/${MAP}.glb?v=${AV}`), loadAsset(`models/${CHAR}.glb?v=${AV}`),
   fetch('data/fwb-enemies.json', { cache: 'no-cache' }).then(r => r.json()),
   loadAsset(`models/mimawari_bukuro.glb?v=${AV}`).catch(() => null),          // 見回り袋（tools/blender/mimawari_build.py）
+  (QS.get('mission') === 'sensei' || QS.has('sensei') ? loadAsset(`models/shinmetori_sensei.glb?v=${AV}`) : Promise.resolve(null)).catch(() => null),   // シンメトリ仙生（tools/blender/shinmetori_build.py）
 ]);
 D = skillsJson; Object.assign(COL, colJson);
 const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
@@ -547,6 +552,7 @@ function inputDir() {
   if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
   if (!ix && !iz) return null;
   if (ES && P.statuses && P.statuses.confuse) { ix = -ix; iz = -iz; }      // こんらん：入力が 逆に
+  if (ES && P.statuses && P.statuses.mirror) ix = -ix;                    // 左右反転（反転授業）：左右だけ
   const l = Math.hypot(ix, iz); ix /= l; iz /= l; const ya = cam.yaw * Math.PI / 180;
   return new Vec3(ix * Math.cos(ya) + iz * Math.sin(ya), 0, -ix * Math.sin(ya) + iz * Math.cos(ya));
 }
@@ -626,13 +632,14 @@ function trySlot(slot) {
   if (!(LOCO.has(P.state) || canCancel())) return;
   if (P.state.startsWith('Attack')) endCombo();
   if (S.type === 'dodge') return startDodge(id);
-  if (S.type === 'charge') { P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('ChargeStart', S.anim.start, .08, clipSpeed(S.anim.start, S.startTime)); fistGlow(true); return; }
-  if (S.type === 'chargeShot') { P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('FireCharge', S.anim.loop, .1); return; }
+  if (S.type === 'charge') { startCooldown(id); P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('ChargeStart', S.anim.start, .08, clipSpeed(S.anim.start, S.startTime)); fistGlow(true); return; }
+  if (S.type === 'chargeShot') { startCooldown(id); P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('FireCharge', S.anim.loop, .1); return; }
   if (S.type === 'single') return startPower(id);
 }
 const mkEvent = (o) => Object.assign({ set: new Set(), started: false, lead: .03 }, o);
 function startStep(i) {
   const S = SK.triple, s = S.steps[i]; P.step = i; P.atk = s; P.buffered = false; P.skill = 'triple';
+  if (i === 0) startCooldown('triple');   // クールタイムは モーションの はじめに（2・3段目は クールタイム中でも 時間内なら つづく）
   setState('Attack' + (i + 1), s.anim, i ? .06 : .08, clipSpeed(s.anim, s.time));
   if (i === 0 || !P.comboTarget || !ES.targetable(P.comboTarget)) P.comboTarget = null;
   const tg = startAssist(s.hitAt, s.range * U, s.advance * U, i === 0 ? 'normal' : 'combo');
@@ -643,18 +650,18 @@ function startStep(i) {
     shape: () => shapes.sector(P.pos, P.face, s.range, s.angle, s.yMin, s.yMax),
     onStart: () => { trail(i === 1 ? 'L' : 'R', s.range, big ? [1, .8, .5] : null); SFX[s.sfx](); if (big) fx('shock', P.pos.clone().add(fwd().mulScalar(s.range * U * .55)).add(new Vec3(0, .8, 0)), { life: FX.trailStrong.time, s0: .4, s1: s.range * U * 1.1, a0: .9, add: true, color: [1, .7, .3] }); } })];
 }
-function endCombo() { if (P.state.startsWith('Attack') || P.skill === 'triple') { startCooldown('triple'); P.skill = null; } P.comboTarget = null; }
+function endCombo() { if (P.state.startsWith('Attack') || P.skill === 'triple') P.skill = null; P.comboTarget = null; }   // クールタイムは 1段目の はじめに
 function startDodge(id) {
   const S = SK[id], d = inputDir();
   if (d) { P.face = Math.atan2(d.x, d.z); P.dir = d.clone(); setState('Dodge', S.anim.f, .05, clipSpeed(S.anim.f, S.time)); }
   else { P.dir = fwd().mulScalar(-1); setState('Dodge', S.anim.b, .05, clipSpeed(S.anim.b, S.time)); }    // 方向なし → うしろへ
-  P.skill = id; P.ghosts = 0; SFX.dodge();
+  P.skill = id; P.ghosts = 0; SFX.dodge(); startCooldown(id);
   fx('dust', P.pos.clone().add(new Vec3(0, .2, 0)), { life: FX.dust.time, s0: FX.dust.size * .6, s1: FX.dust.size * 1.4, a0: FX.dust.alpha });
   const back = P.dir.clone().mulScalar(-1);
   for (let k = 0; k < 3; k++) fx('speed', P.pos.clone().add(new Vec3(0, .5 + k * .3, 0)).add(back.clone().mulScalar(.7)), { life: .2, s0: 1.1, s1: 1.5, a0: .95, mode: 'yaw', yaw: Math.atan2(back.x, back.z) + Math.PI / 2 });
 }
 function startPower(id) {
-  const S = SK[id]; P.skill = id; setState('PowerAttack', S.anim, .08, clipSpeed(S.anim, S.time));
+  const S = SK[id]; P.skill = id; startCooldown(id); setState('PowerAttack', S.anim, .08, clipSpeed(S.anim, S.time));
   startAssist(S.hitAt, S.range * U, S.advance * U, 'strong');
   P.events = [mkEvent({ at: S.hitAt, dur: S.hitDur, power: S.power, stop: S.stop, shake: S.shake, knock: S.knock * U, yokai: S.yokai, hitFx: hitFxStrong,
     shape: () => shapes.sector(P.pos, P.face, S.range, S.angle, S.yMin, S.yMax),
@@ -855,14 +862,14 @@ function playerUpdate(dt) {
     }
     case 'ChargeAttack': {
       rootMove(P.chargeAdv, S.moveFrom, S.moveTo, fwd()); runEvents();
-      if (P.t >= S.attackTime) { startCooldown(P.skill); P.skill = null; setState('Idle', 'idle', .15); }
+      if (P.t >= S.attackTime) { P.skill = null; setState('Idle', 'idle', .15); }
       break;
     }
     case 'PowerAttack': {
       rootMove(S.advance * U, S.moveFrom, S.moveTo, fwd());
       if (P.t < S.hitAt && Math.random() < dt * 30) fx('glow', fistPos('R'), { life: .12, s0: .3 + P.t, s1: .2, a0: .9, add: true, color: [1, .9, .4] });
       runEvents();
-      if (P.t >= S.time) { startCooldown(P.skill); P.skill = null; setState('Idle', 'idle', .15); }
+      if (P.t >= S.time) { P.skill = null; setState('Idle', 'idle', .15); }
       break;
     }
     case 'FireCharge': {
@@ -877,7 +884,7 @@ function playerUpdate(dt) {
     }
     case 'FireAttack': {
       if (!P.fired && P.t >= S.launchAt) { P.fired = true; fxKill('handfire'); P.handFire = null; launchFire(S, P.chargeK); }
-      if (P.t >= S.attackTime) { startCooldown(P.skill); P.skill = null; setState('Idle', 'idle', .15); }
+      if (P.t >= S.attackTime) { P.skill = null; setState('Idle', 'idle', .15); }
       break;
     }
     case 'Dodge': {      // 向きは変えられない。壁・敵の手前で止まる（moveBy）
@@ -885,7 +892,7 @@ function playerUpdate(dt) {
       P.inv = P.t >= S.invFrom && P.t <= inv1;
       rootMove(S.dist * U, S.moveFrom, S.moveTo, P.dir);
       if (P.ghosts < (FX.afterimage.count || 3) && P.t >= .04 + P.ghosts * .07) { afterimage(P.ghosts); P.ghosts++; }
-      if (P.t >= S.time) { P.inv = false; fx('dust', P.pos.clone().add(new Vec3(0, .15, 0)), { life: FX.dust.time * .8, s0: FX.dust.size * .4, s1: FX.dust.size, a0: FX.dust.alpha }); startCooldown(P.skill); P.skill = null; setState('Idle', 'idle', .12); }
+      if (P.t >= S.time) { P.inv = false; fx('dust', P.pos.clone().add(new Vec3(0, .15, 0)), { life: FX.dust.time * .8, s0: FX.dust.size * .4, s1: FX.dust.size, a0: FX.dust.alpha }); P.skill = null; setState('Idle', 'idle', .12); }
       break;
     }
     case 'SpecialAttack': {     // 自由移動・自由な向きかえ なし
@@ -1297,7 +1304,7 @@ function shakeAt(amount, time, at) {        // 画面のゆれ：攻撃の場所
   cam.shake = Math.min(enemyJson.global.shakeMax, Math.max(cam.shake, amount * k)); cam.shakeT = Math.max(cam.shakeT, time);
 }
 ES = createEnemySystem({
-  models: { mimawari: bagRes },
+  models: { mimawari: bagRes, sensei: senseiRes },
   app, U, data: enemyJson, P, enemies, camE, TEX, canvasTex, fx, burst, popNum, toast, screenFlash, numLayer,
   toScreen: (p) => camE.camera.worldToScreen(p),
   collide: (p, r) => { collide(p, r); extraCollide(p, r); }, blocked: (a, b) => blocked(a, b),
@@ -1321,6 +1328,7 @@ function spawnMission() {
   MSTATE.total = (MS.groups || []).reduce((n, g) => n + g.list.length, 0);
 }
 spawnMission();
+if (MS.type === 'sensei') senseiMissionInit();
 // ---- 読みこみ中に 描き方（シェーダー）を ぜんぶ 先に作っておく ----
 // はじめて 見える敵・エフェクト・予告・残像で その場で作ると、そのたびに 一瞬 フリーズするため
 async function prewarm() {
@@ -1335,9 +1343,12 @@ async function prewarm() {
     const t = S.shape && S.shape.type; if (!t || kinds.has(t)) continue; kinds.add(t);
     try { teles.push(ES.showTele(ES.mkShape(S.shape, P.pos.clone().add(new Vec3(0, -50, 0)), 0), 99)); } catch (e) { }
   }
-  const gates = !!(MS.boss && MS.boss.gates); if (gates) closeGates();   // ボス戦の 門も
+  const gates = !!((MS.boss || MS.sensei) && (MS.boss || MS.sensei).gates); if (gates) closeGates();   // ボス戦の 門も
+  let pwClone = null, pwBeam = null;                                                // 仙生：分身（半透明）・光線も
+  if (MS.type === 'sensei') { pwClone = ES.spawn('sensei_clone', P.pos.x, P.pos.z + 6, { silent: true }); if (pwClone) { pwClone.state = 'Idle'; pwClone.spawnScale = 1; } pwBeam = ES.senseiBeam(); pwBeam.enabled = true; pwBeam.setPosition(P.pos.x, 2, P.pos.z + 4); }
   await new Promise(r => { let n = 0; const h = () => { if (++n >= 3) { app.off('frameend', h); r(); } }; app.on('frameend', h); });
   if (gates) openGates();
+  if (pwClone) { pwClone.root.destroy(); pwClone.hpEl.remove(); enemies.splice(enemies.indexOf(pwClone), 1); } if (pwBeam) pwBeam.enabled = false;
   cc.frustumCulling = fc; turned.forEach(e => e.enabled = false); fxs.forEach(f => f.t = f.life); teles.forEach(t => ES.killTele(t));
   paused = false; const L = $('loading'); if (L) L.remove();
 }
@@ -1345,7 +1356,7 @@ prewarm();
 $('mission').classList.toggle('on', !!MS.timeLimit); if (!IS_FIELD) $('mission').style.top = '14px';
 // ---- ボス：エリア（校庭）に 入ると 門が とじて 登場 ----
 function closeGates() {
-  for (const [px, py, w] of MS.boss.gates || []) {
+  for (const [px, py, w] of (MS.boss || MS.sensei).gates || []) {
     const [x, z] = KZW(px, py), e = new Entity(); e.addComponent('render', { type: 'box', material: (() => { const m = new StandardMaterial(); m.diffuse = new Color(0, 0, 0); m.emissive = new Color(.6, .3, 1); m.opacity = .45; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.update(); return m; })(), castShadows: false });
     e.setPosition(x, 1.6, z); e.setLocalScale(w, 3.2, w); app.root.addChild(e); MSTATE.gates.push(e); EXTRA.push([x - w / 2, x + w / 2, z - w / 2, z + w / 2]);
   }
@@ -1357,16 +1368,99 @@ ES.on('boss', (en, ev, ph) => {
   if (ev === 'rage') { $('bossBar').classList.add('rage'); $('bossRage').textContent = 'いかり'; }
   if (ev === 'defeat') { setTimeout(() => $('bossBar').classList.remove('on'), 1500); openGates(); $('bannerTxt').textContent = 'たおした！'; const b = $('banner'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 });
-ES.on('bossDead', () => { setTimeout(() => finishMission(true), 3500); });
+ES.on('bossDead', (en) => { setTimeout(() => finishMission(true), en && en.sen ? 1000 : 3500); });
 ES.on('item', (k, I) => { if (I.heal) { hp = Math.min(CH.hp, hp + Math.round(CH.hp * I.heal)); popNum('+' + Math.round(CH.hp * I.heal), P.pos.clone().add(new Vec3(0, 2.4, 0)), 'heal'); } if (I.yokai) yokai = Math.min(G.yokaiMax, yokai + I.yokai); });
 ES.on('kill', () => { if (ES.kills % 5 === 0) toast(`ブスイを ${ES.kills}体 たおした！`); });
 ES.on('playerStatus', (type, on) => { if (on) popNum(ES.STATUS[type].name, P.pos.clone().add(new Vec3(0, 2.3, 0)), 'info'); });
+// =====================================================================
+//  ミッション「シンメトリ仙生を追え！」（?mission=sensei）
+//   SearchBoss → BossFound → FirstBattle →（HP 60%）BossEscape → ChaseToSchool → SchoolIntro → SecondBattle → FinalPhase → BossDefeated → MissionClear
+//   第一戦目は 街、第二戦目は 小学校の 校庭（HP は ひきつぐ）。報酬は 第二戦目で たおしたときだけ
+// =====================================================================
+var SENSEI;   // spawnMission の 直後に 入れるので 初期値は つけない（var の 巻き上げ）
+function sayLine(who, text, time = 3.2) {
+  $('lineWho').textContent = who; $('lineTxt').textContent = text; $('line').classList.add('on');
+  clearTimeout(sayLine.t); sayLine.t = setTimeout(() => $('line').classList.remove('on'), time * 1000);
+}
+function bigBanner(text, long = false) { const b = $('banner'); $('bannerTxt').textContent = text; b.classList.toggle('long', long); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+function senseiMissionInit() {
+  const C = MS.sensei, W = (q) => new Vec3(KZW(q[0], q[1])[0], 0, KZW(q[0], q[1])[1]);
+  const [a0, a1] = C.arena.map(q => KZW(...q)), SE = ES.sensei, r = enemyJson.types.sensei.collider * U * .9;
+  SE.arena = [a0, a1]; SE.axisX = (a0[0] + a1[0]) / 2; SE.center = W(C.center); SE.gates = C.gates.map(W).filter(g => ES.findPath(g, SE.center, 9000));   // 校庭の 中まで 行ける 門だけ
+  // 巡回地点：大きい 体が 通れる ところだけ。学校の 中は のぞく
+  const inArena = (p) => p.x > a0[0] - 2 && p.x < a1[0] + 2 && p.z > a0[1] - 2 && p.z < a1[1] + 2;
+  const pts = C.patrol.map(W).filter(p => !inArena(p) && ES.findPathWide(p, p.clone().add(new Vec3(.5, 0, 0)), r));
+  pts.push(...SE.gates.map(g => g.clone()));                                    // 小学校の まわり
+  ES.senseiSetPatrol(pts);
+  const start = new Vec3(st[0], 0, st[2]), far = pts.filter(p => p.distance(start) > C.minStartDist && !SE.gates.some(g => g.distance(p) < 1));
+  const sp = (far.length ? far : pts)[Math.floor(Math.random() * (far.length || pts.length))];
+  const b = ES.spawn(C.type, sp.x, sp.z, { silent: true }); SENSEI = b;
+  b.hpFloor = Math.round(b.hpMax * enemyJson.types.sensei.sensei.floor);
+  MSTATE.sm = 'SearchBoss'; MSTATE.obj = '街を見回っている シンメトリ仙生を探そう！'; MSTATE.searchT = 0;
+  // ボスバー：第一戦目の おわり（60%）と 完全対称（30%）
+  const bs = $('bossBar').querySelectorAll('.bb s'); if (bs[0]) bs[0].style.left = '60%'; if (bs[1]) bs[1].style.left = '30%';
+  FIELD && (FIELD.drawExtra = senseiMinimap);
+  ES.on('sensei', senseiEvent);
+}
+function senseiEvent(en, ev, arg) {
+  if (en.T.clone) return;
+  switch (ev) {
+    case 'found': MSTATE.sm = 'BossFound'; sayLine('シンメトリ仙生', 'ほう……私の授業を受けに来たのか？'); ES.sfx('senseiAppear', en.pos, 1); break;
+    case 'bar': $('bossBar').classList.add('on'); $('bossName').textContent = en.T.name; $('bossPhase').textContent = '通常授業'; bigBanner(en.T.name); break;
+    case 'battle': MSTATE.sm = 'FirstBattle'; MSTATE.obj = 'シンメトリ仙生と戦おう！'; break;
+    case 'search': MSTATE.sm = 'SearchBoss'; MSTATE.obj = 'シンメトリ仙生を 見失った…さがそう！'; toast('シンメトリ仙生が 見えなくなった'); ES.setBgm('explore'); break;
+    case 'lost': MSTATE.obj = '街を見回っている シンメトリ仙生を探そう！'; MSTATE.searchT = 0; break;
+    case 'escape':
+      MSTATE.sm = 'BossEscape'; sayLine('シンメトリ仙生', 'まだ授業は終わっていないぞ！ 続きは学校でだ！', 3.6);
+      for (let k = 0; k < 8; k++) fx('smokeP', en.pos.clone().add(new Vec3((Math.random() - .5) * 6, Math.random() * 6, (Math.random() - .5) * 6)), { life: 1.4, s0: 2, s1: 5, a0: .9, color: [.7, .4, 1] });
+      setTimeout(() => { if (MSTATE.sm === 'BossEscape') { MSTATE.sm = 'ChaseToSchool'; MSTATE.obj = '逃げたシンメトリ仙生を 追いかけよう！'; } }, 1600); ES.setBgm('battle'); break;
+    case 'school': MSTATE.obj = '小学校で シンメトリ仙生を 倒そう！'; MSTATE.toSchool = true; MSTATE.sm = 'ChaseToSchool'; break;
+    case 'hidden': MSTATE.ready2 = true; MSTATE.obj = '小学校で シンメトリ仙生を 倒そう！'; $('bossBar').classList.remove('on'); ES.setBgm('explore'); break;
+    case 'intro2': MSTATE.sm = 'SchoolIntro'; MSTATE.obj = '小学校で シンメトリ仙生を 倒そう！'; break;
+    case 'battle2': MSTATE.sm = 'SecondBattle'; MSTATE.obj = 'シンメトリ仙生を 倒そう！'; $('bossPhase').textContent = '怒りの補習'; ES.setBgm('boss'); break;
+    case 'phase': if (arg === 2) { MSTATE.sm = 'FinalPhase'; $('bossPhase').textContent = '完全対称'; $('bossBar').classList.add('rage'); bigBanner('完全対称形態'); sayLine('シンメトリ仙生', 'すべてを 左右対称に してやろう！'); } break;
+    case 'ult': bigBanner('究極奥義・完全シンメトリー', true); break;
+    case 'ultStart': ES.sfx('chime', null, .8); break;
+  }
+}
+ES.on('boss', (en, ev) => {
+  if (!en.sen || ev !== 'defeat') return;
+  MSTATE.sm = 'BossDefeated'; MSTATE.obj = 'シンメトリ仙生を 倒した！';
+  openGates(); ES.sfx('chime', null, .9); setTimeout(() => bigBanner('授業終了！', true), 1200);
+  sayLine('シンメトリ仙生', 'み、見事……本日の 授業は ここまで……', 3.5);
+});
+function senseiMissionUpdate(dt) {
+  const b = SENSEI; if (!b) return; const s = b.sen;
+  if (MSTATE.sm === 'SearchBoss') MSTATE.searchT += dt;
+  // 小学校：にげたあと（かくれて まっている）に 校庭へ 入ると 第二戦目
+  const [a, c] = ES.sensei.arena;
+  if (MSTATE.ready2 && MSTATE.sm === 'ChaseToSchool' && P.pos.x > a[0] && P.pos.x < c[0] && P.pos.z > a[1] && P.pos.z < c[1]) {
+    MSTATE.ready2 = false; MSTATE.sm = 'SchoolIntro'; ES.senseiIntro2(b);
+    setTimeout(() => { closeGates(); ES.sfx('chime', null, .9); }, 500);
+    setTimeout(() => ES.sfx('senseiAppear', b.pos, 1), 2000);
+    setTimeout(() => sayLine('シンメトリ仙生', 'これより 特別補習を 開始する！'), 3000);
+    setTimeout(() => { $('bossBar').classList.add('on'); $('bossName').textContent = b.T.name; $('bossPhase').textContent = '怒りの補習'; bigBanner(b.T.name); }, 4000);
+  }
+}
+// ミニマップ：はじめは 正確な 場所を 出さない。しばらく 見つからないと おおよその 場所・逃走中は 位置・学校の 入口
+function senseiMinimap(g, T, scale) {
+  const b = SENSEI; if (!b || MSTATE.done) return;
+  const circle = (x, z, r, col, fill) => { const [px, py] = T(x, z), [qx] = T(x + r, z); g.beginPath(); g.arc(px, py, Math.abs(qx - px), 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = 3 * scale; g.strokeStyle = col; g.stroke(); };
+  if (MSTATE.sm === 'SearchBoss' && MSTATE.searchT > MS.sensei.hintAfter) {
+    if (!MSTATE.hint || MSTATE.hint.t < MSTATE.t - 15) MSTATE.hint = { t: MSTATE.t, x: b.pos.x + (Math.random() - .5) * 20, z: b.pos.z + (Math.random() - .5) * 20 };
+    circle(MSTATE.hint.x, MSTATE.hint.z, 26, 'rgba(150,70,255,.9)', 'rgba(150,70,255,.22)');
+  }
+  if (['BossEscape', 'ChaseToSchool'].includes(MSTATE.sm) && !MSTATE.ready2) { const [px, py] = T(b.pos.x, b.pos.z); g.beginPath(); g.arc(px, py, 9 * scale, 0, 7); g.fillStyle = '#9a40ff'; g.fill(); g.lineWidth = 2 * scale; g.strokeStyle = '#fff'; g.stroke(); }
+  if (MSTATE.toSchool && MSTATE.sm === 'ChaseToSchool') for (const gp of ES.sensei.gates) { const [px, py] = T(gp.x, gp.z); g.font = `${Math.round(18 * scale)}px FWB, sans-serif`; g.textAlign = 'center'; g.fillStyle = '#ffde3a'; g.strokeStyle = '#2a1a00'; g.lineWidth = 4 * scale; g.strokeText('★', px, py); g.fillText('★', px, py); }
+}
 function missionUpdate(dt) {
   if (MSTATE.done) return;
   MSTATE.t += dt;
+  if (MS.type === 'sensei') senseiMissionUpdate(dt);
   if (MS.timeLimit) { MSTATE.left = Math.max(0, MS.timeLimit - MSTATE.t); const s2 = Math.ceil(MSTATE.left); $('mTime').textContent = `${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')}`; $('mTime').classList.toggle('low', s2 < 60); if (MSTATE.left <= 0) finishMission(false, '時間切れ'); }
   const B = ES.boss;
-  $('mObj').innerHTML = (B ? `★ ${B.T.name}を たおせ${B.boss.dead ? ' ✔' : ''}<br>` : '') + (MSTATE.total ? `・ブスイ ${ES.kills} / ${MSTATE.total}` : '');
+  if (MS.type === 'sensei') $('mObj').innerHTML = `★ ${MSTATE.obj || ''}${QS.has('debug') ? '<br><small>' + MSTATE.sm + '</small>' : ''}`;
+  else $('mObj').innerHTML = (B ? `★ ${B.T.name}を たおせ${B.boss.dead ? ' ✔' : ''}<br>` : '') + (MSTATE.total ? `・ブスイ ${ES.kills} / ${MSTATE.total}` : '');
   // 条件つきの グループ（例：kills>=10）
   for (const g of MSTATE.pending.slice()) { const m = /kills>=(\d+)/.exec(g.when || ''); if (m && ES.kills >= +m[1]) { const at = groupPos(g); if (at.distance(P.pos) >= enemyJson.global.respawn.minDist * U) { ES.spawnGroup(g, at); MSTATE.pending.splice(MSTATE.pending.indexOf(g), 1); MSTATE.total += g.list.length; } } }
   if (B && MSTATE.bossArena && !B.boss.active && !B.boss.dead && B.boss.intro <= 0) {
@@ -1385,6 +1479,8 @@ function missionUpdate(dt) {
 }
 function finishMission(win, why = '') {
   if (MSTATE.done) return; MSTATE.done = true;
+  if (P.statuses && P.statuses.mirror) delete P.statuses.mirror;     // 状態異常は のこさない
+  if (MS.type === 'sensei') MSTATE.sm = win ? 'MissionClear' : 'MissionFailed';
   const t = MSTATE.t, rank = !win ? '-' : t < 240 && hp > CH.hp * .5 ? 'S' : t < 360 ? 'A' : t < 480 ? 'B' : 'C';
   $('rTitle').textContent = win ? 'ミッション クリア！' : 'ミッション しっぱい…'; $('rRank').textContent = rank;
   const it = Object.entries(ES.items).map(([k, n]) => `${enemyJson.items[k].name}×${n}`).join('　') || 'なし';
