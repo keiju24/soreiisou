@@ -177,12 +177,12 @@ const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261128b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128c';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128d';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
 app.setCanvasFillMode(FILLMODE_FILL_WINDOW); app.setCanvasResolution(RESOLUTION_AUTO);
-const DR = { max: Math.min(1.5, devicePixelRatio || 1), r: Math.min(1.5, devicePixelRatio || 1), t: 0, n: 0, good: 0 };   // 解像度の 自動調整
+const DR = { max: Math.min(1.5, devicePixelRatio || 1), r: Math.min(1.5, devicePixelRatio || 1), t: 0, n: 0, good: 0, bad: 0 };   // 解像度の 自動調整（変えるたびに 少し止まるので ひんぱんには 変えない）
 app.graphicsDevice.maxPixelRatio = DR.r;
 addEventListener('resize', () => app.resizeCanvas());
 app.scene.ambientLight = new Color(.55, .58, .64);
@@ -753,7 +753,7 @@ function sectorEntity(angle) {
     const n = 32, A = deg(angle) / 2, pos = [0, 0, 0], idx = [];
     for (let i = 0; i <= n; i++) { const a = -A + 2 * A * i / n; pos.push(Math.sin(a), 0, Math.cos(a)); if (i) idx.push(0, i, i + 1); }
     const mesh = new Mesh(app.graphicsDevice); mesh.setPositions(pos); mesh.setIndices(idx); mesh.update();
-    sectorMeshes[angle] = mesh;
+    mesh.incRefCount(); sectorMeshes[angle] = mesh;   // 使いまわすので、表示を消しても こわさない
   }
   const m = new StandardMaterial(); m.useLighting = false; m.diffuse = new Color(0, 0, 0); m.emissive = new Color(1, .85, .2); m.opacity = .35; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.cull = CULLFACE_NONE; m.update();
   const e = new Entity(); e.addComponent('render', { meshInstances: [new MeshInstance(sectorMeshes[angle], m)], castShadows: false }); app.root.addChild(e); return { e, m };
@@ -1265,7 +1265,6 @@ $('bHit').onclick = () => { showHit = !showHit; ES.debug = showHit; $('bHit').cl
 //  毎フレーム
 // =====================================================================
 playClip('idle', 0);
-$('loading').remove();
 // フィールド：当たり判定（線つき・マスで しぼる）・ミニマップ・出口・半透明など。技や数値は そのまま
 let FIELD = null;
 if (IS_FIELD) {
@@ -1311,6 +1310,27 @@ function spawnMission() {
   MSTATE.total = (MS.groups || []).reduce((n, g) => n + g.list.length, 0);
 }
 spawnMission();
+// ---- 読みこみ中に 描き方（シェーダー）を ぜんぶ 先に作っておく ----
+// はじめて 見える敵・エフェクト・予告・残像で その場で作ると、そのたびに 一瞬 フリーズするため
+async function prewarm() {
+  paused = true;
+  const cc = camE.camera, fc = cc.frustumCulling; cc.frustumCulling = false;
+  const turned = [], walk = (e) => { for (const c of e.children) { if (c.light || c === mapE || /^inst_|^KazamiNewTown|^petals/.test(c.name)) continue;   // 地図は 自分で 出し入れしているので さわらない
+ if (!c.enabled) { c.enabled = true; turned.push(c); } walk(c); } };
+  walk(app.root);
+  const p0 = camE.getPosition().clone().add(camE.forward.clone().mulScalar(5)), fxs = [], teles = [], kinds = new Set();
+  for (const k of Object.keys(TEX)) for (const add of [false, true]) fxs.push(fx(k, p0, { life: 99, s0: .02, a0: .01, a1: .01, add }));
+  for (const S of Object.values(enemyJson.skills)) {
+    const t = S.shape && S.shape.type; if (!t || kinds.has(t)) continue; kinds.add(t);
+    try { teles.push(ES.showTele(ES.mkShape(S.shape, P.pos.clone().add(new Vec3(0, -50, 0)), 0), 99)); } catch (e) { }
+  }
+  const gates = !!(MS.boss && MS.boss.gates); if (gates) closeGates();   // ボス戦の 門も
+  await new Promise(r => { let n = 0; const h = () => { if (++n >= 3) { app.off('frameend', h); r(); } }; app.on('frameend', h); });
+  if (gates) openGates();
+  cc.frustumCulling = fc; turned.forEach(e => e.enabled = false); fxs.forEach(f => f.t = f.life); teles.forEach(t => ES.killTele(t));
+  paused = false; const L = $('loading'); if (L) L.remove();
+}
+prewarm();
 $('mission').classList.toggle('on', !!MS.timeLimit); if (!IS_FIELD) $('mission').style.top = '14px';
 // ---- ボス：エリア（校庭）に 入ると 門が とじて 登場 ----
 function closeGates() {
@@ -1396,9 +1416,10 @@ app.on('update', (rdt) => {
   DR.t += rdt; DR.n++;
   if (DR.t > 1) {
     const fps = DR.n / DR.t, gd = app.graphicsDevice; DR.t = 0; DR.n = 0;
-    if (fps < 45 && DR.r > .6) { DR.r = Math.max(.6, DR.r - (fps < 30 ? .25 : .15)); gd.maxPixelRatio = DR.r; app.resizeCanvas(); DR.good = 0; }
-    else if (fps > 57 && DR.r < DR.max && ++DR.good >= 4) { DR.r = Math.min(DR.max, DR.r + .1); gd.maxPixelRatio = DR.r; app.resizeCanvas(); DR.good = 0; }
-    if (DR.r < .9 && sun.light.shadowResolution > 1024) sun.light.shadowResolution = 1024;
+    if (paused || document.hidden) { DR.bad = DR.good = 0; }
+    else if (fps < 45) { DR.good = 0; if (++DR.bad >= 2 && DR.r > .7) { DR.r = Math.max(.7, DR.r - (fps < 30 ? .25 : .15)); gd.maxPixelRatio = DR.r; app.resizeCanvas(); DR.bad = 0; } }
+    else if (fps > 57) { DR.bad = 0; if (++DR.good >= 10 && DR.r < DR.max) { DR.r = Math.min(DR.max, DR.r + .1); gd.maxPixelRatio = DR.r; app.resizeCanvas(); DR.good = 0; } }
+    else DR.bad = DR.good = 0;
   }
   // ヒットストップ中は キャラと敵の時間を止める（エフェクトは動く）
   let gdt = dt; if (hitstop > 0) { hitstop -= dt; gdt = 0; }
