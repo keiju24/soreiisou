@@ -443,7 +443,28 @@
   .pm.full .gg i { background:linear-gradient(90deg,#ffd84a,#fff3b0,#ffd84a); animation:gaHue 1s linear infinite; }
   .pm .dn { display:none; position:absolute; right:8px; top:4px; font-weight:900; font-size:11px; background:#a9402f; padding:0 6px; border-radius:4px; }
   .pm.down { filter:grayscale(.8); } .pm.down .dn { display:block; }
-  #btSkills { position:absolute; right:16px; bottom:40px; display:flex; gap:8px; align-items:flex-end; }
+  #btSkills { position:absolute; right:18px; bottom:52px; display:flex; gap:8px; align-items:flex-end; }
+  /* ---- 技アイコン（デバッグ用バトル debug-battle.html と同じ見た目）---- */
+  #btSkills .bgrid { display:grid; grid-template-columns:repeat(2, 86px); grid-template-rows:86px 92px; gap:26px 14px; align-items:center; justify-items:center; }
+  #btSkills .bsk { position:relative; width:78px; height:78px; border-radius:50%; border:4px solid #111; background:#f6f1e0; box-shadow:0 4px 0 rgba(0,0,0,.35); pointer-events:auto; cursor:pointer; transition:transform .08s; }
+  #btSkills .bsk svg { position:absolute; inset:8px; width:calc(100% - 16px); height:calc(100% - 16px); transition:filter .1s; }
+  #btSkills .bsk .bcd { position:absolute; inset:0; border-radius:50%; pointer-events:none; }
+  #btSkills .bsk .bkey { position:absolute; right:-8px; bottom:-6px; min-width:26px; height:26px; padding:0 4px; border-radius:13px; background:#111; color:#fff; font:15px/26px 'FWB', sans-serif; text-align:center; }
+  #btSkills .bsk .bslot { position:absolute; left:-8px; top:-8px; width:28px; height:28px; border-radius:50%; background:#f0c048; border:3px solid #111; font:15px/23px 'FWB', sans-serif; text-align:center; color:#111; }
+  #btSkills .bsk .bnm { position:absolute; left:50%; top:100%; transform:translate(-50%, 4px); white-space:nowrap; font:12px 'FWB', sans-serif; color:#fff; -webkit-text-stroke:3px #111; paint-order:stroke fill; }
+  #btSkills .bsk .bsec { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font:22px 'FWB', sans-serif; color:#fff; -webkit-text-stroke:4px #111; paint-order:stroke fill; pointer-events:none; }
+  #btSkills .bsk.press { transform:translateY(2px) scale(.95); }
+  #btSkills .bsk.ready { animation:bready .45s ease-out; }
+  @keyframes bready { 0% { box-shadow:0 0 0 0 #fff8b0, 0 4px 0 rgba(0,0,0,.35); } 40% { box-shadow:0 0 18px 10px #fff8b0, 0 4px 0 rgba(0,0,0,.35); } 100% { box-shadow:0 0 0 0 #fff8b0, 0 4px 0 rgba(0,0,0,.35); } }
+  #btSkills .bsk.sp.full { animation:bglow 1s ease-in-out infinite alternate; }
+  @keyframes bglow { from { box-shadow:0 0 6px 2px #ffd84a; } to { box-shadow:0 0 22px 10px #ffb02a; } }
+  #btSkills #bskA { grid-column:2; grid-row:2; width:92px; height:92px; } #btSkills #bskX { grid-column:1; grid-row:1; } #btSkills #bskY { grid-column:2; grid-row:1; } #btSkills #bskSP { grid-column:1; grid-row:2; }
+  #btSkills .bmini { display:flex; flex-direction:column; gap:22px; align-items:center; margin-right:18px; }
+  #btSkills .bmini .bsk { width:54px; height:54px; } #btSkills .bmini .bsk svg { inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); }
+  #btSkills .bmini .bcnt { position:absolute; left:-6px; bottom:-6px; min-width:22px; height:22px; border-radius:11px; background:#f0c048; border:2px solid #111; font:12px/19px 'FWB', sans-serif; text-align:center; color:#111; }
+  #btSkills .bsk.off { filter:grayscale(.85) brightness(.75); }
+  #btSkills .bmini .bkey { font-size:11px; min-width:20px; height:20px; line-height:20px; right:-14px; bottom:-8px; }
+
   #btSkills .sk[data-bt] { pointer-events:auto; cursor:pointer; transition:transform .08s, filter .15s; }
   #btSkills .sk[data-bt]:hover { transform:translateY(-3px); border-color:var(--hazard); }
   #btSkills .sk.press { transform:translateY(2px) scale(.95) !important; }
@@ -1018,6 +1039,8 @@ function tmat(t, tu, tv, o = {}) {
 }
 
 // ---- 置き方の道具 ----
+// モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
+const ASSET_V = '20261128c';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1653,7 +1676,7 @@ function makeChar(c, evo = isEvo(c.key)) {
 //  手足・頭は makeChar と同じ形の「代わりの節」をわたし、毎フレームその回転を glb の骨にうつす
 //  （animate や戦闘の手足の動きがそのまま使える）。しっぽは自分でゆらす
 const GLB = {
-  kuroneko: { url: 'models/imponyan.glb', scale: 1.0, clips: true, arms: ['shoulder.R', 'shoulder.L'], tails: ['tail1.L', 'tail1.R', 'tail2.L', 'tail2.R'] },
+  kuroneko: { url: 'models/imponyan.glb?v=' + ASSET_V, scale: 1.0, clips: true, arms: ['shoulder.R', 'shoulder.L'], tails: ['tail1.L', 'tail1.R', 'tail2.L', 'tail2.R'] },
   shima: { url: 'models/shima.glb', scale: 1.0, tails: ['tail'] },   // tools/blender/shima_build.py で作り直せる
 };
 const glbRes = {};
@@ -1961,8 +1984,8 @@ async function useHqModel() {
   for (const g of groups) g.forEach(e => { if (e.render) e.render.enabled = false; });
   root = floors[2]; facade(); root = app.root;               // 屋上から見える 本部の外がわは 前のまま
   const [res, col] = await Promise.all([
-    new Promise(ok => app.assets.loadFromUrl('models/hq.glb', 'container', (err, a) => ok(err ? null : a.resource))),
-    fetch('models/hq.col.json').then(r => r.json()).catch(() => ({ box: [] })),
+    new Promise(ok => app.assets.loadFromUrl('models/hq.glb?v=' + ASSET_V, 'container', (err, a) => ok(err ? null : a.resource))),
+    fetch('models/hq.col.json?v=' + ASSET_V).then(r => r.json()).catch(() => ({ box: [] })),
   ]);
   for (const b of col.box || []) addCol(b[0], b[1], b[2], b[3], b[4], b[5]);
   if (!res) { console.warn('hq.glb が読めませんでした'); for (const g of groups) g.forEach(e => { if (e.render) e.render.enabled = true; }); return; }
@@ -1970,7 +1993,7 @@ async function useHqModel() {
   names.forEach((n, i) => { const e = m.findByName(n); if (e) { e.reparent(groups[i]); } });
   HQ_SHUT = m.findByName('SHUT'); if (HQ_SHUT) HQ_SHUT.reparent(floors[0]);
   // 救急車（Blender の models/ambulance.glb）を 1F の出動口に
-  AMB_RES = await loadContainer('models/ambulance.glb');
+  AMB_RES = await loadContainer('models/ambulance.glb?v=' + ASSET_V);
   if (AMB_RES) { HQ_AMB = makeAmbulance(floors[0]); hqAmbHome(); addCol(18.3, 20.3, 0, 2.7, -7.2, -1.3); }
   m.destroy();
   for (const g of groups) g.findComponents('render').forEach(r => r.meshInstances.forEach(mi => { const ma = mi.material; if (ma.__matte) return; ma.__matte = 1; if (ma.glossInvert) ma.gloss = Math.max(ma.gloss, .8); else ma.gloss = Math.min(ma.gloss, .2); ma.update(); }));
@@ -4613,7 +4636,7 @@ function lightRestore(s) { if (!s) return; sun.light.color = s.c; sun.light.inte
 let KZ_MAP = null, KZ_LOADING = null;
 function getKazami() {
   if (KZ_MAP) return Promise.resolve(KZ_MAP);
-  return KZ_LOADING ??= Promise.all([loadContainer('models/kazami.glb'), fetch('models/kazami.col.json').then(r => r.json())]).then(([res, col]) => {
+  return KZ_LOADING ??= Promise.all([loadContainer('models/kazami.glb?v=' + ASSET_V), fetch('models/kazami.col.json?v=' + ASSET_V).then(r => r.json())]).then(([res, col]) => {
     const snap = lightSnap();
     const root = new Entity('kazami'); app.root.addChild(root);
     const m = res.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); root.addChild(m);
@@ -5073,17 +5096,25 @@ function btCutin(m) {
 // ---------------------------------------------------------------------
 //  HUD
 // ---------------------------------------------------------------------
+const BICON = {
+  fist: '<svg viewBox="0 0 64 64"><path d="M14 30c0-9 6-14 14-14h14c6 0 10 4 10 10v10c0 9-7 16-16 16h-6c-9 0-16-7-16-16z" fill="#ffd8a8" stroke="#111" stroke-width="4"/><path d="M24 16v14M33 16v14M42 17v13M14 34h14" stroke="#111" stroke-width="3.5" fill="none"/></svg>',
+  chargeFist: '<svg viewBox="0 0 64 64"><circle cx="33" cy="33" r="27" fill="#fff6a8"/><g stroke="#f0b020" stroke-width="4" stroke-linecap="round"><path d="M33 2v6M33 58v6M2 33h6M58 33h6M11 11l5 5M51 51l5 5M11 55l5-5M51 15l5-5"/></g><path d="M18 31c0-7 5-11 11-11h11c5 0 8 3 8 8v8c0 7-6 13-13 13h-5c-7 0-12-6-12-13z" fill="#ffd8a8" stroke="#111" stroke-width="4"/><path d="M26 20v11M33 20v11M40 21v10" stroke="#111" stroke-width="3" fill="none"/></svg>',
+  flame: '<svg viewBox="0 0 64 64"><path d="M32 4c4 12 18 18 18 34a18 18 0 0 1-36 0c0-10 6-14 8-22 3 6 4 9 7 10-1-10 1-16 3-22z" fill="#e83a1a" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M32 26c3 8 10 11 10 19a10 10 0 0 1-20 0c0-6 4-8 5-13 2 4 3 5 4 6 0-5 0-8 1-12z" fill="#ffb02a"/><circle cx="32" cy="47" r="5" fill="#ffe44a"/></svg>',
+  dodge: '<svg viewBox="0 0 64 64"><g stroke="#4f6f86" stroke-width="4" stroke-linecap="round"><path d="M4 24h14M2 34h16M6 44h12"/></g><circle cx="40" cy="16" r="8" fill="#2a2b31" stroke="#111" stroke-width="3"/><path d="M38 26l-8 12 8 6-4 14M38 26l10 10 8-4M30 38l-10 4" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  powerFist: '<svg viewBox="0 0 64 64"><g fill="none" stroke="#f08a1a" stroke-width="4" stroke-linecap="round"><path d="M50 10a28 28 0 0 1 0 44"/><path d="M56 18a20 20 0 0 1 0 28"/></g><path d="M8 30c0-8 6-13 13-13h13c6 0 9 4 9 9v9c0 9-7 15-15 15h-6c-8 0-14-7-14-15z" fill="#ffd8a8" stroke="#111" stroke-width="4"/><path d="M17 17v13M26 17v13M34 18v12" stroke="#111" stroke-width="3" fill="none"/></svg>',
+  paw: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="15" ry="13" fill="#ffb0c0" stroke="#111" stroke-width="4"/><g fill="#ffb0c0" stroke="#111" stroke-width="3.5"><ellipse cx="14" cy="24" rx="6" ry="8"/><ellipse cx="25" cy="15" rx="6" ry="8"/><ellipse cx="39" cy="15" rx="6" ry="8"/><ellipse cx="50" cy="24" rx="6" ry="8"/></g></svg>',
+};
 function btHudInit() {
   $('bt').classList.add('on');
   $('btParty').innerHTML = BT.party.map((m, i) => `<div class="pm ${i ? '' : 'me'}" id="pm${i}">${i ? '' : '<span class="metag">操作中</span>'}<span class="face"><img src="${F[m.c.img].src}"></span><div class="pi"><b>${esc(cname(m.key))}<em>Lv${m.lv}</em></b><div class="hp"><i></i></div><div class="gg"><i></i></div></div><span class="dn">ダウン</span></div>`).join('');
   // 操作ボタン（クリックでも、キーと同じ処理を呼ぶ）
   const L = BT.leader, items = save.set.map((k, i) => k ? `<div class="sk it" id="sk-i${i}" data-bt="i${i}" title="${esc(itemByKey[k].name)}">${icIt(k, 34)}<span class="kk">${i + 1}</span><em id="sk-n${i}">${save.items[k] || 0}</em></div>` : `<div class="sk it off"><span class="kk">${i + 1}</span></div>`).join('');
-  $('btSkills').innerHTML = `${items}
-    <div class="sk" id="sk0" data-bt="atk"><span class="nm">${esc(L.c.moves[0])}</span><span class="kk">J</span><small class="ty">通常</small></div>
-    <div class="sk" id="sk1" data-bt="s1"><span class="nm">${esc(L.c.moves[1])}</span><span class="kk">K</span><small class="ty">技1</small><i class="cd"></i><b class="ct"></b></div>
-    <div class="sk" id="sk2" data-bt="s2"><span class="nm">${esc(L.c.moves[2])}</span><span class="kk">L</span><small class="ty">技2</small><i class="cd"></i><b class="ct"></b></div>
-    <div class="sk ult" id="sk3" data-bt="ult"><span class="nm">${esc(mvName(L.key, 3))}</span><span class="kk">U</span><small class="ty">必殺技</small><i class="cd"></i><b class="ct"></b></div>
-    <div class="sk dg" id="skD" data-bt="dodge"><span class="nm">回避</span><span class="kk">Space</span><i class="cd"></i></div>`;
+  // 技アイコン：デバッグ用バトルと同じ（右下に A・X・Y・必殺。左に アイテムと回避）
+  const bsk = (id, slot, act, key, icon, nm, cls = '') => `<div class="bsk ${cls}" id="${id}" data-bt="${act}"><span class="bslot">${slot}</span>${BICON[icon]}<div class="bcd"></div><span class="bsec"></span><span class="bkey">${key}</span><span class="bnm">${esc(nm)}</span></div>`;
+  const itm = save.set.map((k, i) => k ? `<div class="bsk" id="sk-i${i}" data-bt="i${i}" title="${esc(itemByKey[k].name)}"><span style="position:absolute;inset:9px;display:flex;align-items:center;justify-content:center">${icIt(k, 34)}</span><span class="bkey">${i + 1}</span><span class="bcnt" id="sk-n${i}">${save.items[k] || 0}</span></div>` : '').join('');
+  $('btSkills').innerHTML = `<div class="bmini">${itm}${bsk('bskD', '回', 'dodge', 'Space', 'dodge', '回避')}</div>
+    <div class="bgrid">${bsk('bskX', 'X', 's1', 'K', 'chargeFist', L.c.moves[1])}${bsk('bskY', 'Y', 's2', 'L', 'powerFist', L.c.moves[2])}${bsk('bskSP', '必', 'ult', 'U', 'paw', mvName(L.key, 3), 'sp')}${bsk('bskA', 'A', 'atk', 'J', 'fist', L.c.moves[0])}</div>`;
+  BT.wasCd = {};
   $('btSkills').onpointerdown = (e) => {
     const el = e.target.closest('[data-bt]'); if (!el) return;
     e.preventDefault(); e.stopPropagation();
@@ -5101,13 +5132,19 @@ function btHud() {
     el.querySelector('.gg i').style.width = m.gauge + '%'; el.classList.toggle('down', m.down); el.classList.toggle('full', m.gauge >= 100);
   });
   const L = BT.leader, busy = L.down || BT.phase !== 'play';
-  // 技1・技2：クールタイムの残り（秒）と、使える／使えない
-  for (let i = 1; i <= 2; i++) { const el = $('sk' + i), cd = L.cd[i]; el.querySelector('.cd').style.height = (cd / MOVE_CD[L.role][i] * 100) + '%'; el.querySelector('.ct').textContent = cd > 0 ? cd.toFixed(1) : ''; el.classList.toggle('off', busy || cd > 0); }
-  // 必殺技：ゲージがたまるまで使えない（ゲージの％を表示）
-  $('sk3').querySelector('.cd').style.height = (100 - L.gauge) + '%'; $('sk3').classList.toggle('ready', L.gauge >= 100 && !busy); $('sk3').classList.toggle('off', busy || L.gauge < 100);
-  $('sk3').querySelector('.ct').textContent = L.gauge < 100 ? Math.floor(L.gauge) + '%' : '';
-  $('sk0').classList.toggle('off', busy);
-  $('skD').querySelector('.cd').style.height = (L.cd[3] / .7 * 100) + '%'; $('skD').classList.toggle('off', busy || L.cd[3] > 0);
+  // 技アイコン：クールタイムは 円で残り（秒）、使えるようになると 光る。必殺技は ゲージ
+  const ico = (id, frac, left, ready) => {
+    const el = $(id); if (!el) return;
+    el.querySelector('.bcd').style.background = frac > 0 ? `conic-gradient(rgba(10,10,20,.62) ${frac * 360}deg, transparent 0)` : 'none';
+    el.querySelector('svg').style.filter = frac > 0 ? `brightness(${.45 + .45 * (1 - frac)}) saturate(${.4 + .6 * (1 - frac)})` : 'none';
+    el.querySelector('.bsec').textContent = left;
+    if (BT.wasCd[id] && ready) { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); }
+    BT.wasCd[id] = !ready; el.classList.toggle('off', busy);
+  };
+  for (const [i, id] of [[1, 'bskX'], [2, 'bskY']]) { const cd = L.cd[i]; ico(id, cd > 0 ? cd / MOVE_CD[L.role][i] : 0, cd > 0 ? cd.toFixed(cd < 1 ? 1 : 0) : '', cd <= 0); }
+  ico('bskSP', 1 - L.gauge / 100, L.gauge < 100 ? Math.floor(L.gauge) + '%' : '', L.gauge >= 100); $('bskSP').classList.toggle('full', L.gauge >= 100 && !busy);
+  ico('bskA', 0, '', true);
+  ico('bskD', L.cd[3] > 0 ? L.cd[3] / .7 : 0, '', L.cd[3] <= 0);
   save.set.forEach((k, i) => { const el = $('sk-i' + i); if (el) el.classList.toggle('off', busy || !(save.items[k] > 0)); });
   save.set.forEach((k, i) => { const n = $('sk-n' + i); if (n) n.textContent = save.items[k] || 0; });
   const s = Math.max(0, Math.ceil(BT.left)); $('btTime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('btTime').classList.toggle('low', s < 60);

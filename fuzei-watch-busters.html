@@ -416,7 +416,7 @@ function stopBgm() { if (bgmSrc) { try { bgmSrc.stop(); } catch (e) { } bgmSrc =
 function openGame(slot) {
   timers.forEach(clearTimeout); timers = []; stopBgm();
   show('play');
-  const f = $('playFrame'); f.src = `fwb-hq.html?slot=${slot}`;
+  const f = $('playFrame'); f.src = `fwb-hq.html?slot=${slot}&t=${Date.now()}`;   // いつも 新しい本部のページを
   f.onload = () => { try { f.contentWindow.focus(); } catch (e) { } };
 }
 // 本部の「セーブして タイトルへ」

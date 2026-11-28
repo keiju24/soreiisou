@@ -54,13 +54,33 @@ def textplane(text, x, y, z, w, h, side, col=(198, 32, 32), size=None):
 # =====================================================================
 CUR[0] = 'body'
 # 下まわり・シャシー
-box(M['under'], -HW + .08, HW - .08, .28, .48, L0 + .3, L1 - .35)
+box(M['under'], -.6, .6, .28, .48, L0 + .3, L1 - .35)                   # 車輪の あいだだけ
 # うしろの 大きな箱（患者室）：角を丸めた 高い箱
-box(M['body'], -HW, HW, .45, 2.5, L0, 1.05, bevel=.09)
+# 車輪の ところは 車体を 半円に くりぬく（タイヤハウス）。下の方は 車輪をよけた 板を ならべる
+ARCH_R, SK = WR + .1, 1.0                      # くりぬく半径・ここから上は ふつうの箱
+ARCHES = (AX_R, AX_F)
+def skirt(x0, x1, y0, z0, z1, m=None):
+    """車体の 下の部分（y0〜SK）を z0〜z1 に。車輪のところは 半円の 形に あける"""
+    m = m or M['body']; cuts = sorted([(a - ARCH_R, a + ARCH_R, a) for a in ARCHES if a + ARCH_R > z0 and a - ARCH_R < z1])
+    z = z0
+    for (c0, c1, a) in cuts:
+        if c0 > z: box(m, x0, x1, y0, SK, z, c0)
+        n = 12
+        for k in range(n):                     # アーチの上（細い板を 重ねて 半円に）
+            za, zb = c0 + (c1 - c0) * k / n, c0 + (c1 - c0) * (k + 1) / n
+            if zb <= z0 or za >= z1: continue
+            zm = (za + zb) / 2; dy = math.sqrt(max(0, ARCH_R * ARCH_R - (zm - a) ** 2))
+            yb = max(y0, .45 + dy)
+            if yb < SK: box(m, x0, x1, yb, SK, max(za, z0), min(zb, z1))
+        z = max(z, c1)
+    if z < z1: box(m, x0, x1, y0, SK, z, z1)
+box(M['body'], -HW, HW, SK, 2.5, L0, 1.05, bevel=.09)
+skirt(-HW, HW, .45, L0, 1.05)
 # 屋根の前の でっぱり（運転席の上まで）
 box(M['body'], -HW + .02, HW - .02, 2.12, 2.5, .9, 1.62, bevel=.09)
 # 運転席（キャブ）
-box(M['body'], -HW + .01, HW - .01, .45, 1.2, .9, 2.25, bevel=.08)        # 下
+box(M['body'], -HW + .01, HW - .01, SK, 1.2, .9, 2.25, bevel=.06)        # 下
+skirt(-HW + .01, HW - .01, .45, .9, 2.25)
 box(M['body'], -HW + .03, HW - .03, 1.15, 2.14, .95, 1.5, bevel=.06)     # 屋根の下（ドアの上）
 # ボンネット（前へ 低く）とフロントのかたむき
 quad(M['body'], [(-HW + .05, 1.2, 2.25), (HW - .05, 1.2, 2.25), (HW - .08, 1.06, 2.82), (-HW + .08, 1.06, 2.82)][::-1], name='hood')
@@ -99,15 +119,15 @@ for s in (-1, 1):
     x = s * (HW + .006)
     box(M['red'], x - .004, x + .004, 1.05, 1.32, L0 + .05, 2.2)
     box(M['red'], x - .004, x + .004, 1.38, 1.43, L0 + .05, .88)
-    box(M['red2'], x - .004, x + .004, .5, .56, L0 + .1, 2.6)
+
 box(M['red'], -HW + .05, HW - .05, 1.05, 1.32, L0 - .006, L0 + .02)
 box(M['red'], -HW + .08, HW - .08, .78, .9, 2.83, 2.86)
 # 文字（ラノベPOP v2）
 for s in (-1, 1):
-    textplane('救急車', s * (HW + .012), 1.9, -1.15, 1.15, .42, '+x' if s > 0 else '-x')
+    textplane('風情救急', s * (HW + .012), 1.9, -1.15, 1.25, .38, '+x' if s > 0 else '-x')
     textplane('風見消防', s * (HW + .012), 1.185, 1.62, .66, .2, '+x' if s > 0 else '-x', col=(255, 255, 255))
-textplane('救急車', 0, 2.31, 1.63, 1.2, .3, '+z')
-textplane('救急', 0, 2.25, L0 - .013, .8, .26, '-z')
+textplane('風情救急', 0, 2.31, 1.63, 1.3, .3, '+z')
+textplane('風情救急', 0, 2.33, L0 - .013, 1.0, .24, '-z')
 # 前：グリル・ライト・バンパー・ナンバー
 box(M['black'], -.62, .62, .62, .98, 2.82, 2.87, bevel=.02)
 for k in range(5): box(M['chrome'], -.58, .58, .66 + k * .065, .68 + k * .065, 2.86, 2.88)
@@ -127,15 +147,19 @@ box(M['trim'], -HW, HW, .32, .5, L0 - .22, L0 + .05, bevel=.03)
 box(M['chrome'], -.6, .6, .3, .34, L0 - .45, L0 - .15)                                  # ステップ
 box(M['under'], .55, .7, .26, .32, L0 + .1, L0 + .4)                                   # マフラー
 cyl(M['chrome'], .62, .29, L0 + .05, .04, .1, 'z', 10)
-# タイヤハウス（黒い ふち）
-for (z, s) in [(AX_F, -1), (AX_F, 1), (AX_R, -1), (AX_R, 1)]:
-    x = s * (HW + .005)
-    for k in range(10):
-        a0, a1 = math.pi * k / 10, math.pi * (k + 1) / 10; r = WR + .08
-        y0, y1 = .45 + math.sin(a0) * r * .9, .45 + math.sin(a1) * r * .9; z0, z1 = z + math.cos(a0) * r, z + math.cos(a1) * r
-        quad(M['trim'], [(x, y0, z0), (x, y1, z1), (x + s * .04, y1, z1), (x + s * .04, y0, z0)][::(1 if s > 0 else -1)], name='arch')
-    box(M['under'], x - .03 if s > 0 else x - .25, x + .25 if s < 0 else x + .03, .3, .75, z - .45, z + .45) if False else None
-    box(M['under'], min(x, x - s * .3), max(x, x - s * .3), .35, .82, z - .42, z + .42)
+# タイヤハウス（黒い ふち：くりぬいた 半円に そって）
+for z in ARCHES:
+    for s_ in (-1, 1):
+        x = s_ * (HW + .004)
+        for k in range(14):
+            a0, a1 = math.pi * k / 14, math.pi * (k + 1) / 14; r = ARCH_R
+            y0, y1 = .45 + math.sin(a0) * r, .45 + math.sin(a1) * r; z0, z1 = z + math.cos(a0) * r, z + math.cos(a1) * r
+            ro = r + .06; Y0, Y1 = .45 + math.sin(a0) * ro, .45 + math.sin(a1) * ro; Z0, Z1 = z + math.cos(a0) * ro, z + math.cos(a1) * ro
+            quad(M['trim'], [(x, y0, z0), (x, y1, z1), (x, Y1, Z1), (x, Y0, Z0)][::(1 if s_ > 0 else -1)], name='arch')
+
+# タイヤハウスの 内がわ（黒い かべと天井。くりぬいた所から 中が見えないように）
+for a in ARCHES:
+    box(M['under'], -HW + .3, HW - .3, .3, SK, a - ARCH_R, a + ARCH_R)
 # 屋根：赤色灯（左右）・サイレン・アンテナ・エアコン
 CUR[0] = 'body'
 box(M['black'], -.72, .72, 2.5, 2.56, 1.0, 1.42, bevel=.02)
@@ -158,7 +182,6 @@ def wheel(name, s):
     cyl(M['rubber'], 0, 0, 0, WR, .26, 'x', 32)
     for k in range(16):                                                                  # タイヤの みぞ
         a = k / 16 * math.tau; y, z = math.sin(a) * WR, math.cos(a) * WR
-        box(M['black'], -.13, .13, y - .012, y + .012, z - .03, z + .03) if False else None
     cyl(M['rim'], s * .131, 0, 0, .24, .01, 'x', 24); cyl(M['rim2'], s * .136, 0, 0, .1, .02, 'x', 16)
     for k in range(6):
         a = k / 6 * math.tau; bar(M['rim'], (s * .135, math.sin(a) * .09, math.cos(a) * .09), (s * .135, math.sin(a) * .22, math.cos(a) * .22), .022, 5)
@@ -173,11 +196,11 @@ for nm, (x, z, s) in WHEELS.items(): wheel(nm, s)
 def door(name, s):
     CUR[0] = name
     w = HW - .02
-    box(M['body'], -s * w, 0, .5, 2.42, -.06, 0, bevel=.02)                              # ドア（ちょうつがいから まん中へ）
+    box(M['body'], -s * w, 0, .5, 2.16, -.06, 0, bevel=.02)                              # ドア（ちょうつがいから まん中へ）
     box(M['red'], -s * w, 0, 1.05, 1.32, -.07, -.06)
-    box(M['frost'], -s * (w - .12), -s * .18, 1.55, 2.25, -.075, -.06)
+    box(M['frost'], -s * (w - .12), -s * .18, 1.5, 2.05, -.075, -.06)
     box(M['chrome'], -s * (w - .1) - .02, -s * (w - .1) + .02, 1.2, 1.4, -.1, -.06)
-    box(M['trim'], -s * w - .01, -s * w + .01, .5, 2.42, -.07, -.05)
+    box(M['trim'], -s * w - .01, -s * w + .01, .5, 2.16, -.07, -.05)
 door('door_L', -1); door('door_R', 1)
 
 # =====================================================================
