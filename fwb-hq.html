@@ -3048,7 +3048,6 @@ Object.assign(ACT, {
     if (!q) { Snd.err(); toast('先にミッションを選んでください'); return; }
     if (!allReady()) { Snd.err(); toast('全員が準備OKになるまで出動できません'); return; }
     closePad(true);
-    if (q.area !== '公園') { startSortie(q); return; }
     if (NET.on && NET.host) {
       // 全員に同じメンバー・同じ乗りこみ方を送って、そろって再生する
       const crew = teamView().map(sl => sl.key).filter(Boolean), plan = [0, 1, 2, 3].sort(() => Math.random() - .5);
@@ -4671,8 +4670,34 @@ const KZ = {
 };
 const kzInArena = (p) => p.x > KZ.arena[0][0] && p.x < KZ.arena[1][0] && p.z > KZ.arena[0][1] && p.z < KZ.arena[1][1];
 
-async function startSortie(q) {
-  // どのクエストも 風見ニュータウンで（ボスは クエストごと）
+// 出動：戦闘は 1つの戦闘システム（debug-battle.html ＋ lib/fwb-enemies.mjs）で行う。
+// セーブを書いてから 風見ニュータウンの ミッションへ。結果は もどってきたときに applyBattleResult でうけとる
+function startSortie(q) {
+  if (NET.on) { showTalk('救急車', 'オンラインでの出動は、次のアップデートで遊べるようになる。いまは、ひとりで出動しよう（マルチ募集をとじてから乗ってね）。'); return; }
+  se('cdgo1', .5); save.quest = q.key; writeSave(); saveTimer = 1e9;
+  fade(() => { location.href = `debug-battle.html?map=kazami&mission=kazami&slot=${SLOT}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}`; });
+}
+// 出動から もどったとき：報酬（朕銭・素材・アイテム）を セーブに入れて、結果を見せる
+function applyBattleResult() {
+  const KEY = 'fwb.pendingBattle.slot' + SLOT; let r = null;
+  try { r = JSON.parse(localStorage.getItem(KEY)); localStorage.removeItem(KEY); } catch (e) { }
+  if (!r) return;
+  const q = QUESTS.find(x => x.key === r.q), win = !!r.win;
+  let coins = r.orbs || 0; const mats = [], got = [];
+  if (win && q) {
+    const bk = q.boss; coins += q.reward; if (r.kills >= 15) coins += 500;
+    mats.push('b_' + bk + 1, 'b_' + bk + 1, 'b_' + bk + 1); if (Math.random() < .6) mats.push('b_' + bk + 2); if (Math.random() < .15) mats.push('b_' + bk + 3); if (Math.random() < .3) mats.push('x_evo');
+    save.seen['b_' + bk] = (save.seen['b_' + bk] || 0) + 1; save.cleared = save.cleared || {}; save.cleared[q.key] = (save.cleared[q.key] || 0) + 1; save.quest = null;
+  }
+  for (const [k, n] of Object.entries(r.items || {})) { if (itemByKey[k]) { save.items[k] = (save.items[k] || 0) + n; got.push(`${itemByKey[k].name}×${n}`); } else if (k === 'medal') { coins += 300 * n; got.push(`ブスイメダル×${n}（朕銭に交換）`); } }
+  save.coins += coins; mats.forEach(id => { if (MATS[id]) save.mats[id] = have(id) + 1; });
+  writeSave();
+  const t = r.t || 0, mm = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  showTalk('本部', `${win ? `ミッションクリア！（ランク ${r.rank || '-'}）` : '出動失敗…でも、ひろった鬼玉は持ち帰れた。'}　タイム ${mm}　たおしたブスイ ${r.kills || 0}体　鬼玉 ${r.orbs || 0}こ\n朕銭 ＋${fmt(coins)}${mats.length ? `　素材 ${mats.length}こ` : ''}${got.length ? '　' + got.join('・') : ''}`);
+  updateCoins();
+}
+async function startSortieOld(q) {
+  // （前の 戦闘。いまは 使っていない：戦闘システムを 1つにしたため）
   if (NET.on) { showTalk('救急車', 'オンラインでの出動は、次のアップデートで遊べるようになる。いまは、ひとりで出動しよう（マルチ募集をとじてから乗ってね）。'); return; }
   se('cdgo1', .5);
   const P = await getKazami();
@@ -5507,7 +5532,14 @@ function uiTick(dt) {
   playAcc += dt; if (playAcc >= 1) { save.play += Math.floor(playAcc); playAcc %= 1; if (save.play % 15 === 0) dirty(); }
 }
 function uiInit() { buildPad(); applySettings(); updateCoins(); }
-function onGameStart() { applyBgm(); mvLoad(); }
+function onGameStart() {
+  applyBgm(); mvLoad();
+  if (new URLSearchParams(location.search).get('from') === 'battle') {
+    // 救急車の となり（車庫）に もどる
+    player.pos.set(19.3, 0, 1.4); player.face = 0; state.floor = -1;
+    setTimeout(applyBattleResult, 700);
+  }
+}
 $('padBtn').onclick = () => { if (!state.ui) openPad(); };
 $('mv').onclick = () => mvSkip();
 $('padClose').onclick = () => closePad();

@@ -56,8 +56,38 @@
   .num.player { color: #ff7a6a; font-size: 26px; }
   .num.info { font-size: 22px; color: #bfe9ff; }
   @keyframes num { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; } 18% { transform: translate(-50%, -60%) scale(1.25); } 30% { transform: translate(-50%, -70%) scale(1); } 100% { transform: translate(-50%, -190%) scale(1); opacity: 0; } }
-  .ehp { position: absolute; width: 70px; height: 8px; border: 2px solid #111; border-radius: 6px; background: #333; transform: translate(-50%, -50%); overflow: hidden; }
-  .ehp i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ff8a6a, #d23a2a); }
+  .ehp { position: absolute; width: 70px; height: 8px; border: 2px solid #111; border-radius: 6px; background: #333; transform: translate(-50%, -50%); overflow: visible; transition: opacity .2s; transform-origin: 50% 100%; }
+  .ehp i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ff8a6a, #d23a2a); border-radius: 4px; z-index: 2; }
+  .ehp u { position: absolute; left: 0; top: 0; bottom: 0; background: #ffe9a0; border-radius: 4px; z-index: 1; }
+  .ehp.big { width: 110px; height: 10px; }
+  .num.guard { color: #9ab4ff; font-size: 22px; } .num.immune { color: #c8c8c8; font-size: 22px; }
+  /* ---- ボスの HP（画面の上）---- */
+  #bossBar { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); width: min(640px, 70vw); display: none; font-family: 'FWB', sans-serif; color: #fff; pointer-events: none; z-index: 8; }
+  #bossBar.on { display: block; }
+  #bossBar .nm { font-size: 22px; -webkit-text-stroke: 5px #2a0a3a; paint-order: stroke fill; display: flex; gap: 10px; align-items: baseline; }
+  #bossBar .nm small { font-size: 14px; color: #ffd0d8; } #bossBar .nm em { font-style: normal; font-size: 15px; color: #ff6a8a; }
+  #bossBar .bb { position: relative; height: 18px; border: 4px solid #111; border-radius: 10px; background: #2a2030; overflow: hidden; }
+  #bossBar .bb i, #bossBar .bb u { position: absolute; left: 0; top: 0; bottom: 0; } #bossBar .bb i { background: linear-gradient(#ff7a9a, #c0203a); z-index: 2; } #bossBar .bb u { background: #ffe9a0; z-index: 1; }
+  #bossBar .bb s { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(255,255,255,.7); z-index: 3; }
+  #bossBar .dg { margin-top: 4px; height: 7px; width: 50%; border: 2px solid #111; border-radius: 6px; background: #333; overflow: hidden; } #bossBar .dg i { display: block; height: 100%; background: linear-gradient(#ffe27a, #f0a020); }
+  #bossBar.rage .bb { box-shadow: 0 0 14px 4px #ff2a5a; } #bossBar.down .dg i { background: #fff; }
+  /* ---- ミッション（右上）・鬼玉 ---- */
+  #mission { position: fixed; right: 16px; top: 300px; color: #fff; font: 15px/1.5 'FWB', sans-serif; text-align: right; -webkit-text-stroke: 4px #111; paint-order: stroke fill; pointer-events: none; display: none; }
+  #mission.on { display: block; }
+  #mission .tm { font-size: 30px; } #mission .tm.low { color: #ff8a7a; }
+  #orbs { position: fixed; left: 12px; bottom: 58px; display: flex; align-items: center; gap: 6px; font: 20px 'FWB', sans-serif; color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; pointer-events: none; }
+  #orbs i { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(#fffbe0 0 20%, #ffb040 45%, #ff5020 80%); box-shadow: 0 0 8px 2px #ff8a30; -webkit-text-stroke: 0; }
+  #pstat { position: fixed; left: 12px; bottom: 92px; display: flex; gap: 6px; pointer-events: none; }
+  #pstat span { font: 13px 'FWB', sans-serif; color: #fff; padding: 2px 8px; border-radius: 10px; border: 2px solid #111; }
+  /* ---- ポーズ・リザルト ---- */
+  .ov { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10, 8, 20, .55); z-index: 40; font-family: 'FWB', sans-serif; }
+  .ov.on { display: flex; }
+  .ov .card { min-width: 360px; border: 5px solid #111; border-radius: 22px; background: #8b52e6; color: #fff; padding: 18px 24px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.4); }
+  .ov h2 { margin: 0 0 10px; font-weight: normal; font-size: 34px; color: #ffe31a; -webkit-text-stroke: 6px #23206b; paint-order: stroke fill; }
+  .ov .row { display: flex; justify-content: space-between; gap: 30px; font-size: 18px; margin: 4px 0; -webkit-text-stroke: 4px #23206b; paint-order: stroke fill; }
+  .ov button { font: 20px 'FWB', sans-serif; padding: 6px 22px; margin: 10px 6px 0; border: 4px solid #111; border-radius: 14px; background: linear-gradient(#fff38a, #ffd900); cursor: pointer; }
+  .ov .rank { font-size: 70px; color: #ffe31a; -webkit-text-stroke: 8px #23206b; paint-order: stroke fill; line-height: 1; }
+  body.mission #dbg { display: none; } body.mission.debug #dbg { display: block; }
   .ehp b { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font: 12px 'FWB', sans-serif; color: #fff; -webkit-text-stroke: 3px #111; paint-order: stroke fill; white-space: nowrap; }
   #banner { position: fixed; left: 0; right: 0; top: 24%; text-align: center; pointer-events: none; opacity: 0; }
   #banner span { display: inline-block; padding: 8px 40px; font: 52px 'FWB', sans-serif; color: #ffe04a; -webkit-text-stroke: 8px #2a1a00; paint-order: stroke fill; background: linear-gradient(90deg, transparent, rgba(255, 120, 20, .7) 20%, rgba(255, 120, 20, .7) 80%, transparent); transform: skewX(-8deg); }
@@ -105,17 +135,24 @@
   <div class="bar" id="ykBar"><i style="width:0%"></i></div>
   <div id="dbg">
     <div class="g"><b>状態</b><code id="vState">-</code><b>アニメ</b><code id="vClip">-</code><b>コンボ</b><code id="vCombo">-</code><b>無敵</b><code id="vInv">-</code><b>FPS</b><code id="vFps">-</code></div>
-    <button id="bAtk" class="on">敵の攻撃</button><button id="bYk">妖気MAX</button><button id="bHeal">HP回復</button><button id="bRev">復活</button><button id="bHit">当たり判定</button><button id="bTs">技セット変更</button><button id="bTest">判定テスト</button>
+    <button id="bAtk" class="on">敵の攻撃</button><button id="bYk">妖気MAX</button><button id="bHeal">HP回復</button><button id="bRev">復活</button><button id="bHit">当たり判定</button><button id="bTs">技セット変更</button><button id="bTest">判定テスト</button><button id="bShake" class="on">ゆれ</button><button id="bSpawn">敵を出す</button><button id="bBoss">ボス</button><button id="bKillAll">ぜんめつ</button>
+    <div class="g" style="margin-top:4px"><b>ターゲット</b><code id="vTgt">-</code><b>敵</b><code id="vEn">-</code><b>エフェクト</b><code id="vFx">-</code></div>
     <details id="ed"><summary>判定エディタ</summary><select id="edSel"></select><div id="edRows"></div><button id="edCopy">JSONをコピー</button></details>
     <div id="testOut"></div>
   </div>
 </div>
 <div id="nums"></div>
+<div id="bossBar"><div class="nm"><span id="bossName">ボス</span><small id="bossPhase"></small><em id="bossRage"></em></div><div class="bb"><u></u><i></i><s style="left:70%"></s><s style="left:30%"></s></div><div class="dg"><i style="width:0%"></i></div></div>
+<div id="mission"><div class="tm" id="mTime">10:00</div><div id="mObj"></div></div>
+<div id="orbs"><i></i><span id="orbN">0</span></div>
+<div id="pstat"></div>
+<div class="ov" id="pause"><div class="card"><h2>ポーズ</h2><button id="pBack">つづける</button><br><button id="pShake">画面のゆれ：ON</button><br><button id="pRetire">リタイア</button></div></div>
+<div class="ov" id="result"><div class="card"><h2 id="rTitle">ミッション クリア！</h2><div class="rank" id="rRank">A</div><div id="rRows"></div><button id="rBack">本部に もどる</button><button id="rRetry">もう一度</button></div></div>
 <div id="banner"><span id="bannerTxt"></span></div>
 <div id="flash"></div>
 <div id="toast"></div>
 <div id="skills"></div>
-<div id="keys"><kbd>WASD</kbd> 走る　<kbd>Shift</kbd> ダッシュ　<kbd>Q</kbd> 歩く　<kbd>J</kbd>/左クリック A　<kbd>K</kbd> X　<kbd>L</kbd> Y　<kbd>U</kbd> 必殺技　<kbd>T</kbd> 技セット　<kbd>R</kbd> ロックオン　右ドラッグ 視点</div>
+<div id="keys"><kbd>WASD</kbd> 走る　<kbd>Shift</kbd> ダッシュ　<kbd>Q</kbd> 歩く　<kbd>J</kbd>/左クリック A　<kbd>K</kbd> X　<kbd>L</kbd> Y　<kbd>U</kbd> 必殺技　<kbd>T</kbd> 技セット　<kbd>R</kbd> ロックオン　<kbd>Tab</kbd> ロック切りかえ　<kbd>Esc</kbd> ポーズ　右ドラッグ 視点</div>
 <div id="ts"><div class="card">
   <h2>技セット変更</h2>
   <div class="who" id="tsWho"></div>
@@ -139,7 +176,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
-import { setupField } from './lib/fwb-field.mjs';
+import { setupField } from './lib/fwb-field.mjs?v=20261128b';
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128b';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
@@ -159,10 +197,12 @@ app.root.addChild(camE);
 // =====================================================================
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
-const [skillsJson, colJson, mapRes, heroRes] = await Promise.all([
+const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261128c';   // モデルを直したら かえる（古いキャッシュを 使わない）
+const [skillsJson, colJson, mapRes, heroRes, enemyJson] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
-  fetch(`models/${MAP}.col.json`).then(r => r.json()).catch(() => ({})),
-  loadAsset(`models/${MAP}.glb`), loadAsset(`models/${CHAR}.glb`),
+  fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),
+  loadAsset(`models/${MAP}.glb?v=${AV}`), loadAsset(`models/${CHAR}.glb?v=${AV}`),
+  fetch('data/fwb-enemies.json', { cache: 'no-cache' }).then(r => r.json()),
 ]);
 D = skillsJson; Object.assign(COL, colJson);
 const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
@@ -226,9 +266,13 @@ addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   audioUnlock();
   if (e.repeat) return;
+  if (paused && e.code !== 'Escape') return;
   keys.add(e.code); pressed.add(e.code);
   if (e.code === 'KeyT') toggleTechset();
   if (e.code === 'KeyR') toggleLock();
+  if (e.code === 'Tab') { e.preventDefault(); cycleLock(); }
+  if (e.code === 'Escape' && !$('ts').classList.contains('on')) togglePause();
+  if ((e.code === 'Enter' || e.code === 'KeyJ') && ES && ES.boss && ES.boss.boss.intro > 0) ES.skipIntro();
   if (e.code === 'Escape' && $('ts').classList.contains('on')) toggleTechset(false);
 });
 addEventListener('keyup', (e) => { keys.delete(e.code); released.add(e.code); });
@@ -372,43 +416,19 @@ const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add(
 // =====================================================================
 function cmat(hex, emi) { const m = new StandardMaterial(); m.diffuse = new Color().fromString(hex); m.gloss = .3; if (emi) m.emissive = new Color().fromString(emi); m.update(); return m; }
 function prim(type, m, p, s, parent, r) { const e = new Entity(); e.addComponent('render', { type, material: m }); e.setLocalPosition(...p); e.setLocalScale(...s); if (r) e.setLocalEulerAngles(...r); parent.addChild(e); return e; }
-const enemies = [];
-function makeEnemy(kind, x, z) {
-  const E = D.enemies[kind], root = new Entity(); app.root.addChild(root); root.setPosition(x, 0, z);
-  const body = new Entity(); root.addChild(body);
-  if (kind === 'boss') {
-    const c = cmat('#4a2f7a'), d = cmat('#2e1d4f');
-    prim('cylinder', d, [0, .6, 0], [1.3, 1.2, 1.1], body); prim('cylinder', d, [-.5, .6, 0], [.6, 1.2, .6], body); prim('cylinder', d, [.5, .6, 0], [.6, 1.2, .6], body);
-    prim('capsule', c, [0, 1.95, 0], [2.0, 2.4, 1.8], body);
-    prim('sphere', c, [0, 3.3, 0], [1.5, 1.4, 1.4], body);
-    for (const s of [-1, 1]) { prim('capsule', c, [s * 1.35, 1.7, .15], [.6, 1.6, .6], body, [12, 0, s * 35]); prim('cone', cmat('#ffcf3a'), [s * .55, 4.05, 0], [.35, .6, .35], body); }
-    for (const s of [-1, 1]) { prim('sphere', cmat('#fff'), [s * .32, 3.4, .62], [.38, .44, .2], body); prim('sphere', cmat('#e23a2a', '#601010'), [s * .32, 3.38, .7], [.16, .2, .08], body); }
-    prim('box', cmat('#111'), [0, 2.95, .66], [.6, .08, .06], body);
-  } else {
-    const col = kind === 'attacker' ? '#c0453a' : '#7a4fb0';
-    prim('cylinder', cmat('#5a4a3a'), [0, .15, 0], [.7, .3, .7], body);
-    prim('capsule', cmat(col), [0, 1.0, 0], [.9, 1.5, .9], body);
-    for (const s of [-1, 1]) { prim('sphere', cmat('#fff'), [s * .16, 1.35, .38], [.2, .24, .1], body); prim('sphere', cmat('#111'), [s * .16, 1.33, .43], [.09, .11, .05], body); }
-    prim('box', cmat('#111'), [0, 1.05, .42], [.3, .05, .04], body);
-    if (kind === 'attacker') for (const s of [-1, 1]) prim('cone', cmat('#ffcf3a'), [s * .25, 1.85, 0], [.2, .35, .2], body);
-  }
-  const hpEl = document.createElement('div'); hpEl.className = 'ehp'; hpEl.innerHTML = `<i style="width:100%"></i><b>${E.name}</b>`; numLayer.appendChild(hpEl);
-  const en = { kind, E, root, body, hpEl, pos: new Vec3(x, 0, z), home: new Vec3(x, 0, z), r: E.collider, large: E.size === 'large', hp: E.hp, hpMax: E.hp,
-    shake: 0, kbDir: new Vec3(), kbLeft: 0, face: Math.PI, t: Math.random() * 2, atkT: 0, phase: 'idle', count: 0, top: kind === 'boss' ? 4.6 : 2.25 };
-  enemies.push(en); return en;
-}
+const enemies = [];        // 敵は lib/fwb-enemies.mjs が 入れる（ここは 同じ配列を つかう）
+let ES = null, paused = false;
 // Hurtbox を ワールドの カプセル（a〜b・半径 r）にする（球は a = b）
 function hurtboxes(en) {
   const c = Math.cos(en.face), s = Math.sin(en.face), W = (p) => new Vec3(en.pos.x + p[0] * c + p[2] * s, en.pos.y + p[1], en.pos.z - p[0] * s + p[2] * c);
-  return en.E.hurtboxes.map(h => { const a = W(h.p0); return { a, b: h.p1 ? W(h.p1) : a.clone(), r: h.r, name: h.name }; });
+  const y = en.jumpY || 0;
+  return en.E.hurtboxes.map(h => { const a = W(h.p0); a.y += y; const b = h.p1 ? W(h.p1) : a.clone(); if (h.p1) b.y += y; return { a, b, r: h.r, name: h.name, part: h.part }; });
 }
 function playerHurtbox() { const h = D.player.hurtbox; return [{ a: new Vec3(P.pos.x + h.p0[0], P.pos.y + h.p0[1], P.pos.z + h.p0[2]), b: new Vec3(P.pos.x + h.p1[0], P.pos.y + h.p1[1], P.pos.z + h.p1[2]), r: h.r, name: 'player' }]; }
-const st = COL.start || [0, 0, 10];
-if (!IS_FIELD) {                  // フィールド（風見ニュータウン）には 敵を おかない
-  makeEnemy('dummy', st[0] - 2.5, st[2] - 4); makeEnemy('dummy', st[0] + 2.5, st[2] - 4); makeEnemy('dummy', st[0], st[2] - 6.5);
-  makeEnemy('attacker', st[0] + 7, st[2] - 2);
-  makeEnemy('boss', st[0] - 9, st[2] - 3);
-}
+// ミッション：?mission=kazami（風見ニュータウン）／schoolyard（校庭の練習）。本編からは ?slot=にっき番号 も
+const MISSION_KEY = QS.get('mission') || (IS_FIELD ? 'kazami' : 'schoolyard'), MS = enemyJson.missions[MISSION_KEY] || enemyJson.missions.schoolyard;
+const KZW = (px, py) => [(px - 558) * .18, (py - 656) * .205];
+const st = MS.start ? [KZW(...MS.start)[0], 0, KZW(...MS.start)[1]] : (COL.start || [0, 0, 10]);
 let enemyAttacks = true;
 
 // =====================================================================
@@ -416,6 +436,8 @@ let enemyAttacks = true;
 //  当たり判定（マップ）・見通し（壁ごしに当てない）
 // =====================================================================
 const PR = .35;
+const EXTRA = [];         // あとから 足す かべ（ボス戦で 学校の門を ふさぐ など）：[x0, x1, z0, z1]
+function extraCollide(p, r) { for (const [x0, x1, z0, z1] of EXTRA) { const cx = clamp(p.x, x0, x1), cz = clamp(p.z, z0, z1), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz); if (d >= r) continue; if (d > 1e-5) { p.x += dx / d * (r - d); p.z += dz / d * (r - d); } else { const pen = [p.x - x0, x1 - p.x, p.z - z0, z1 - p.z], m = Math.min(...pen), k = pen.indexOf(m); if (k === 0) p.x = x0 - r; else if (k === 1) p.x = x1 + r; else if (k === 2) p.z = z0 - r; else p.z = z1 + r; } } }
 function collide(p, r = PR) {
   for (let it = 0; it < 3; it++) {
     for (const [x0, x1, z0, z1, h] of COL.box) {
@@ -495,10 +517,13 @@ function resolveHit(ev, sh, list = enemies, apply = true) {
   let n = 0; const from = sh.o || sh.c || sh.a;
   for (const en of list) {
     if (en.hp <= 0 || ev.set.has(en)) continue;
-    if (!hurtboxes(en).some(hb => overlap(sh, hb))) continue;
+    if (ES && !ES.targetable(en)) continue;
+    const hbHit = hurtboxes(en).filter(hb => overlap(sh, hb)); if (!hbHit.length) continue;
     if (blocked(from, en.pos)) continue;
     ev.set.add(en); n++;
-    if (apply) hitEnemy(en, ev);
+    // 部位：いちばん 倍率の高い 当たった 部位（同じ攻撃で 1 回だけ）
+    const part = hbHit.map(h => h.part).filter(Boolean).sort((a, b) => ES.partMul(en, b) - ES.partMul(en, a))[0];
+    if (apply) hitEnemy(en, { ...ev, part });
   }
   return n;
 }
@@ -519,6 +544,7 @@ function inputDir() {
   if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1;
   if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
   if (!ix && !iz) return null;
+  if (ES && P.statuses && P.statuses.confuse) { ix = -ix; iz = -iz; }      // こんらん：入力が 逆に
   const l = Math.hypot(ix, iz); ix /= l; iz /= l; const ya = cam.yaw * Math.PI / 180;
   return new Vec3(ix * Math.cos(ya) + iz * Math.sin(ya), 0, -ix * Math.sin(ya) + iz * Math.cos(ya));
 }
@@ -527,35 +553,54 @@ function moveBy(v) {
   const n = Math.max(1, Math.ceil(v.length() / .1));
   for (let i = 0; i < n; i++) {
     P.pos.x += v.x / n; P.pos.z += v.z / n; collide(P.pos, D.player.collider);
-    for (const en of enemies) { const dx = P.pos.x - en.pos.x, dz = P.pos.z - en.pos.z, d = Math.hypot(dx, dz), m = D.player.collider + en.r; if (d < m && d > 1e-4) { P.pos.x = en.pos.x + dx / d * m; P.pos.z = en.pos.z + dz / d * m; } }
+    for (const en of enemies) { if (en.state === 'Dead' || en.state === 'Despawn' || (en.jumpY || 0) > 1) continue; const dx = P.pos.x - en.pos.x, dz = P.pos.z - en.pos.z, d = Math.hypot(dx, dz), m = D.player.collider + en.r; if (d < m && d > 1e-4) { P.pos.x = en.pos.x + dx / d * m; P.pos.z = en.pos.z + dz / d * m; } }
+    extraCollide(P.pos, D.player.collider);
   }
 }
 // 技の中の「前へ進む量」（from〜to のあいだに dist）。1フレームずつ足すので 座標がとばない
 function rootMove(dist, from, to, dir) { const k = sm((P.t - from) / Math.max(.001, to - from)) * dist, d = k - P.moved; P.moved = k; if (d > 0) moveBy(dir.clone().mulScalar(d)); }
 
-// ---- 自動方向補正：半径 3m・前方 120度 の中で「正面に近く 近い」敵。ロックオン中は その敵。背中の敵へは振りむかない ----
-function findTarget(range = G.assist.range, angle = G.assist.angle) {
-  const R = range * U, A = deg(angle) / 2; let best = null, bs = 1e9;
+// ---- オートターゲット：まわり 360度 から えらぶ（敵がいなければ 向いている方へ 空振り）----
+//  優先：① 手動ロックオン ② コンボで たたいている敵 ③ 移動入力の 方向 ④ 正面で 近い ⑤ いちばん近い。前の ターゲットは 少し 有利（ころころ かわらない）
+//  候補：HP がある・出現や消滅の とちゅうでない・半径の中・あいだに かべがない
+function findTarget(range = G.assist.range, angle = G.assist.angle, o = {}) {
+  const R = range * U, A = deg(angle) / 2, dIn = o.dir || inputDir(); let best = null, bs = 1e9; const cand = [];
   for (const en of enemies) {
-    if (en.hp <= 0) continue; const dx = en.pos.x - P.pos.x, dz = en.pos.z - P.pos.z, d = Math.hypot(dx, dz) - en.r, a = Math.abs(angTo(P.face, Math.atan2(dx, dz)));
-    if (d > R || a > A) continue;
-    const score = d / R + a / A * .8 - (P.lock === en ? 10 : 0);
-    if (score < bs) { bs = score; best = { en, yaw: Math.atan2(dx, dz), dist: d }; }
+    if (!ES || !ES.targetable(en)) continue;
+    const dx = en.pos.x - P.pos.x, dz = en.pos.z - P.pos.z, d = Math.max(0, Math.hypot(dx, dz) - en.r), yaw = Math.atan2(dx, dz);
+    if (d > R) continue;
+    if (blocked(P.pos, en.pos)) continue;                                   // 壁ごしは えらばない
+    const aF = Math.abs(angTo(P.face, yaw)), aI = dIn ? Math.abs(angTo(Math.atan2(dIn.x, dIn.z), yaw)) : null;
+    if (o.frontOnly && aF > A) continue;
+    let score = d / R;                                                       // ⑤ 近い
+    score += aF > A ? .6 : aF / A * .35;                                     // ④ 正面を 優先（前方 120度）
+    if (aI != null) score += aI < deg(45) ? -.5 : aI < deg(90) ? -.15 : .2;  // ③ 入力した方向
+    if (P.comboTarget === en) score -= 1.2;                                  // ② コンボ中の敵
+    if (P.lock === en) score -= 10;                                          // ① ロックオン
+    if (P.lastTarget === en && now - P.lastTargetT < G.assist.keepTime) score -= .25;   // 前の ターゲット（切りかえ猶予）
+    cand.push({ en, score });
+    if (score < bs) { bs = score; best = { en, yaw, dist: d }; }
   }
+  if (o.scores) o.scores.push(...cand.sort((a, b) => a.score - b.score));
   return best;
 }
-// 攻撃の はじめ：向きを なめらかに なおし（判定が出たら 固定）、少しだけ 遠いときは 踏みこむ（モーションの前進ぶんは 差し引く）
-function startAssist(hitAt, reach, advance) {
-  const t = findTarget(); if (!t) return null;
+// 攻撃の はじめ：0.08〜0.15 秒で 向きを なおす（判定が出たら 固定）。少しだけ 遠いときは 踏みこむ（敵の 当たり判定の 手前まで）
+function startAssist(hitAt, reach, advance, kind = 'normal') {
+  const range = kind === 'strong' ? G.assist.strongRange : kind === 'ranged' ? G.assist.rangedRange : G.assist.range;
+  const t = findTarget(range, G.assist.backTurn ? 360 : G.assist.angle); if (!t) return null;
+  P.lastTarget = t.en; P.lastTargetT = now;
   const m = deg(G.assist.maxTurn), to = P.face + clamp(angTo(P.face, t.yaw), -m, m);
-  P.turn = { from: P.face, to, dur: Math.min(G.assist.turnTime, hitAt), until: hitAt };
-  const need = t.dist - reach * .8, extra = clamp(need - advance, 0, G.approach.max * U);
-  if (extra > .01) P.approach = { left: extra, speed: G.approach.speed * U, until: hitAt };
+  P.turn = { from: P.face, to, dur: clamp(Math.min(G.assist.turnTime, hitAt * .9), .08, .15), until: hitAt };
+  const maxAdv = (kind === 'strong' ? G.approach.strong : kind === 'combo' ? G.approach.combo : G.approach.normal) * U;
+  const need = t.dist - reach * .8, extra = clamp(need - advance, 0, Math.min(maxAdv, G.approach.max * U));
+  if (extra > .01 && t.dist < reach + G.approach.max * U * 1.5) P.approach = { left: extra, speed: G.approach.speed * U, until: hitAt, en: t.en };
   return t;
 }
 function updateAssist(dt) {
   if (P.turn && P.t <= P.turn.until) P.face = P.turn.from + angTo(P.turn.from, P.turn.to) * sm(P.t / Math.max(.001, P.turn.dur));
-  if (P.approach && P.t < P.approach.until && P.approach.left > 0) { const s = Math.min(P.approach.left, P.approach.speed * dt); P.approach.left -= s; moveBy(fwd().mulScalar(s)); }
+  if (P.approach && P.t < P.approach.until && P.approach.left > 0) {        // 敵の 体に めりこまない（moveBy が 押しもどす）
+    const s = Math.min(P.approach.left, P.approach.speed * dt); P.approach.left -= s; moveBy(fwd().mulScalar(s));
+  }
 }
 const canCancel = () => P.state.startsWith('Attack') && P.t >= P.atk.cancelFrom;
 const inCombat = () => now - lastCombat < G.combatTime;
@@ -570,7 +615,7 @@ function trySlot(slot) {
     endCombo(); return startSpecial();
   }
   if (S.type === 'combo') {
-    if (P.state.startsWith('Attack')) { P.buffered = true; return; }   // 先行入力：段のとちゅうで押しても 保存して、段が終わったら次へ（連打しても はじめから やりなおさない）
+    if (P.state.startsWith('Attack')) { P.bufT = now; return; }   // 先行入力：押した時刻を 保存（0.2 秒より古い入力は すてる）。連打しても はじめから やりなおさない
     if (!LOCO.has(P.state)) return;
     if ((cd[id] || 0) > 0) return;
     return startStep(0);
@@ -587,14 +632,16 @@ const mkEvent = (o) => Object.assign({ set: new Set(), started: false, lead: .03
 function startStep(i) {
   const S = SK.triple, s = S.steps[i]; P.step = i; P.atk = s; P.buffered = false; P.skill = 'triple';
   setState('Attack' + (i + 1), s.anim, i ? .06 : .08, clipSpeed(s.anim, s.time));
-  startAssist(s.hitAt, s.range * U, s.advance * U);
+  if (i === 0 || !P.comboTarget || !ES.targetable(P.comboTarget)) P.comboTarget = null;
+  const tg = startAssist(s.hitAt, s.range * U, s.advance * U, i === 0 ? 'normal' : 'combo');
+  if (i === 0 && tg) P.comboTarget = tg.en;
   const big = i === 2;
   P.events = [mkEvent({ at: s.hitAt, dur: s.hitDur, power: s.power, stop: s.stop, shake: s.shake, knock: (s.knock || 0) * U, yokai: s.yokai,
     hitFx: big ? hitFxStrong : i === 1 ? hitFxStep2 : hitFxNormal,
     shape: () => shapes.sector(P.pos, P.face, s.range, s.angle, s.yMin, s.yMax),
     onStart: () => { trail(i === 1 ? 'L' : 'R', s.range, big ? [1, .8, .5] : null); SFX[s.sfx](); if (big) fx('shock', P.pos.clone().add(fwd().mulScalar(s.range * U * .55)).add(new Vec3(0, .8, 0)), { life: FX.trailStrong.time, s0: .4, s1: s.range * U * 1.1, a0: .9, add: true, color: [1, .7, .3] }); } })];
 }
-function endCombo() { if (P.state.startsWith('Attack') || P.skill === 'triple') { startCooldown('triple'); P.skill = null; } }
+function endCombo() { if (P.state.startsWith('Attack') || P.skill === 'triple') { startCooldown('triple'); P.skill = null; } P.comboTarget = null; }
 function startDodge(id) {
   const S = SK[id], d = inputDir();
   if (d) { P.face = Math.atan2(d.x, d.z); P.dir = d.clone(); setState('Dodge', S.anim.f, .05, clipSpeed(S.anim.f, S.time)); }
@@ -606,7 +653,7 @@ function startDodge(id) {
 }
 function startPower(id) {
   const S = SK[id]; P.skill = id; setState('PowerAttack', S.anim, .08, clipSpeed(S.anim, S.time));
-  startAssist(S.hitAt, S.range * U, S.advance * U);
+  startAssist(S.hitAt, S.range * U, S.advance * U, 'strong');
   P.events = [mkEvent({ at: S.hitAt, dur: S.hitDur, power: S.power, stop: S.stop, shake: S.shake, knock: S.knock * U, yokai: S.yokai, hitFx: hitFxStrong,
     shape: () => shapes.sector(P.pos, P.face, S.range, S.angle, S.yMin, S.yMax),
     onStart: () => {   // 拳の先から 衝撃波（攻撃範囲より ずっと大きくはしない）
@@ -653,20 +700,28 @@ function fistGlow(on) {
 }
 // 当たった：ダメージ・数字・ヒットストップ（当たったときだけ）・吹き飛ばし（小さい敵だけ）
 function hitEnemy(en, o) {
-  const crit = Math.random() < G.crit.rate, dmg = Math.round(o.power * (crit ? G.crit.mul : 1));
-  en.hp = Math.max(0, en.hp - dmg); lastCombat = now;
-  const top = en.large ? 3.0 : 1.1, hp0 = en.pos.clone().add(new Vec3(0, top, 0)), dir = new Vec3(en.pos.x - P.pos.x, 0, en.pos.z - P.pos.z).normalize();
+  if (!ES.targetable(en)) return;
+  const PS = CH.stats || { chi: 90, you: 80, mam: 40 }, mods = ES.playerMods();
+  const S = P.skill ? SK[P.skill] : null, stat = (o.stat || (S && S.stat)) === 'you' ? PS.you : PS.chi;
+  const T = en.T || {}, partMul = ES.partMul(en, o.part);
+  const r = ES.calcDamage(stat * mods.atk, o.power, { mam: en.st ? en.st.mam : 15, weak: T.weak, resist: T.resist }, { element: o.element || (S && S.element), mul: partMul, critRate: G.crit.rate });
+  const crit = r.crit, dmg = r.dmg; lastCombat = now;
+  // ヒットストップ：攻撃した キャラ と 当たった キャラ だけ（ほかの 敵・UI・クールタイムは 動く）
+  const HS = enemyJson.global.hitstop, last = o.stop === 'strong';
+  const hsT = Math.min(HS.max, crit ? HS.crit : o.rapid ? HS.multi : P.skill === 'special' ? (o.stop === 'strong' ? HS.specialBig : HS.multi) : last ? (P.state === 'Attack3' ? HS.comboEnd : HS.heavy) : HS.light);
+  ES.onPlayerHit(en, dmg, { ...o, hitstopT: hsT, poise: last ? 28 : 10 });
+  ES.partHit(en, o.part, dmg);
+  const top = en.top * .7, hp0 = en.pos.clone().add(new Vec3(0, top, 0)), dir = new Vec3(en.pos.x - P.pos.x, 0, en.pos.z - P.pos.z).normalize();
   const at = hp0.clone().sub(dir.clone().mulScalar(en.r * .8));
-  popNum(dmg, hp0.clone().add(new Vec3(0, .7, 0)), crit ? 'crit' : '');
-  const strong = o.stop === 'strong';
-  en.shake = strong ? .3 : .15;
-  if (o.knock > 0 && !en.large) { en.kbLeft = Math.max(en.kbLeft, o.knock); en.kbDir = dir.clone(); }
-  hitstop = Math.max(hitstop, G.hitstop[o.stop] || 0);
-  if (o.shake) { cam.shake = Math.max(cam.shake, o.shake * 1.2); cam.shakeT = o.shake; }
+  const ox = (Math.random() - .5) * .5;                                       // 多段ヒットで 数字が 重ならない
+  popNum(dmg, hp0.clone().add(new Vec3(ox, .7 + Math.random() * .3, 0)), crit ? 'crit' : '');
+  if (partMul >= 1.3) popNum('じゃくてん！', hp0.clone().add(new Vec3(0, 1.3, 0)), 'info'); else if (partMul <= .8 && en.boss) popNum('かたい', hp0.clone().add(new Vec3(0, 1.3, 0)), 'immune');
+  hitstop = Math.min(HS.max, Math.max(hitstop, hsT));
+  if (o.shake) shakeAt(o.shake * 1.2, o.shake, en.pos);
   yokai = Math.min(G.yokaiMax, yokai + (o.yokai || 0));
   (o.hitFx || hitFxNormal)(at, o);
-  strong ? SFX.hitHeavy() : SFX.hit();
-  if (en.hp <= 0) { popNum('たおした！', hp0.clone().add(new Vec3(0, 1.4, 0)), 'info'); setTimeout(() => { en.hp = en.hpMax; popNum('ふっかつ', en.pos.clone().add(new Vec3(0, en.top + .2, 0)), 'heal'); }, 2500); }
+  if (crit) { fx('starO', at, { life: .3, s0: .5, s1: 1.6, a0: 1, spin: 4 }); SFX.hitHeavy(); } else last ? SFX.hitHeavy() : SFX.hit();
+  if (en.hp <= 0) { yokai = Math.min(G.yokaiMax, yokai + 6); popNum('たおした！', hp0.clone().add(new Vec3(0, 1.4, 0)), 'info'); if (P.lock === en) P.lock = null; }
 }
 function screenFlash(a = FX.flash ? FX.flash.alpha : .25) { const el = $('flash'); el.style.transition = 'none'; el.style.opacity = a; requestAnimationFrame(() => { el.style.transition = 'opacity .22s'; el.style.opacity = 0; }); }
 const hitFxNormal = (at) => {
@@ -715,17 +770,26 @@ function decalsUpdate(dt) {
 }
 // ---- やられ ----
 let hitstop = 0;
-function hurtPlayer(dmg, kind, from) {
-  if (P.state === 'Dead') return;
-  if (P.inv) { popNum('回避！', P.pos.clone().add(new Vec3(0, 2.0, 0)), 'info'); return; }
+function hurtPlayer(dmg, kind, from, o = {}) {
+  if (P.state === 'Dead') return false;
+  if (o.poison) { hp = Math.max(1, hp - dmg); popNum(dmg, P.pos.clone().add(new Vec3(0, 1.9, 0)), 'player'); return true; }
+  if (P.inv) { popNum('回避！', P.pos.clone().add(new Vec3(0, 2.0, 0)), 'info'); return false; }
   hp = Math.max(0, hp - dmg); lastCombat = now; SFX.hurt();
-  popNum(dmg, P.pos.clone().add(new Vec3(0, 1.9, 0)), 'player');
+  popNum(dmg, P.pos.clone().add(new Vec3((Math.random() - .5) * .4, 1.9, 0)), 'player');
+  flashHero(kind === 'light' ? .06 : .1);
+  if (hp > 0 && kind === 'light' && (P.state === 'SpecialAttack')) return true;      // 必殺技の とちゅうは スーパーアーマー
   interrupt();
   const away = new Vec3(P.pos.x - from.x, 0, P.pos.z - from.z).normalize();
   if (hp <= 0 || kind === 'knockback') { P.face = Math.atan2(-away.x, -away.z); P.kbv = away.mulScalar(G.damage.knockback.speed); setState('Knockback', 'knockback', .05); cam.shake = .2; cam.shakeT = .15; return; }
   if (kind === 'heavy') { P.stun = G.damage.heavy.stun; P.kbv = away.mulScalar(2.2); setState('DamageHeavy', 'dmg_heavy', .05, clipSpeed('dmg_heavy', P.stun)); }
   else { P.stun = G.damage.light.stun; P.kbv = away.mulScalar(1.0); setState('Damage', 'dmg_light', .05, clipSpeed('dmg_light', P.stun)); }
+  return true;
 }
+// 被ダメージで 一瞬 白く（元の色は おぼえておいて もどす）
+const heroMats = []; hero.findComponents('render').forEach(r => r.meshInstances.forEach(mi => { if (!heroMats.includes(mi.material)) heroMats.push(mi.material); }));
+const heroEmi = heroMats.map(m => m.emissive.clone()); let heroFlashT = 0;
+function flashHero(t) { heroFlashT = Math.max(heroFlashT, t); heroMats.forEach(m => { m.emissive.set(.85, .85, .85); m.update(); }); }
+function heroFlashUpdate(dt) { if (heroFlashT > 0) { heroFlashT -= dt; if (heroFlashT <= 0) heroMats.forEach((m, i) => { m.emissive.copy(heroEmi[i]); m.update(); }); } }
 function interrupt() {   // 被弾・戦闘不能：のこっている攻撃判定とエフェクトを消す（チャージは中断）
   if (P.state.startsWith('Attack')) endCombo();
   if (P.state.startsWith('Charge') || P.state.startsWith('Fire')) { fistGlow(false); chargeSound(false); fxKill('handfire'); P.handFire = null; }
@@ -751,15 +815,16 @@ function runEvents() {    // 攻撃判定：決めた時間だけ。モーショ
 }
 function playerUpdate(dt) {
   P.prevT = P.t; P.t += dt;
-  const dIn = inputDir();
-  for (const s of ['A', 'X', 'Y', 'SP']) if (slotPressed(s)) trySlot(s);
+  const mods = ES.playerMods(), dIn = mods.stunned ? null : inputDir();
+  if (mods.stunned && LOCO.has(P.state)) { if (curClip !== 'dmg_light') playClip('dmg_light', .1, .3); }
+  else for (const s of ['A', 'X', 'Y', 'SP']) if (slotPressed(s)) trySlot(s);
   const S = P.skill ? SK[P.skill] : null;
   updateAssist(dt);
   switch (P.state) {
     case 'Idle': case 'Walk': case 'Run': case 'Dash': {
       if (dIn) {
         const walk = keys.has('KeyQ'), dash = !walk && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
-        moveBy(dIn.clone().mulScalar((walk ? G.move.walk : G.move.run * (dash ? G.move.dashMul : 1)) * dt));
+        moveBy(dIn.clone().mulScalar((walk ? G.move.walk : G.move.run * (dash ? G.move.dashMul : 1)) * mods.move * dt));
         P.face += angTo(P.face, Math.atan2(dIn.x, dIn.z)) * Math.min(1, dt * G.move.turn);
         const s = walk ? 'Walk' : dash ? 'Dash' : 'Run';
         if (P.state !== s) { P.state = s; playClip(s.toLowerCase(), .15); }
@@ -769,8 +834,10 @@ function playerUpdate(dt) {
     case 'Attack1': case 'Attack2': case 'Attack3': {
       const s = P.atk; rootMove(s.advance * U, s.moveFrom, s.moveTo, fwd());
       runEvents();
-      if (slotPressed('A') && P.t >= s.time - s.comboWindow) P.buffered = true;
-      if (P.t >= s.time) { if (P.buffered && P.step < SK.triple.steps.length - 1) startStep(P.step + 1); else { endCombo(); setState('Idle', 'idle', .15); } }
+      if (slotPressed('A')) P.bufT = now;
+      // コンボ受付：段の おわりの comboWindow 秒と その 0.2 秒前まで に押した入力が 有効
+      P.buffered = P.bufT != null && now - P.bufT <= (G.inputBuffer || .2) + s.comboWindow && P.bufT >= now - P.t + (s.time - s.comboWindow - (G.inputBuffer || .2));
+      if (P.t >= s.time) { const go = P.buffered && P.step < SK.triple.steps.length - 1; P.bufT = null; if (go) startStep(P.step + 1); else { endCombo(); setState('Idle', 'idle', .15); } }
       break;
     }
     case 'ChargeStart': case 'ChargeLoop': {      // ため中は 攻撃判定を出さない
@@ -845,7 +912,7 @@ function startChargeAttack(S, k) {
   const range = S.rangeMin + (S.rangeMax - S.rangeMin) * k, power = Math.round(S.power + (S.maxPower - S.power) * k);
   P.chargeK = k; P.chargeRange = range; P.chargeAdv = S.advanceMax * k * U;
   setState('ChargeAttack', S.anim.attack, .04, clipSpeed(S.anim.attack, S.attackTime));
-  startAssist(S.hitAt, range * U, P.chargeAdv);
+  startAssist(S.hitAt, range * U, P.chargeAdv, 'strong');
   P.events = [mkEvent({ at: S.hitAt, dur: S.hitDur, power, stop: S.stop, shake: S.shake, knock: S.knockMax * k * U, yokai: S.yokai, hitFx: hitFxStrong,
     shape: () => shapes.sector(P.pos, P.face, range, S.angle, S.yMin, S.yMax),
     onStart: () => {
@@ -860,7 +927,7 @@ function startChargeAttack(S, k) {
 const shots = [], worldEvents = [];
 function launchFire(S, k) {
   SFX.fire();
-  let dir = fwd(); const t = findTarget(S.aimRange, S.aimAngle);        // 近くの敵の中心へ 向きを補正して、あとは まっすぐ
+  let dir = fwd(); const t = findTarget(G.assist.rangedRange, S.aimAngle);        // 近くの敵の中心へ 向きを補正して、あとは まっすぐ（遠距離：7m）
   if (t) { const c = t.en.pos.clone().sub(P.pos); c.y = 0; dir = c.normalize(); P.face = Math.atan2(dir.x, dir.z); }
   const p = fistPos('R').add(fistPos('L')).mulScalar(.5).add(dir.clone().mulScalar(.2));
   const size = S.radius * U * 2.4 + k * .4, spr = fx('flame', p, { life: 99, s0: size, s1: size, a0: 1, a1: 1, tag: 'shot' });
@@ -871,7 +938,7 @@ function explode(s, at) {
   s.spr.t = s.spr.life; SFX.boom();
   fx('flame', at, { life: E.time, s0: R * U * .9, s1: R * U * 2.1, a0: E.alpha }); fx('shock', new Vec3(at.x, .1, at.z), { life: E.time * .8, s0: .3, s1: R * U * 2.1, a0: .9, add: true, mode: 'flat', color: [1, .45, .15] });
   burst(at, 14, 5, { color: [1, .55, .2] });
-  worldEvents.push(mkEvent({ t: 0, at: 0, dur: S.blastDur, set: s.set, power: s.power, stop: S.stop, knock: 0, yokai: S.yokai, live: true,
+  worldEvents.push(mkEvent({ t: 0, at: 0, dur: S.blastDur, set: s.set, power: s.power, stop: S.stop, knock: 0, yokai: S.yokai, live: true, stat: 'you', element: 'fire',
     hitFx: (p) => fx('flame', p, { life: .3, s0: .3, s1: .8, a0: 1 }), shape: () => shapes.circle(new Vec3(at.x, 0, at.z), R, S.yMin, S.yMax), first: true }));
 }
 function shotsUpdate(dt) {
@@ -880,43 +947,15 @@ function shotsUpdate(dt) {
     s.pos.add(s.dir.clone().mulScalar(step)); s.dist += step; s.spr.pos.copy(s.pos);
     s.trailT -= dt; if (s.trailT <= 0) { s.trailT = .03; fx('flame', s.pos, { life: .18, s0: .25 + s.k * .25, s1: .05, a0: .8 }); }
     const sh = shapes.capsule(prev, s.pos, S.radius);
-    let hit = null; for (const en of enemies) if (en.hp > 0 && hurtboxes(en).some(hb => overlap(sh, hb))) { hit = en; break; }
+    let hit = null; for (const en of enemies) if (ES.targetable(en) && hurtboxes(en).some(hb => overlap(sh, hb))) { hit = en; break; }
     const wall = blocked(prev, s.pos) || (() => { const q = s.pos.clone(), b = q.clone(); collide(q, .05); return Math.abs(q.x - b.x) + Math.abs(q.z - b.z) > .001; })();
-    if (hit) { s.set.add(hit); hitEnemy(hit, { power: s.power, stop: S.stop, yokai: S.yokai, knock: 0, hitFx: (p) => fx('flame', p, { life: .3, s0: .3, s1: .8, a0: 1 }) }); }   // 直撃（つらぬかない）
+    if (hit) { s.set.add(hit); hitEnemy(hit, { power: s.power, stop: S.stop, yokai: S.yokai, knock: 0, stat: 'you', element: 'fire', hitFx: (p) => fx('flame', p, { life: .3, s0: .3, s1: .8, a0: 1 }) }); }   // 直撃（つらぬかない）
     if (hit || wall || s.dist >= S.range * U - 1e-4) { shots.splice(i, 1); explode(s, wall && !hit ? prev : s.pos); }
   }
   for (let i = worldEvents.length - 1; i >= 0; i--) {   // 爆発の円形の判定（blastDur 秒）
     const ev = worldEvents[i], t0 = ev.t; ev.t += dt; ev.live = ev.t <= ev.dur;
     if (ev.first || evActive(ev, t0, ev.t)) { ev.first = false; const sh = ev.shape(); ev.lastShape = sh; resolveHit(ev, sh); }
     if (ev.t > ev.dur + .3) worldEvents.splice(i, 1);
-  }
-}
-// ---- 敵の毎フレーム（吹き飛ばしは 距離ぶんだけ。大きい敵は 吹き飛ばない）----
-function enemiesUpdate(dt) {
-  for (const en of enemies) {
-    en.t += dt; en.shake = Math.max(0, en.shake - dt);
-    if (en.kbLeft > 0) { const s = Math.min(en.kbLeft, 7 * dt); en.pos.add(en.kbDir.clone().mulScalar(s)); en.kbLeft -= s; collide(en.pos, en.r); }
-    else { const h = en.home.clone().sub(en.pos); if (h.length() > .05) en.pos.add(h.mulScalar(Math.min(1, dt * .6))); }
-    const sx = en.shake > 0 ? Math.sin(en.t * 80) * en.shake * .15 : 0;
-    en.root.setPosition(en.pos.x + sx, 0, en.pos.z);
-    const tp = Math.atan2(P.pos.x - en.pos.x, P.pos.z - en.pos.z); en.face += angTo(en.face, tp) * Math.min(1, dt * (en.large ? 1 : 3)); en.root.setEulerAngles(0, en.face * 57.3, 0);
-    en.body.setLocalEulerAngles(en.shake > 0 ? -en.shake * (en.large ? 10 : 40) : 0, 0, 0);
-    if (en.kind === 'attacker' && enemyAttacks && P.state !== 'Dead') {
-      const E = en.E, d = Math.hypot(P.pos.x - en.pos.x, P.pos.z - en.pos.z);
-      if (en.phase === 'idle') { en.atkT += dt; if (en.atkT >= E.every && d < E.range + 2) { en.phase = 'wind'; en.atkT = 0; fx('tele', en.pos.clone().add(new Vec3(0, .04, 0)), { life: E.windup, s0: .5, s1: E.range * 2, a0: .9, a1: .9, mode: 'flat', ease: 'lin' }); } }   // 赤い 攻撃予告
-      else if (en.phase === 'wind') {
-        en.atkT += dt; en.body.setLocalScale(1 + en.atkT * .2, 1 - en.atkT * .15, 1 + en.atkT * .2);
-        if (en.atkT >= E.windup) {
-          en.phase = 'idle'; en.atkT = 0; en.body.setLocalScale(1, 1, 1); en.count++;
-          fx('shock', en.pos.clone().add(new Vec3(0, .1, 0)), { life: .3, s0: .5, s1: E.range * 2, a0: .9, add: true, mode: 'flat', color: [1, .4, .3] });
-          const sh = { type: 'circle', c: en.pos.clone(), R: E.range, y0: 0, y1: 1.3 };        // 敵の Hitbox → プレイヤーの Hurtbox
-          enemyHitLast = { sh, t: .3 };
-          if (playerHurtbox().some(hb => overlap(sh, hb))) { const heavy = en.count % E.heavyEvery === 0; hurtPlayer(heavy ? E.heavy : E.light, heavy ? (en.count % (E.heavyEvery * 2) === 0 ? 'knockback' : 'heavy') : 'light', en.pos); }
-        }
-      }
-    }
-    const s = toScreen(en.pos.clone().add(new Vec3(0, en.top, 0))); en.hpEl.style.left = s.x + 'px'; en.hpEl.style.top = s.y + 'px';
-    en.hpEl.firstChild.style.width = (en.hp / en.hpMax * 100) + '%';
   }
 }
 let enemyHitLast = null;
@@ -953,14 +992,27 @@ function secondary(dt) {
 let lockMark = null;
 function toggleLock() {
   if (P.lock) { P.lock = null; toast('ロックオン かいじょ'); return; }
-  const t = findTarget(G.assist.range * 2, 180); if (!t) { toast('近くに 敵がいない'); return; }
+  const t = findTarget(G.assist.keepDist * 1.6, 360); if (!t) { toast('近くに 敵がいない'); return; }
   P.lock = t.en; toast(`${t.en.E.name} に ロックオン`);
 }
+function cycleLock() {                    // 近い順に つぎの 敵へ
+  const list = enemies.filter(en => ES.targetable(en) && en.pos.distance(P.pos) < G.assist.keepDist * U * 1.6 && !blocked(P.pos, en.pos)).sort((a, b) => a.pos.distance(P.pos) - b.pos.distance(P.pos));
+  if (!list.length) { toast('近くに 敵がいない'); return; }
+  const i = list.indexOf(P.lock); P.lock = list[(i + 1) % list.length]; toast(`${P.lock.E.name} に ロックオン`);
+}
 function lockUpdate() {
-  if (P.lock && (P.lock.hp <= 0 || P.lock.pos.distance(P.pos) > G.assist.range * U * 3)) P.lock = null;
+  if (P.lock && (!ES.targetable(P.lock) || P.lock.pos.distance(P.pos) > G.assist.keepDist * U)) P.lock = null;
   if (!P.lock) { if (lockMark) lockMark.t = lockMark.life; lockMark = null; return; }
   if (!lockMark || !lockMark.on) lockMark = fx('ring', P.lock.pos, { life: 1e9, s0: 1, s1: 1, a0: .9, a1: .9, mode: 'flat', color: [1, .3, .3], follow: () => P.lock ? P.lock.pos.clone().add(new Vec3(0, .06, 0)) : P.pos });
   lockMark.s0 = lockMark.s1 = P.lock.r * 2.6 + Math.sin(now * 6) * .1;
+}
+// オートターゲットの 目じるし（足もとに 小さな 白い輪。ロックオンの 赤い輪とは べつ）
+let autoMark = null;
+function autoMarkUpdate() {
+  const t = !P.lock && P.state !== 'Dead' ? findTarget(G.assist.range, 360) : null;
+  if (!t) { if (autoMark) autoMark.t = autoMark.life; autoMark = null; return; }
+  if (!autoMark || !autoMark.on) autoMark = fx('ring', t.en.pos, { life: 1e9, s0: 1, s1: 1, a0: .45, a1: .45, mode: 'flat', color: [1, 1, 1] });
+  autoMark.follow = () => t.en.pos.clone().add(new Vec3(0, .05, 0)); autoMark.s0 = autoMark.s1 = t.en.r * 2.2;
 }
 
 // =====================================================================
@@ -994,13 +1046,17 @@ function drawDebug() {
   for (const ev of P.events) { if (ev.live && ev.lastShape) dShape(ev.lastShape, CC.red); else if (P.t < ev.at) dShape(ev.shape(), CC.yellow); }
   for (const ev of worldEvents) if (ev.live && ev.lastShape) dShape(ev.lastShape, CC.red);
   for (const s of shots) dShape(shapes.capsule(s.pos.clone().sub(s.dir.clone().mulScalar(.3)), s.pos, s.S.radius), CC.red);
-  if (enemyHitLast && enemyHitLast.t > 0) dShape(enemyHitLast.sh, CC.red);
+  if (ES) ES.drawDebug(L, CC);
   for (const en of enemies) { for (const hb of hurtboxes(en)) dCapsule(hb.a, hb.b, hb.r, CC.green); dCircle(en.pos, en.r, .03, CC.blue); }
   for (const hb of playerHurtbox()) dCapsule(hb.a, hb.b, hb.r, CC.green);
   dCircle(P.pos, D.player.collider, .03, CC.blue);
   for (const [x0, x1, z0, z1] of COL.box) { if (Math.max(Math.abs((x0 + x1) / 2 - P.pos.x) - (x1 - x0) / 2, Math.abs((z0 + z1) / 2 - P.pos.z) - (z1 - z0) / 2) > 12) continue; const y = .05; L(new Vec3(x0, y, z0), new Vec3(x1, y, z0), CC.blue); L(new Vec3(x1, y, z0), new Vec3(x1, y, z1), CC.blue); L(new Vec3(x1, y, z1), new Vec3(x0, y, z1), CC.blue); L(new Vec3(x0, y, z1), new Vec3(x0, y, z0), CC.blue); }
   for (const [x, z, r] of COL.circle) if (Math.hypot(x - P.pos.x, z - P.pos.z) < 12) dCircle(new Vec3(x, 0, z), r, .05, CC.blue, 12);
   dShape(shapes.sector(P.pos, P.face, G.assist.range, G.assist.angle, .02, .02), CC.purple);
+  dCircle(P.pos, G.assist.range * U, .04, CC.purple, 32); dCircle(P.pos, G.assist.rangedRange * U, .04, CC.purple, 40);      // オートターゲットの 範囲（通常・遠距離）
+  const tg = findTarget(G.assist.range, 360); if (tg) L(new Vec3(P.pos.x, 1, P.pos.z), new Vec3(tg.en.pos.x, 1, tg.en.pos.z), CC.yellow);
+  L(new Vec3(P.pos.x, 1.2, P.pos.z), new Vec3(P.pos.x + Math.sin(P.face) * 2, 1.2, P.pos.z + Math.cos(P.face) * 2), CC.red);   // 攻撃の向き
+  if (P.approach) L(new Vec3(P.pos.x, .3, P.pos.z), new Vec3(P.pos.x + Math.sin(P.face) * P.approach.left, .3, P.pos.z + Math.cos(P.face) * P.approach.left), CC.green);
 }
 
 // =====================================================================
@@ -1067,6 +1123,58 @@ function runTests() {
   { const out1 = sim(spEvents(), 1 / 60, Sp.time, (t) => t < 1.5 ? near() : 99); ok('とちゅうで範囲の外へ出たら それ以降は当たらない', out1.hits > 0 && out1.hits < Sp.hits, `${out1.hits}回`); }
   { const in1 = sim(spEvents(), 1 / 60, Sp.time, (t) => t < 1.5 ? 99 : near()); ok('とちゅうで範囲に入ったら のこりだけ当たる', in1.hits > 0 && in1.hits < Sp.hits, `${in1.hits}回`); }
   { const big = s3.range * U * 1.05, rng = s3.range * U; ok('エフェクトの大きさが 攻撃範囲に そろっている', big >= rng * .9 && big <= rng * 1.3, `拳の軌跡 ${big.toFixed(2)}m／射程 ${rng.toFixed(2)}m`); }
+  return out.concat(runCombatTests());
+}
+// ---- 戦闘システムの テスト（101. 必須テスト）：テスト用の 敵を 出して しらべ、あとで もとにもどす ----
+function runCombatTests() {
+  const out = [], ok = (name, pass, info = '') => out.push([name, !!pass, info]);
+  const save0 = { pos: P.pos.clone(), face: P.face, hp, state: P.state, list: enemies.slice(), lock: P.lock, combo: P.comboTarget, inv: P.inv, atk: enemyAttacks };
+  enemies.length = 0; ES.testMode = true; enemyAttacks = true; P.lock = null; P.comboTarget = null; P.inv = false; setState('Idle', 'idle', 0);
+  const O = P.pos.clone(); P.face = 0;
+  const mk = (key, dx, dz) => { const e = ES.spawn(key, O.x + dx, O.z + dz, { silent: true }); e.state = 'Chase'; e.spawnScale = 1; e.seen = true; return e; };
+  const clear = () => { for (const e of enemies.splice(0)) { e.root.destroy(); e.hpEl.remove(); } };
+  const yawTo = (e) => Math.atan2(e.pos.x - P.pos.x, e.pos.z - P.pos.z);
+  try {
+    { const e = mk('melee', 2.2, 0); const t = findTarget(G.assist.range, 360); ok('横の敵に 自動で 振りむく（オートターゲット）', t && t.en === e && Math.abs(angTo(t.yaw, Math.PI / 2)) < .1); clear(); }
+    { const e = mk('melee', 0, -2.2); P.state = 'Idle'; const t = startAssist(.2, 1.2 * U, 0); ok('背後の敵にも 設定どおり 振りむく（最大 180度）', t && t.en === e && Math.abs(angTo(P.turn.to, Math.PI)) < .1, `向き ${(P.turn ? P.turn.to * 57.3 : 0).toFixed(0)}度`); P.turn = null; clear(); }
+    { const A = mk('melee', 0, 2.8), B = mk('melee', -2.0, 0); const t1 = findTarget(G.assist.range, 360, { dir: null }); const t2 = findTarget(G.assist.range, 360, { dir: new Vec3(-1, 0, 0) });
+      ok('複数の敵：入力なしは 正面、入力すると その方向の敵', t1 && t1.en === A && t2 && t2.en === B, `${t1 && t1.en === A ? '正面○' : '正面×'} ${t2 && t2.en === B ? '入力○' : '入力×'}`);
+      P.comboTarget = B; const t3 = findTarget(G.assist.range, 360, { dir: null }); ok('コンボ中は ターゲットが 変わらない', t3 && t3.en === B);
+      B.hp = 0; ES.kill(B); const t4 = findTarget(G.assist.range, 360, { dir: null }); ok('ターゲットが たおれたら つぎの敵へ', t4 && t4.en === A); P.comboTarget = null; clear(); }
+    { setState('Idle', 'idle', 0); cd.triple = 0; trySlot('A'); ok('敵が いなくても 空振りできる', P.state === 'Attack1'); setState('Idle', 'idle', 0); endCombo(); cd.triple = 0; }
+    { const e = mk('tank', 0, 1.2); P.pos.copy(O); moveBy(new Vec3(0, 0, 3)); const d = Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z); ok('踏みこみ・移動で 敵を すりぬけない', P.pos.z < e.pos.z && d >= e.r + D.player.collider - .02, `間 ${d.toFixed(2)}m`); P.pos.copy(O); clear(); }
+    { const e = mk('dummy', 0, 1.5), h0 = e.hp, ev = mkEvent({ at: 0, dur: 1, power: 30, stop: 'normal' }); const sh = shapes.sector(P.pos, 0, 1.6, 90, 0, 1.6); resolveHit(ev, sh); resolveHit(ev, sh); resolveHit(ev, sh);
+      ok('同じ攻撃では 同じ敵に 1回だけ（AttackID）', h0 - e.hp > 0 && ev.set.size === 1 && h0 - e.hp < 200, `ダメージ ${h0 - e.hp}`); clear(); }
+    { const id = techset.Y; cd[id] = 3; setState('Idle', 'idle', 0); trySlot('Y'); ok('クールタイム中は 技が 出ない', P.state === 'Idle', SK[id].name); cd[id] = 0; }
+    { P.inv = true; const h0 = hp; const r = hurtPlayer(50, 'light', P.pos.clone().add(new Vec3(0, 0, 1))); ok('回避の 無敵中は 当たらない', r === false && hp === h0); P.inv = false; hp = h0; setState('Idle', 'idle', 0); }
+    { const a = mk('melee', 0, 3), b = mk('melee', .05, 3), c = mk('melee', -.05, 3.05); for (let k = 0; k < 20; k++) ES.update(1 / 30);
+      const ds = [[a, b], [a, c], [b, c]].map(([x, y]) => x.pos.distance(y.pos) / (x.r + y.r)); ok('複数の敵が 同じ位置に 重ならない', ds.every(v => v > .85), ds.map(v => v.toFixed(2)).join(' ')); clear(); }
+    { const sm2 = mk('melee', 0, 1.5), bs = ES.spawn('boss', O.x + 12, O.z, { silent: true }); bs.boss.active = true; bs.state = 'Chase';
+      ES.onPlayerHit(sm2, 10, { stop: 'strong', knock: .5 * U, hitstopT: .05 }); ES.onPlayerHit(bs, 10, { stop: 'strong', knock: .5 * U, hitstopT: .05 });
+      ok('ザコと ボスで 被ダメージの 反応が ちがう', ['Hit', 'Knockback'].includes(sm2.state) && bs.state === 'Chase', `ザコ:${sm2.state} ボス:${bs.state}`);
+      // ボス：フェーズ・怒り・ダウン
+      bs.hitstop = 0; bs.hp = bs.hpMax * .6; for (let k = 0; k < 5; k++) ES.update(1 / 30); const p1 = bs.boss.phase; bs.attack = null; bs.state = 'Chase'; bs.hp = bs.hpMax * .25; for (let k = 0; k < 5; k++) ES.update(1 / 30);
+      ok('ボスの フェーズ移行と 怒り', p1 === 1 && bs.boss.phase === 2 && bs.boss.rage && bs.state === 'Roar', `フェーズ ${p1}→${bs.boss.phase} ${bs.state}`);
+      bs.state = 'Chase'; ES.bossDown(bs); const downOk = bs.state === 'Down'; for (let k = 0; k < 6 * 30; k++) ES.update(1 / 30);
+      ok('ボスの ダウン → 起き上がり → 耐性', downOk && bs.state !== 'Down' && bs.boss.downImmune > 0, `${bs.state} 耐性${bs.boss.downImmune.toFixed(1)}s`);
+      // 予告と 判定が 同じ形
+      const S = enemyJson.skills.b_spin, sh = ES.mkShape(S.shape, bs.pos, 0), t = ES.showTele(sh, 1); const outer = t.items[0];
+      const inside = ES.inShape(sh, bs.pos.x + sh.R - .05, bs.pos.z, 0), outside = ES.inShape(sh, bs.pos.x + sh.R + .05, bs.pos.z, 0);
+      ok('ボスの 予告範囲と 判定が 一致', Math.abs(outer.sx - sh.R) < 1e-6 && inside && !outside, `半径 ${sh.R.toFixed(2)}m`); ES.killTele(t);
+      ES.setBgm('none'); clear(); ES.boss = null; }
+    { const e = mk('melee', 0, 1.6); ES.beginSkill(e, 'heavy'); const tele = e.attack.tele; e.hp = 0; ES.kill(e);
+      ok('敵が たおれたら 攻撃判定・予告が のこらない', !e.attack && (!tele || tele.done)); clear(); }
+    { const o0 = ES.orbs, fake = { pos: P.pos.clone().add(new Vec3(.8, 0, 0)), top: 1, T: { orbs: [30, 30] }, boss: null }; ES.dropOrbs(fake); for (let k = 0; k < 240; k++) { ES.update(1 / 30); const L = ES.orbList.filter(o => o.ground); if (k > 60 && L.length) { const o = L[0]; P.pos.x += Math.sign(o.pos.x - P.pos.x) * Math.min(Math.abs(o.pos.x - P.pos.x), .15); P.pos.z += Math.sign(o.pos.z - P.pos.z) * Math.min(Math.abs(o.pos.z - P.pos.z), .15); } } P.pos.copy(O);
+      ok('鬼玉が すいよせられて 取れる', ES.orbs - o0 === 30, `+${ES.orbs - o0}`); }
+    // フレームレート：同じ 敵のパンチを 30fps と 60fps で
+    const run = (fps) => { const e = mk('melee', 0, 1.5); hp = CH.hp; P.inv = false; setState('Idle', 'idle', 0); ES.beginSkill(e, 'punch'); let t = 0; while (t < 1.5) { ES.update(1 / fps); t += 1 / fps; } const d = CH.hp - hp; clear(); setState('Idle', 'idle', 0); return d; };
+    { const d30 = run(30), d60 = run(60); ok('30fps と 60fps で ダメージが 同じ', d30 === d60 && d30 > 0, `30fps:${d30} 60fps:${d60}`); }
+    // 経路探索：かべを よけて 進む
+    { ES.clearNav(); EXTRA.push([O.x - 3, O.x + 3, O.z + 2, O.z + 2.6]); ES.clearNav(); const path = ES.findPath(O, O.clone().add(new Vec3(0, 0, 5)));
+      const crosses = path && [O, ...path].some((p, i, a) => i && !ES.lineFree(a[i - 1], p)); ok('かべを よけて 追跡の 経路を つくる（A*）', path && path.length >= 2 && !crosses, path ? `${path.length}点` : 'なし'); EXTRA.pop(); ES.clearNav(); }
+    ok('プレイヤーの 技データ・モデル・マップが ある', SK.triple && SK.special && hero && mapE && Object.keys(SK).length >= 6);
+  } catch (e) { ok('テスト中に エラー', false, e.message); console.error(e); }
+  clear(); enemies.push(...save0.list); P.pos.copy(save0.pos); P.face = save0.face; hp = save0.hp; P.lock = save0.lock; P.comboTarget = null; P.inv = false; enemyAttacks = save0.atk; ES.testMode = false; setState('Idle', 'idle', .1);
   return out;
 }
 $('bTest').onclick = () => { const r = runTests(); $('testOut').innerHTML = r.map(([n, p, i]) => `<div style="color:${p ? '#9fe28c' : '#ff7a6a'}">${p ? '○' : '×'} ${n}${i ? ` <small>(${i})</small>` : ''}</div>`).join('') + `<div>${r.filter(x => x[1]).length} / ${r.length} 合格</div>`; };
@@ -1146,11 +1254,11 @@ function desc(id) {
 $('tsClose').onclick = () => toggleTechset(false);
 $('tsLv').onchange = (e) => { level = clamp(+e.target.value || 1, 1, 99); store.set(LV_KEY, level); renderTs(); };
 $('bTs').onclick = () => toggleTechset();
-$('bAtk').onclick = () => { enemyAttacks = !enemyAttacks; $('bAtk').classList.toggle('on', enemyAttacks); };
+$('bAtk').onclick = () => { enemyAttacks = !enemyAttacks; $('bAtk').classList.toggle('on', enemyAttacks); ES.passive = !enemyAttacks; };
 $('bYk').onclick = () => { yokai = 100; };
 $('bHeal').onclick = () => { hp = CH.hp; popNum('+' + CH.hp, P.pos.clone().add(new Vec3(0, 2, 0)), 'heal'); };
 $('bRev').onclick = () => { hp = CH.hp; if (P.state === 'Dead' || P.state === 'Down') setState('GetUp', 'getup', .1); };
-$('bHit').onclick = () => { showHit = !showHit; $('bHit').classList.toggle('on', showHit); };
+$('bHit').onclick = () => { showHit = !showHit; ES.debug = showHit; $('bHit').classList.toggle('on', showHit); };
 
 // =====================================================================
 //  毎フレーム
@@ -1166,6 +1274,119 @@ if (IS_FIELD) {
   sun.light.shadowDistance = 55;
   $('keys').insertAdjacentHTML('beforeend', '　<kbd>M</kbd> 地図');
 }
+
+// =====================================================================
+//  敵の しくみ（lib/fwb-enemies.mjs）と ミッション
+// =====================================================================
+const MISSION_MODE = QS.has('slot'), SLOT = +(QS.get('slot') || 0), QUEST = QS.get('q') || null;
+document.body.classList.toggle('mission', MISSION_MODE); document.body.classList.toggle('debug', QS.has('debug'));
+let shakeOn = (() => { try { return localStorage.getItem('fwb2.shake') !== '0'; } catch (e) { return true; } })();
+function shakeAt(amount, time, at) {        // 画面のゆれ：攻撃の場所から 遠いほど 小さく。重なっても 上限まで
+  if (!shakeOn) return;
+  const d = at ? Math.hypot(at.x - P.pos.x, at.z - P.pos.z) : 0, k = clamp(1 - d / (22 * U / 1.8), .15, 1);
+  cam.shake = Math.min(enemyJson.global.shakeMax, Math.max(cam.shake, amount * k)); cam.shakeT = Math.max(cam.shakeT, time);
+}
+ES = createEnemySystem({
+  app, U, data: enemyJson, P, enemies, camE, TEX, canvasTex, fx, burst, popNum, toast, screenFlash, numLayer,
+  toScreen: (p) => camE.camera.worldToScreen(p),
+  collide: (p, r) => { collide(p, r); extraCollide(p, r); }, blocked: (a, b) => blocked(a, b),
+  inBounds: COL.aabb ? (x, z) => x > COL.aabb[0] && x < COL.aabb[2] && z > COL.aabb[1] && z < COL.aabb[3] : null,
+  playerHurtbox, playerR: D.player.collider, playerStats: () => CH.stats || { mam: 40 }, playerHpMax: () => CH.hp,
+  damagePlayer: (d, kind, from, o) => enemyAttacks || (o && o.poison) ? hurtPlayer(d, kind, from || P.pos, o || {}) : false,
+  playerHitstop: (t) => { hitstop = Math.max(hitstop, Math.min(t, .1)); },
+  shake: shakeAt, getAC: () => AC, getMaster: () => MG, bgmVolume: () => .55,
+});
+ES.autoBgm = true;
+window.__ES = ES;
+// ---- 出現：はじめから いる グループ。条件つきは あとで ----
+const groupPos = (g) => g.at ? new Vec3(KZW(...g.at)[0], 0, KZW(...g.at)[1]) : new Vec3(st[0] + g.rel[0], 0, st[2] + g.rel[1]);
+const MSTATE = { t: 0, left: MS.timeLimit || 0, done: false, startHp: CH.hp, pending: (MS.groups || []).filter(g => !g.placed), bossArena: null, gates: [], resultShown: false };
+function spawnMission() {
+  for (const g of MS.groups || []) if (g.placed) ES.spawnGroup(g, groupPos(g), { silent: true, stagger: 0 });
+  if (MS.boss) {
+    const [bx, bz] = KZW(...MS.boss.at), b = ES.spawn(MS.boss.type, bx, bz, { face: 0, silent: true });
+    const [a0, a1] = MS.boss.arena; MSTATE.bossArena = [KZW(...a0), KZW(...a1)]; ES.bossArena = MSTATE.bossArena;
+  }
+  MSTATE.total = (MS.groups || []).reduce((n, g) => n + g.list.length, 0);
+}
+spawnMission();
+$('mission').classList.toggle('on', !!MS.timeLimit); if (!IS_FIELD) $('mission').style.top = '14px';
+// ---- ボス：エリア（校庭）に 入ると 門が とじて 登場 ----
+function closeGates() {
+  for (const [px, py, w] of MS.boss.gates || []) {
+    const [x, z] = KZW(px, py), e = new Entity(); e.addComponent('render', { type: 'box', material: (() => { const m = new StandardMaterial(); m.diffuse = new Color(0, 0, 0); m.emissive = new Color(.6, .3, 1); m.opacity = .45; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.update(); return m; })(), castShadows: false });
+    e.setPosition(x, 1.6, z); e.setLocalScale(w, 3.2, w); app.root.addChild(e); MSTATE.gates.push(e); EXTRA.push([x - w / 2, x + w / 2, z - w / 2, z + w / 2]);
+  }
+}
+function openGates() { MSTATE.gates.forEach(e => e.destroy()); MSTATE.gates = []; EXTRA.length = 0; }
+ES.on('boss', (en, ev, ph) => {
+  if (ev === 'intro') { $('bossBar').classList.add('on'); $('bossName').textContent = en.T.name; $('bannerTxt').textContent = en.T.name; const b = $('banner'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+  if (ev === 'phase') { $('bossPhase').textContent = `フェーズ ${ph + 1}`; toast(ph === 1 ? `${en.T.name} の こうげきが はげしくなった！` : `${en.T.name}：のこり わずか！`); }
+  if (ev === 'rage') { $('bossBar').classList.add('rage'); $('bossRage').textContent = 'いかり'; }
+  if (ev === 'defeat') { setTimeout(() => $('bossBar').classList.remove('on'), 1500); openGates(); $('bannerTxt').textContent = 'たおした！'; const b = $('banner'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+});
+ES.on('bossDead', () => { setTimeout(() => finishMission(true), 3500); });
+ES.on('item', (k, I) => { if (I.heal) { hp = Math.min(CH.hp, hp + Math.round(CH.hp * I.heal)); popNum('+' + Math.round(CH.hp * I.heal), P.pos.clone().add(new Vec3(0, 2.4, 0)), 'heal'); } if (I.yokai) yokai = Math.min(G.yokaiMax, yokai + I.yokai); });
+ES.on('kill', () => { if (ES.kills % 5 === 0) toast(`ブスイを ${ES.kills}体 たおした！`); });
+ES.on('playerStatus', (type, on) => { if (on) popNum(ES.STATUS[type].name, P.pos.clone().add(new Vec3(0, 2.3, 0)), 'info'); });
+function missionUpdate(dt) {
+  if (MSTATE.done) return;
+  MSTATE.t += dt;
+  if (MS.timeLimit) { MSTATE.left = Math.max(0, MS.timeLimit - MSTATE.t); const s2 = Math.ceil(MSTATE.left); $('mTime').textContent = `${Math.floor(s2 / 60)}:${String(s2 % 60).padStart(2, '0')}`; $('mTime').classList.toggle('low', s2 < 60); if (MSTATE.left <= 0) finishMission(false, '時間切れ'); }
+  const B = ES.boss;
+  $('mObj').innerHTML = (B ? `★ ${B.T.name}を たおせ${B.boss.dead ? ' ✔' : ''}<br>` : '') + (MSTATE.total ? `・ブスイ ${ES.kills} / ${MSTATE.total}` : '');
+  // 条件つきの グループ（例：kills>=10）
+  for (const g of MSTATE.pending.slice()) { const m = /kills>=(\d+)/.exec(g.when || ''); if (m && ES.kills >= +m[1]) { const at = groupPos(g); if (at.distance(P.pos) >= enemyJson.global.respawn.minDist * U) { ES.spawnGroup(g, at); MSTATE.pending.splice(MSTATE.pending.indexOf(g), 1); MSTATE.total += g.list.length; } } }
+  if (B && MSTATE.bossArena && !B.boss.active && !B.boss.dead && B.boss.intro <= 0) {
+    const [a, b] = MSTATE.bossArena;
+    if (P.pos.x > a[0] && P.pos.x < b[0] && P.pos.z > a[1] && P.pos.z < b[1]) { closeGates(); ES.startBoss(B); }
+  }
+  if (B && $('bossBar').classList.contains('on')) {
+    const r = B.hp / B.hpMax; B.ghost = Math.max(r, (B.ghost ?? 1) - dt * .35);
+    $('bossBar').querySelector('.bb i').style.width = (r * 100) + '%'; $('bossBar').querySelector('.bb u').style.width = (B.ghost * 100) + '%';
+    $('bossBar').querySelector('.dg i').style.width = (B.state === 'Down' ? B.downT / B.T.down.time * 100 : B.boss.downGauge / B.T.poise * 100) + '%';
+    $('bossBar').classList.toggle('down', B.state === 'Down');
+  }
+  $('orbN').textContent = ES.orbs;
+  const ps = P.statuses || {}; const html = Object.keys(ps).map(k => `<span style="background:${ES.STATUS[k].color}">${ES.STATUS[k].icon} ${ES.STATUS[k].name} ${Math.ceil(ps[k].t)}</span>`).join(''); if ($('pstat').innerHTML !== html) $('pstat').innerHTML = html;
+  if (P.state === 'Dead') { MSTATE.deadT = (MSTATE.deadT || 0) + dt; if (MSTATE.deadT > 2.2) finishMission(false, 'たおれてしまった'); }
+}
+function finishMission(win, why = '') {
+  if (MSTATE.done) return; MSTATE.done = true;
+  const t = MSTATE.t, rank = !win ? '-' : t < 240 && hp > CH.hp * .5 ? 'S' : t < 360 ? 'A' : t < 480 ? 'B' : 'C';
+  $('rTitle').textContent = win ? 'ミッション クリア！' : 'ミッション しっぱい…'; $('rRank').textContent = rank;
+  const it = Object.entries(ES.items).map(([k, n]) => `${enemyJson.items[k].name}×${n}`).join('　') || 'なし';
+  $('rRows').innerHTML = [['タイム', `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`], ['たおした ブスイ', `${ES.kills}体`], ['鬼玉', `${ES.orbs}こ`], ['アイテム', it], ...(why ? [['', why]] : [])].map(([a, b]) => `<div class="row"><span>${a}</span><span>${b}</span></div>`).join('');
+  $('rBack').style.display = MISSION_MODE ? '' : 'none';
+  setTimeout(() => $('result').classList.add('on'), win ? 600 : 1200);
+  ES.setBgm(win ? 'victory' : 'none', 'explore');
+  if (MISSION_MODE) saveResult(win);
+}
+// 本編（にっき）に 結果を書く：鬼玉・アイテム・クエストの報酬（朕銭）
+function saveResult(win) {
+  // 報酬は 本部（fwb-hq.html）が うけとって セーブに入れる（クエスト報酬・素材も そちらで）
+  try {
+    const r = { win, q: QUEST, orbs: ES.orbs, kills: ES.kills, items: ES.items, t: MSTATE.t, rank: $('rRank').textContent, at: Date.now() };
+    localStorage.setItem('fwb.pendingBattle.slot' + SLOT, JSON.stringify(r));
+    sessionStorage.setItem('fwb.lastBattle', JSON.stringify(r));
+  } catch (e) { console.warn(e); }
+}
+$('rBack').onclick = () => { location.href = `fwb-hq.html?slot=${SLOT}&from=battle`; };
+$('rRetry').onclick = () => location.reload();
+// ---- ポーズ（Esc）：つづける・画面のゆれ・リタイア ----
+function togglePause(on) {
+  if (MSTATE.done) return; paused = on ?? !paused; $('pause').classList.toggle('on', paused); keys.clear();
+  $('pShake').textContent = `画面のゆれ：${shakeOn ? 'ON' : 'OFF'}`;
+}
+$('pBack').onclick = () => togglePause(false);
+$('pShake').onclick = () => { shakeOn = !shakeOn; try { localStorage.setItem('fwb2.shake', shakeOn ? '1' : '0'); } catch (e) { } $('pShake').textContent = `画面のゆれ：${shakeOn ? 'ON' : 'OFF'}`; $('bShake').classList.toggle('on', shakeOn); };
+$('pRetire').onclick = () => { togglePause(false); finishMission(false, 'リタイア'); };
+$('bShake').classList.toggle('on', shakeOn); $('bShake').onclick = () => $('pShake').onclick();
+const SPAWN_SETS = [['melee', 'melee', 'ranged'], ['fast', 'fast'], ['tank', 'healer'], ['ranger', 'melee'], ['elite'], ['mid'], ['ranged_thunder', 'ranged_ice', 'ranged_earth']];
+let spawnI = 0;
+$('bSpawn').onclick = () => { const a = P.face, p = new Vec3(P.pos.x + Math.sin(a) * 7, 0, P.pos.z + Math.cos(a) * 7); ES.spawnGroup({ list: SPAWN_SETS[spawnI++ % SPAWN_SETS.length] }, p); };
+$('bBoss').onclick = () => { if (ES.boss && !ES.boss.boss.dead) { ES.startBoss(ES.boss); return; } const a = P.face, b = ES.spawn('boss', P.pos.x + Math.sin(a) * 12, P.pos.z + Math.cos(a) * 12, { face: a + Math.PI }); ES.startBoss(b); };
+$('bKillAll').onclick = () => { for (const en of enemies.slice()) if (ES.targetable(en) && !en.boss) { en.hp = 0; ES.kill(en); } };
 let fpsT = 0, fpsN = 0;
 app.on('update', (rdt) => {
   const dt = Math.min(rdt, 1 / 20); now += dt;
@@ -1176,7 +1397,10 @@ app.on('update', (rdt) => {
   for (const k in cd) if (cd[k] > 0) cd[k] = Math.max(0, cd[k] - gdt);
   if ($('ts').classList.contains('on')) { pressed.clear(); }
   // ボタンの押した・はなした は、ヒットストップで止まっているあいだも 消さずに 次に動いたフレームで使う（先行入力が きえない）
-  if (gdt > 0) { playerUpdate(gdt); enemiesUpdate(gdt); shotsUpdate(gdt); pressed.clear(); released.clear(); }
+  if (paused) { pressed.clear(); released.clear(); return; }
+  if (gdt > 0) { playerUpdate(gdt); pressed.clear(); released.clear(); }
+  if (!(ES.boss && ES.boss.boss.intro > 0)) ES.update(dt); else ES.update(dt * .0 + dt);      // 敵は 自分の ヒットストップで 止まる（ほかの敵は 動く）
+  shotsUpdate(dt); heroFlashUpdate(dt); missionUpdate(dt);
   hero.setLocalPosition(P.pos); hero.setLocalEulerAngles(0, P.face * 57.3, 0);
   for (const g of ghosts) if (g.e.enabled) { g.t += dt; g.m.opacity = FX.afterimage.alpha * (1 - g.t / g.life); g.m.update(); if (g.t >= g.life) g.e.enabled = false; }
   // カメラ（技セット中は キャラの正面から）
@@ -1184,10 +1408,13 @@ app.on('update', (rdt) => {
     const f = fwd(); camE.setPosition(P.pos.x + f.x * 3.4 + f.z * 1.2, 1.3, P.pos.z + f.z * 3.4 - f.x * 1.2); camE.lookAt(P.pos.x + f.z * 1.0, .9, P.pos.z - f.x * 1.0);   // キャラが画面の左がわ（パネルにかくれない）
   } else {
     const zoomTarget = cam.zoomT > 0 ? .5 : 1; cam.zoomT = Math.max(0, (cam.zoomT || 0) - dt); cam.zoom += (zoomTarget - cam.zoom) * Math.min(1, dt * 6);
-    const ya = cam.yaw * Math.PI / 180, pp = cam.pitch * Math.PI / 180, dist = cam.dist * cam.zoom;
-    let sx = 0, sy = 0; if (cam.shakeT > 0) { cam.shakeT -= dt; sx = (Math.random() - .5) * cam.shake; sy = (Math.random() - .5) * cam.shake; }
+    const bossCam = ES.boss && (ES.boss.boss.intro > 0 || (ES.boss.boss.dead && ES.boss.deadT < 4.5)), bossFight = ES.boss && ES.boss.boss.active;
+    cam.bossK = (cam.bossK || 0) + ((bossCam ? 2.3 : bossFight ? 1.9 : 1) - (cam.bossK || 1)) * Math.min(1, dt * 2);   // ボス戦は 引いた視点（なめらかに）
+    const ya = cam.yaw * Math.PI / 180, pp = cam.pitch * Math.PI / 180, dist = cam.dist * cam.zoom * Math.max(1, cam.bossK);
+    let sx = 0, sy = 0; if (cam.shakeT > 0) { cam.shakeT -= dt; if (shakeOn) { const a = Math.min(cam.shake, enemyJson.global.shakeMax); sx = (Math.random() - .5) * a; sy = (Math.random() - .5) * a; } } else cam.shake = 0;
     if (!cam.t) cam.t = P.pos.clone();
-    if (FIELD) cam.t.lerp(cam.t, P.pos, Math.min(1, dt * 8)); else cam.t.copy(P.pos);     // フィールドでは なめらかに おいかける
+    const ctgt = bossCam ? ES.boss.pos.clone().add(new Vec3(0, 2, 0)) : bossFight ? P.pos.clone().lerp(P.pos, ES.boss.pos, .3) : P.pos;
+    if (FIELD || bossCam || bossFight) cam.t.lerp(cam.t, ctgt, Math.min(1, dt * (bossCam ? 3 : 8))); else cam.t.copy(P.pos);     // フィールドでは なめらかに おいかける
     const ty = cam.t.y + 1.0;
     camE.setPosition(cam.t.x + Math.sin(ya) * Math.cos(pp) * dist + sx, ty + Math.sin(pp) * dist + sy, cam.t.z + Math.cos(ya) * Math.cos(pp) * dist);
     camE.lookAt(cam.t.x + sx * .5, ty + sy * .5, cam.t.z);
@@ -1196,12 +1423,13 @@ app.on('update', (rdt) => {
   $('vState').textContent = P.state; $('vClip').textContent = `${curClip} ×${animSpeed.toFixed(2)}`;
   $('vCombo').textContent = P.state.startsWith('Attack') ? `${P.step + 1}段目 ${P.t.toFixed(2)}s ${P.buffered ? '（次へ）' : ''}` : (cd.triple > 0 ? `CT ${cd.triple.toFixed(1)}s` : '-');
   $('vInv').textContent = P.inv ? '無敵' : '-';
-  decalsUpdate(dt); lockUpdate(); if (enemyHitLast) enemyHitLast.t -= dt;
+  decalsUpdate(dt); lockUpdate(); autoMarkUpdate();
+  if (showHit) { const sc = []; findTarget(G.assist.range, 360, { scores: sc }); $('vTgt').textContent = sc.slice(0, 3).map(c => `${c.en.T.name.slice(0, 4)}:${c.score.toFixed(2)}`).join(' ') || '-'; $('vEn').textContent = `${enemies.length}体 たおした${ES.kills}`; $('vFx').textContent = ES.stats.fx; }
   if (FIELD) FIELD.update(dt);
   drawDebug();
 });
 app.on('postupdate', (dt) => secondary(hitstop > 0 ? 0 : Math.min(dt, 1 / 20)));
-window.__dbg = { get FIELD() { return FIELD; }, cam, app, P, SK, G, U, cd, shapes, overlap, hurtboxes, worldEvents, runTests, findTarget, get yokai() { return yokai; }, set yokai(v) { yokai = v; }, get hp() { return hp; }, enemies, techset, trySlot, keys, pressed, released, hurtPlayer, clipLen };
+window.__dbg = { get FIELD() { return FIELD; }, ES, MSTATE, get hp() { return hp; }, set hp(v) { hp = v; }, get hitstop() { return hitstop; }, cam, app, P, SK, G, U, cd, shapes, overlap, hurtboxes, worldEvents, runTests, findTarget, get yokai() { return yokai; }, set yokai(v) { yokai = v; }, get hp() { return hp; }, enemies, techset, trySlot, keys, pressed, released, hurtPlayer, clipLen };
 </script>
 </body>
 </html>

@@ -1,0 +1,2077 @@
+{
+  "_説明": "敵（ザコ・強化・中型・ビッグボス）と敵の技のデータ。長さ・速さは『身長1mのキャラ』のときの値で、ゲームでは global.unit（data/fwb-skills.json）倍して使う。時間は秒。原作の数値ではなく、再現用の はじめの値（あとで調整する）",
+  "global": {
+    "enemyDamageMul": 3.0,
+    "_enemyDamageMul": "敵 → プレイヤー の ダメージに かける倍率（プレイヤーの HP 1000 に あわせる）",
+    "crit": {
+      "rate": 0.05,
+      "mul": 1.5
+    },
+    "rand": [
+      0.95,
+      1.05
+    ],
+    "elementMul": {
+      "weak": 1.2,
+      "resist": 0.8
+    },
+    "groupSpacing": 1.0,
+    "maxMelee": 3,
+    "attackStagger": [
+      0.2,
+      0.8
+    ],
+    "spawnTime": 0.65,
+    "deathTime": 1.1,
+    "poiseRecover": 12,
+    "statusImmune": 3.0,
+    "detect": {
+      "range": 6,
+      "angle": 120,
+      "near": 2,
+      "react": [
+        0.2,
+        0.4
+      ],
+      "interval": [
+        0.1,
+        0.2
+      ]
+    },
+    "chase": {
+      "leash": 15,
+      "lose": 3.0,
+      "repath": [
+        0.2,
+        0.5
+      ],
+      "turn": 540
+    },
+    "patrol": {
+      "radius": 4,
+      "speedMul": [
+        0.4,
+        0.6
+      ],
+      "wait": [
+        1.5,
+        4
+      ],
+      "points": [
+        2,
+        5
+      ]
+    },
+    "farAI": {
+      "dist": 40,
+      "interval": 0.25
+    },
+    "returnHeal": true,
+    "respawn": {
+      "enabled": false,
+      "time": [
+        30,
+        60
+      ],
+      "minDist": 10,
+      "max": 30
+    },
+    "orb": {
+      "pullStart": 1.5,
+      "pullSpeed": 6,
+      "pullMax": 12,
+      "valuePerBall": 10,
+      "throughWalls": false
+    },
+    "hitstop": {
+      "light": 0.045,
+      "comboEnd": 0.085,
+      "heavy": 0.1,
+      "crit": 0.115,
+      "specialBig": 0.15,
+      "multi": 0.025,
+      "max": 0.18
+    },
+    "shakeMax": 0.5,
+    "bgmFade": 0.9
+  },
+  "elements": {
+    "fire": {
+      "name": "火",
+      "color": [
+        1,
+        0.45,
+        0.15
+      ]
+    },
+    "water": {
+      "name": "水",
+      "color": [
+        0.3,
+        0.65,
+        1
+      ]
+    },
+    "thunder": {
+      "name": "雷",
+      "color": [
+        1,
+        0.95,
+        0.35
+      ]
+    },
+    "wind": {
+      "name": "風",
+      "color": [
+        0.75,
+        1,
+        0.75
+      ]
+    },
+    "ice": {
+      "name": "氷",
+      "color": [
+        0.75,
+        0.95,
+        1
+      ]
+    },
+    "earth": {
+      "name": "土",
+      "color": [
+        0.7,
+        0.5,
+        0.3
+      ]
+    },
+    "none": {
+      "name": "なし",
+      "color": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "skills": {
+    "punch": {
+      "name": "パンチ",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 30,
+      "shape": {
+        "type": "sector",
+        "range": 1.5,
+        "angle": 90,
+        "yMin": 0,
+        "yMax": 1.4
+      },
+      "windup": 0.3,
+      "active": 0.12,
+      "recovery": 0.38,
+      "cooldown": 1.5,
+      "advance": 0.25,
+      "knock": 0.1,
+      "react": "light",
+      "anim": "punch",
+      "fx": "punch",
+      "sfx": "swing",
+      "ai": {
+        "min": 0,
+        "max": 1.5,
+        "weight": 4
+      }
+    },
+    "triple": {
+      "name": "三段こうげき",
+      "kind": "combo",
+      "stat": "chi",
+      "cooldown": 1.2,
+      "anim": "punch",
+      "fx": "punch",
+      "sfx": "swing",
+      "ai": {
+        "min": 0,
+        "max": 1.5,
+        "weight": 3
+      },
+      "steps": [
+        {
+          "power": 30,
+          "at": 0.3,
+          "dur": 0.1,
+          "arm": "L",
+          "shape": {
+            "type": "sector",
+            "range": 1.2,
+            "angle": 80,
+            "yMin": 0,
+            "yMax": 1.4
+          },
+          "advance": 0.15,
+          "knock": 0.05,
+          "react": "light"
+        },
+        {
+          "power": 30,
+          "at": 1.05,
+          "dur": 0.1,
+          "arm": "R",
+          "shape": {
+            "type": "sector",
+            "range": 1.3,
+            "angle": 90,
+            "yMin": 0,
+            "yMax": 1.4
+          },
+          "advance": 0.15,
+          "knock": 0.05,
+          "react": "light"
+        },
+        {
+          "power": 60,
+          "at": 1.95,
+          "dur": 0.15,
+          "arm": "B",
+          "shape": {
+            "type": "sector",
+            "range": 1.6,
+            "angle": 110,
+            "yMin": 0,
+            "yMax": 1.5
+          },
+          "advance": 0.3,
+          "knock": 0.4,
+          "react": "heavy",
+          "big": true
+        }
+      ],
+      "total": 2.9
+    },
+    "scratch": {
+      "name": "引っかき",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 40,
+      "shape": {
+        "type": "sector",
+        "range": 1.7,
+        "angle": 110,
+        "yMin": 0,
+        "yMax": 1.4
+      },
+      "windup": 0.35,
+      "active": 0.15,
+      "recovery": 0.4,
+      "cooldown": 2,
+      "advance": 0.3,
+      "knock": 0.1,
+      "react": "light",
+      "anim": "claw",
+      "fx": "claw",
+      "sfx": "slash",
+      "ai": {
+        "min": 0,
+        "max": 1.7,
+        "weight": 3
+      }
+    },
+    "heavy": {
+      "name": "強パンチ",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 100,
+      "shape": {
+        "type": "sector",
+        "range": 1.8,
+        "angle": 100,
+        "yMin": 0,
+        "yMax": 1.5
+      },
+      "windup": 0.7,
+      "active": 0.15,
+      "recovery": 0.65,
+      "cooldown": 6,
+      "advance": 0.5,
+      "knock": 0.6,
+      "react": "heavy",
+      "tele": true,
+      "armor": true,
+      "anim": "heavy",
+      "fx": "heavy",
+      "sfx": "heavy",
+      "ai": {
+        "min": 0,
+        "max": 1.9,
+        "weight": 2
+      }
+    },
+    "tackle": {
+      "name": "体当たり",
+      "kind": "dash",
+      "stat": "chi",
+      "power": 70,
+      "dist": 6,
+      "width": 1.5,
+      "speed": 10,
+      "windup": 0.8,
+      "recovery": 0.8,
+      "cooldown": 7,
+      "knock": 1.0,
+      "react": "knockback",
+      "tele": true,
+      "anim": "tackle",
+      "fx": "dash",
+      "sfx": "dash",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 2
+      }
+    },
+    "spin": {
+      "name": "回転攻撃",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 60,
+      "shape": {
+        "type": "circle",
+        "range": 2.5,
+        "yMin": 0,
+        "yMax": 1.5
+      },
+      "windup": 0.9,
+      "active": 0.2,
+      "recovery": 0.7,
+      "cooldown": 8,
+      "advance": 0,
+      "knock": 0.5,
+      "react": "heavy",
+      "tele": true,
+      "armor": true,
+      "anim": "spin",
+      "fx": "spin",
+      "sfx": "spin",
+      "ai": {
+        "min": 0,
+        "max": 2.2,
+        "weight": 2
+      }
+    },
+    "fire": {
+      "name": "火の玉",
+      "kind": "proj",
+      "stat": "you",
+      "element": "fire",
+      "power": 50,
+      "range": 6,
+      "speed": 8,
+      "radius": 0.3,
+      "blast": 0.7,
+      "windup": 0.6,
+      "recovery": 0.4,
+      "cooldown": 4,
+      "react": "light",
+      "anim": "cast",
+      "sfx": "cast",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 3,
+        "los": true
+      }
+    },
+    "water": {
+      "name": "水の玉",
+      "kind": "proj",
+      "stat": "you",
+      "element": "water",
+      "power": 45,
+      "range": 6,
+      "speed": 7,
+      "radius": 0.35,
+      "blast": 0.8,
+      "windup": 0.6,
+      "recovery": 0.4,
+      "cooldown": 4,
+      "react": "light",
+      "anim": "cast",
+      "sfx": "cast",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 3,
+        "los": true
+      }
+    },
+    "thunder": {
+      "name": "かみなり",
+      "kind": "strike",
+      "stat": "you",
+      "element": "thunder",
+      "power": 65,
+      "range": 6,
+      "radius": 1.0,
+      "windup": 0.8,
+      "active": 0.12,
+      "recovery": 0.5,
+      "cooldown": 6,
+      "react": "heavy",
+      "tele": true,
+      "anim": "cast",
+      "sfx": "cast",
+      "ai": {
+        "min": 1.5,
+        "max": 6,
+        "weight": 2,
+        "los": true
+      }
+    },
+    "wind": {
+      "name": "かまいたち",
+      "kind": "proj",
+      "stat": "you",
+      "element": "wind",
+      "power": 40,
+      "range": 7,
+      "speed": 9,
+      "radius": 0.5,
+      "blast": 0,
+      "pierce": false,
+      "windup": 0.5,
+      "recovery": 0.4,
+      "cooldown": 4,
+      "react": "light",
+      "anim": "cast",
+      "sfx": "wind",
+      "ai": {
+        "min": 2,
+        "max": 7,
+        "weight": 3,
+        "los": true
+      }
+    },
+    "ice": {
+      "name": "つらら",
+      "kind": "proj",
+      "stat": "you",
+      "element": "ice",
+      "power": 55,
+      "range": 6,
+      "speed": 7,
+      "radius": 0.3,
+      "blast": 1.0,
+      "windup": 0.7,
+      "recovery": 0.5,
+      "cooldown": 6,
+      "react": "light",
+      "status": {
+        "type": "slow",
+        "time": 2.5,
+        "chance": 0.4
+      },
+      "anim": "cast",
+      "sfx": "cast",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 2,
+        "los": true
+      }
+    },
+    "earth": {
+      "name": "いわ つき",
+      "kind": "strike",
+      "stat": "you",
+      "element": "earth",
+      "power": 60,
+      "range": 5,
+      "radius": 1.2,
+      "windup": 0.9,
+      "active": 0.15,
+      "recovery": 0.6,
+      "cooldown": 6,
+      "react": "heavy",
+      "knock": 0.5,
+      "tele": true,
+      "anim": "slam",
+      "sfx": "earth",
+      "ai": {
+        "min": 0,
+        "max": 5,
+        "weight": 2,
+        "los": true
+      }
+    },
+    "heal": {
+      "name": "いやしの光",
+      "kind": "heal",
+      "stat": "you",
+      "amount": 0.2,
+      "search": 6,
+      "range": 5,
+      "below": 0.6,
+      "windup": 0.8,
+      "recovery": 0.4,
+      "cooldown": 12,
+      "anim": "cast",
+      "sfx": "heal",
+      "ai": {
+        "weight": 6
+      }
+    },
+    "poison": {
+      "name": "どくの玉",
+      "kind": "proj",
+      "stat": "you",
+      "element": "none",
+      "power": 20,
+      "range": 6,
+      "speed": 6,
+      "radius": 0.35,
+      "blast": 0.9,
+      "windup": 0.6,
+      "recovery": 0.4,
+      "cooldown": 10,
+      "react": "light",
+      "status": {
+        "type": "poison",
+        "time": 6,
+        "chance": 1,
+        "tick": 1.0,
+        "dmg": 0.015
+      },
+      "anim": "cast",
+      "sfx": "status",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 2,
+        "los": true
+      }
+    },
+    "slowfield": {
+      "name": "のろいの渦",
+      "kind": "strike",
+      "stat": "you",
+      "power": 10,
+      "range": 6,
+      "radius": 1.4,
+      "windup": 0.9,
+      "active": 0.2,
+      "recovery": 0.5,
+      "cooldown": 10,
+      "react": "none",
+      "tele": true,
+      "status": {
+        "type": "slow",
+        "time": 4,
+        "chance": 1
+      },
+      "anim": "cast",
+      "sfx": "status",
+      "ai": {
+        "min": 1.5,
+        "max": 6,
+        "weight": 2,
+        "los": true
+      }
+    },
+    "weaken": {
+      "name": "ちから うばい",
+      "kind": "proj",
+      "stat": "you",
+      "power": 15,
+      "range": 6,
+      "speed": 7,
+      "radius": 0.3,
+      "blast": 0.6,
+      "windup": 0.6,
+      "recovery": 0.4,
+      "cooldown": 10,
+      "react": "light",
+      "status": {
+        "type": "atkdown",
+        "time": 8,
+        "chance": 1
+      },
+      "anim": "cast",
+      "sfx": "status",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 1,
+        "los": true
+      }
+    },
+    "armorbreak": {
+      "name": "よろい くだき",
+      "kind": "proj",
+      "stat": "you",
+      "power": 15,
+      "range": 6,
+      "speed": 7,
+      "radius": 0.3,
+      "blast": 0.6,
+      "windup": 0.6,
+      "recovery": 0.4,
+      "cooldown": 10,
+      "react": "light",
+      "status": {
+        "type": "defdown",
+        "time": 8,
+        "chance": 1
+      },
+      "anim": "cast",
+      "sfx": "status",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 1,
+        "los": true
+      }
+    },
+    "paralyze": {
+      "name": "しびれ光線",
+      "kind": "proj",
+      "stat": "you",
+      "element": "thunder",
+      "power": 20,
+      "range": 6,
+      "speed": 10,
+      "radius": 0.25,
+      "blast": 0,
+      "windup": 0.7,
+      "recovery": 0.4,
+      "cooldown": 10,
+      "react": "light",
+      "status": {
+        "type": "paralyze",
+        "time": 1.2,
+        "chance": 0.6
+      },
+      "anim": "cast",
+      "sfx": "status",
+      "ai": {
+        "min": 2,
+        "max": 6,
+        "weight": 1,
+        "los": true
+      }
+    },
+    "stunflash": {
+      "name": "めくらまし",
+      "kind": "strike",
+      "stat": "you",
+      "power": 10,
+      "range": 5,
+      "radius": 1.1,
+      "windup": 1.0,
+      "active": 0.15,
+      "recovery": 0.5,
+      "cooldown": 10,
+      "react": "none",
+      "tele": true,
+      "status": {
+        "type": "stun",
+        "time": 1.5,
+        "chance": 1
+      },
+      "anim": "cast",
+      "sfx": "status",
+      "ai": {
+        "min": 1,
+        "max": 5,
+        "weight": 1,
+        "los": true
+      }
+    },
+    "guard": {
+      "name": "ガード",
+      "kind": "guard",
+      "time": 1.4,
+      "cut": 0.3,
+      "cooldown": 6,
+      "anim": "guard",
+      "ai": {
+        "weight": 0
+      }
+    },
+    "dodge": {
+      "name": "回避",
+      "kind": "dodge",
+      "dist": 2.0,
+      "time": 0.45,
+      "inv": [
+        0.05,
+        0.25
+      ],
+      "after": 0.1,
+      "cooldown": 5,
+      "anim": "dodge",
+      "ai": {
+        "weight": 0
+      }
+    },
+    "b_slam": {
+      "name": "たたきつけ",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 120,
+      "shape": {
+        "type": "sector",
+        "range": 3.5,
+        "angle": 120,
+        "yMin": 0,
+        "yMax": 2
+      },
+      "windup": 1.0,
+      "active": 0.2,
+      "recovery": 1.2,
+      "cooldown": 5,
+      "knock": 0.8,
+      "react": "knockback",
+      "tele": true,
+      "anim": "slam",
+      "fx": "slam",
+      "sfx": "bslam",
+      "shake": 0.2,
+      "ai": {
+        "min": 0,
+        "max": 3.6,
+        "weight": 4
+      }
+    },
+    "b_spin": {
+      "name": "大回転",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 90,
+      "shape": {
+        "type": "circle",
+        "range": 4,
+        "yMin": 0,
+        "yMax": 2
+      },
+      "windup": 1.2,
+      "active": 0.3,
+      "recovery": 1.0,
+      "cooldown": 8,
+      "knock": 0.8,
+      "react": "knockback",
+      "tele": true,
+      "anim": "spin",
+      "fx": "spin",
+      "sfx": "spin",
+      "ai": {
+        "min": 0,
+        "max": 4,
+        "weight": 3
+      }
+    },
+    "b_charge": {
+      "name": "大突進",
+      "kind": "dash",
+      "stat": "chi",
+      "power": 150,
+      "dist": 12,
+      "width": 3,
+      "speed": 12,
+      "windup": 1.0,
+      "recovery": 1.5,
+      "cooldown": 10,
+      "knock": 1.5,
+      "react": "knockback",
+      "tele": true,
+      "anim": "tackle",
+      "fx": "dash",
+      "sfx": "dash",
+      "shake": 0.15,
+      "ai": {
+        "min": 4,
+        "max": 12,
+        "weight": 3
+      }
+    },
+    "b_wave": {
+      "name": "地面衝撃波",
+      "kind": "wave",
+      "stat": "chi",
+      "power": 100,
+      "maxR": 8,
+      "speed": 6,
+      "width": 0.8,
+      "windup": 1.5,
+      "recovery": 1.0,
+      "cooldown": 12,
+      "react": "knockback",
+      "knock": 1.0,
+      "tele": true,
+      "anim": "slam",
+      "sfx": "bslam",
+      "shake": 0.25,
+      "ai": {
+        "min": 0,
+        "max": 8,
+        "weight": 2
+      }
+    },
+    "b_donut": {
+      "name": "ドーナツ衝撃",
+      "kind": "melee",
+      "stat": "you",
+      "power": 110,
+      "shape": {
+        "type": "donut",
+        "range": 7,
+        "inner": 2,
+        "yMin": 0,
+        "yMax": 2
+      },
+      "windup": 1.5,
+      "active": 0.25,
+      "recovery": 1.0,
+      "cooldown": 12,
+      "knock": 1.0,
+      "react": "knockback",
+      "tele": true,
+      "anim": "roar",
+      "fx": "donut",
+      "sfx": "bslam",
+      "shake": 0.2,
+      "ai": {
+        "min": 2.5,
+        "max": 7,
+        "weight": 2
+      }
+    },
+    "b_multi": {
+      "name": "ばらまき",
+      "kind": "multi",
+      "stat": "you",
+      "element": "fire",
+      "power": 80,
+      "count": [
+        3,
+        5
+      ],
+      "radius": 1.5,
+      "spread": 4,
+      "windup": 1.2,
+      "active": 0.2,
+      "recovery": 0.8,
+      "cooldown": 10,
+      "react": "heavy",
+      "knock": 0.5,
+      "tele": true,
+      "anim": "cast",
+      "fx": "fire",
+      "sfx": "bmulti",
+      "ai": {
+        "min": 2,
+        "max": 10,
+        "weight": 2
+      }
+    },
+    "b_combo": {
+      "name": "れんぞく こうげき",
+      "kind": "combo",
+      "stat": "chi",
+      "cooldown": 10,
+      "anim": "punch",
+      "fx": "slam",
+      "sfx": "bslam",
+      "ai": {
+        "min": 0,
+        "max": 3.5,
+        "weight": 3
+      },
+      "steps": [
+        {
+          "power": 70,
+          "at": 0.75,
+          "dur": 0.15,
+          "arm": "L",
+          "tele": true,
+          "shape": {
+            "type": "sector",
+            "range": 3.2,
+            "angle": 100,
+            "yMin": 0,
+            "yMax": 2
+          },
+          "advance": 0.4,
+          "knock": 0.4,
+          "react": "heavy"
+        },
+        {
+          "power": 70,
+          "at": 1.55,
+          "dur": 0.15,
+          "arm": "R",
+          "tele": true,
+          "shape": {
+            "type": "sector",
+            "range": 3.2,
+            "angle": 100,
+            "yMin": 0,
+            "yMax": 2
+          },
+          "advance": 0.4,
+          "knock": 0.4,
+          "react": "heavy"
+        },
+        {
+          "power": 120,
+          "at": 2.45,
+          "dur": 0.2,
+          "arm": "B",
+          "tele": true,
+          "shape": {
+            "type": "circle",
+            "range": 4.2,
+            "yMin": 0,
+            "yMax": 2
+          },
+          "advance": 0.2,
+          "knock": 1.0,
+          "react": "knockback",
+          "big": true
+        }
+      ],
+      "total": 3.6
+    },
+    "b_breath": {
+      "name": "ほのおの息",
+      "kind": "breath",
+      "stat": "you",
+      "element": "fire",
+      "power": 130,
+      "range": 8,
+      "angle": 60,
+      "windup": 1.2,
+      "time": 1.5,
+      "interval": 0.5,
+      "hits": 3,
+      "recovery": 1.0,
+      "cooldown": 12,
+      "react": "heavy",
+      "knock": 0.3,
+      "tele": true,
+      "anim": "breath",
+      "sfx": "breath",
+      "ai": {
+        "min": 1.5,
+        "max": 8,
+        "weight": 2
+      }
+    },
+    "b_press": {
+      "name": "ジャンププレス",
+      "kind": "jump",
+      "stat": "chi",
+      "power": 140,
+      "radius": 3.5,
+      "windup": 1.5,
+      "air": 0.8,
+      "recovery": 1.5,
+      "cooldown": 14,
+      "react": "knockback",
+      "knock": 1.2,
+      "tele": true,
+      "anim": "jump",
+      "sfx": "bland",
+      "shake": 0.3,
+      "ai": {
+        "min": 3,
+        "max": 14,
+        "weight": 2
+      }
+    },
+    "b_cross": {
+      "name": "十字ばくはつ",
+      "kind": "melee",
+      "stat": "you",
+      "power": 100,
+      "shape": {
+        "type": "cross",
+        "range": 9,
+        "width": 2.2,
+        "yMin": 0,
+        "yMax": 2
+      },
+      "windup": 1.4,
+      "active": 0.25,
+      "recovery": 1.0,
+      "cooldown": 13,
+      "knock": 0.8,
+      "react": "knockback",
+      "tele": true,
+      "anim": "roar",
+      "fx": "donut",
+      "sfx": "bslam",
+      "ai": {
+        "min": 0,
+        "max": 9,
+        "weight": 2
+      }
+    }
+  },
+  "types": {
+    "dummy": {
+      "name": "ブスイ人形",
+      "role": "dummy",
+      "model": "dummy",
+      "scale": 1.0,
+      "hp": 3000,
+      "chi": 0,
+      "you": 0,
+      "mam": 15,
+      "speed": 0,
+      "collider": 0.28,
+      "poise": 999,
+      "size": "small",
+      "skills": [],
+      "ai": "none",
+      "orbs": [
+        0,
+        0
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.2,
+            0
+          ],
+          "p1": [
+            0,
+            0.85,
+            0
+          ],
+          "r": 0.26
+        }
+      ]
+    },
+    "melee": {
+      "name": "パンチブスイ",
+      "role": "melee",
+      "model": "punch",
+      "scale": 0.85,
+      "hp": 100,
+      "chi": 25,
+      "you": 10,
+      "mam": 15,
+      "speed": 3.2,
+      "collider": 0.3,
+      "poise": 20,
+      "size": "small",
+      "element": "none",
+      "weak": [
+        "thunder"
+      ],
+      "resist": [],
+      "skills": [
+        "punch",
+        "triple",
+        "heavy"
+      ],
+      "ai": "melee",
+      "orbs": [
+        5,
+        15
+      ],
+      "drops": [
+        {
+          "item": "onigiri",
+          "p": 0.08
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.25,
+            0
+          ],
+          "p1": [
+            0,
+            0.8,
+            0
+          ],
+          "r": 0.32
+        },
+        {
+          "name": "頭",
+          "p0": [
+            0,
+            1.05,
+            0
+          ],
+          "r": 0.22
+        }
+      ]
+    },
+    "fast": {
+      "name": "ふくろブスイ",
+      "role": "fast",
+      "model": "bag",
+      "scale": 0.85,
+      "hp": 75,
+      "chi": 22,
+      "you": 10,
+      "mam": 8,
+      "speed": 4.2,
+      "collider": 0.28,
+      "poise": 14,
+      "size": "small",
+      "element": "wind",
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "wind"
+      ],
+      "skills": [
+        "scratch",
+        "tackle"
+      ],
+      "evade": "dodge",
+      "ai": "melee",
+      "orbs": [
+        5,
+        15
+      ],
+      "drops": [
+        {
+          "item": "candy",
+          "p": 0.08
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.3,
+            0
+          ],
+          "p1": [
+            0,
+            0.85,
+            0
+          ],
+          "r": 0.3
+        }
+      ]
+    },
+    "ranged": {
+      "name": "まどうブスイ",
+      "role": "ranged",
+      "model": "mage",
+      "scale": 0.85,
+      "hp": 80,
+      "chi": 10,
+      "you": 35,
+      "mam": 10,
+      "speed": 2.8,
+      "collider": 0.28,
+      "poise": 14,
+      "size": "small",
+      "element": "fire",
+      "weak": [
+        "water"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "skills": [
+        "fire"
+      ],
+      "keep": [
+        3,
+        5
+      ],
+      "ai": "ranged",
+      "orbs": [
+        5,
+        15
+      ],
+      "drops": [
+        {
+          "item": "candy",
+          "p": 0.1
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.4,
+            0
+          ],
+          "p1": [
+            0,
+            0.95,
+            0
+          ],
+          "r": 0.3
+        }
+      ]
+    },
+    "tank": {
+      "name": "ガッチリブスイ",
+      "role": "tank",
+      "model": "tank",
+      "scale": 1.05,
+      "hp": 250,
+      "chi": 40,
+      "you": 10,
+      "mam": 50,
+      "speed": 1.8,
+      "collider": 0.42,
+      "poise": 70,
+      "size": "small",
+      "element": "earth",
+      "weak": [
+        "wind"
+      ],
+      "resist": [
+        "earth"
+      ],
+      "skills": [
+        "heavy",
+        "spin",
+        "punch"
+      ],
+      "defend": "guard",
+      "ai": "melee",
+      "orbs": [
+        8,
+        18
+      ],
+      "drops": [
+        {
+          "item": "onigiri",
+          "p": 0.15
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.3,
+            0
+          ],
+          "p1": [
+            0,
+            0.95,
+            0
+          ],
+          "r": 0.42
+        }
+      ]
+    },
+    "healer": {
+      "name": "いやしブスイ",
+      "role": "healer",
+      "model": "healer",
+      "scale": 0.8,
+      "hp": 90,
+      "chi": 10,
+      "you": 30,
+      "mam": 15,
+      "speed": 2.6,
+      "collider": 0.28,
+      "poise": 14,
+      "size": "small",
+      "element": "water",
+      "weak": [
+        "thunder"
+      ],
+      "resist": [
+        "water"
+      ],
+      "skills": [
+        "heal",
+        "water"
+      ],
+      "keep": [
+        4,
+        6
+      ],
+      "ai": "healer",
+      "orbs": [
+        6,
+        15
+      ],
+      "drops": [
+        {
+          "item": "onigiri",
+          "p": 0.25
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.35,
+            0
+          ],
+          "p1": [
+            0,
+            0.85,
+            0
+          ],
+          "r": 0.3
+        }
+      ]
+    },
+    "ranger": {
+      "name": "ヌメヌメブスイ",
+      "role": "ranger",
+      "model": "ranger",
+      "scale": 0.9,
+      "hp": 110,
+      "chi": 20,
+      "you": 25,
+      "mam": 20,
+      "speed": 3.0,
+      "collider": 0.3,
+      "poise": 18,
+      "size": "small",
+      "element": "none",
+      "weak": [
+        "fire"
+      ],
+      "resist": [],
+      "skills": [
+        "poison",
+        "slowfield",
+        "weaken",
+        "armorbreak",
+        "paralyze",
+        "stunflash"
+      ],
+      "evade": "dodge",
+      "keep": [
+        3,
+        5
+      ],
+      "ai": "ranged",
+      "orbs": [
+        6,
+        15
+      ],
+      "drops": [
+        {
+          "item": "candy",
+          "p": 0.12
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.3,
+            0
+          ],
+          "p1": [
+            0,
+            0.85,
+            0
+          ],
+          "r": 0.32
+        }
+      ]
+    },
+    "elite": {
+      "name": "あかおにブスイ",
+      "role": "elite",
+      "model": "elite",
+      "scale": 1.15,
+      "hp": 300,
+      "chi": 45,
+      "you": 35,
+      "mam": 35,
+      "speed": 3.0,
+      "collider": 0.4,
+      "poise": 60,
+      "size": "small",
+      "element": "fire",
+      "weak": [
+        "water"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "skills": [
+        "triple",
+        "heavy",
+        "tackle",
+        "spin",
+        "fire"
+      ],
+      "evade": "dodge",
+      "ai": "melee",
+      "orbs": [
+        15,
+        30
+      ],
+      "drops": [
+        {
+          "item": "onigiri",
+          "p": 0.3
+        },
+        {
+          "item": "medal",
+          "p": 0.15
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.3,
+            0
+          ],
+          "p1": [
+            0,
+            0.95,
+            0
+          ],
+          "r": 0.4
+        },
+        {
+          "name": "頭",
+          "p0": [
+            0,
+            1.25,
+            0
+          ],
+          "r": 0.26
+        }
+      ]
+    },
+    "mid": {
+      "name": "ドスコイブスイ",
+      "role": "mid",
+      "model": "mid",
+      "scale": 1.9,
+      "hp": 500,
+      "chi": 60,
+      "you": 40,
+      "mam": 45,
+      "speed": 2.5,
+      "collider": 0.45,
+      "poise": 160,
+      "size": "mid",
+      "element": "earth",
+      "weak": [
+        "wind"
+      ],
+      "resist": [
+        "earth"
+      ],
+      "skills": [
+        "heavy",
+        "spin",
+        "tackle",
+        "earth"
+      ],
+      "ai": "melee",
+      "orbs": [
+        20,
+        50
+      ],
+      "drops": [
+        {
+          "item": "medal",
+          "p": 0.4
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "体",
+          "p0": [
+            0,
+            0.3,
+            0
+          ],
+          "p1": [
+            0,
+            1.0,
+            0
+          ],
+          "r": 0.45
+        },
+        {
+          "name": "頭",
+          "p0": [
+            0,
+            1.25,
+            0
+          ],
+          "r": 0.28
+        }
+      ]
+    },
+    "boss": {
+      "name": "大ブスイ",
+      "role": "boss",
+      "model": "boss",
+      "scale": 4.2,
+      "hp": 5000,
+      "chi": 100,
+      "you": 80,
+      "mam": 70,
+      "speed": 2.0,
+      "turn": 180,
+      "collider": 0.36,
+      "poise": 600,
+      "size": "boss",
+      "element": "fire",
+      "weak": [
+        "water"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "ai": "boss",
+      "orbs": [
+        100,
+        500
+      ],
+      "drops": [
+        {
+          "item": "medal",
+          "p": 1
+        },
+        {
+          "item": "onigiri",
+          "p": 1
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "頭",
+          "part": "head",
+          "p0": [
+            0,
+            1.15,
+            0.05
+          ],
+          "r": 0.22
+        },
+        {
+          "name": "胴",
+          "part": "body",
+          "p0": [
+            0,
+            0.35,
+            0
+          ],
+          "p1": [
+            0,
+            0.85,
+            0
+          ],
+          "r": 0.33
+        },
+        {
+          "name": "左うで",
+          "part": "armL",
+          "p0": [
+            -0.42,
+            0.75,
+            0.05
+          ],
+          "p1": [
+            -0.55,
+            0.35,
+            0.15
+          ],
+          "r": 0.11
+        },
+        {
+          "name": "右うで",
+          "part": "armR",
+          "p0": [
+            0.42,
+            0.75,
+            0.05
+          ],
+          "p1": [
+            0.55,
+            0.35,
+            0.15
+          ],
+          "r": 0.11
+        },
+        {
+          "name": "足",
+          "part": "legs",
+          "p0": [
+            0,
+            0.05,
+            0
+          ],
+          "p1": [
+            0,
+            0.25,
+            0
+          ],
+          "r": 0.3
+        },
+        {
+          "name": "ツノ",
+          "part": "horn",
+          "p0": [
+            0,
+            1.42,
+            0.02
+          ],
+          "r": 0.12
+        }
+      ],
+      "parts": {
+        "head": {
+          "mul": 1.4,
+          "name": "頭（弱点）"
+        },
+        "body": {
+          "mul": 1.0
+        },
+        "armL": {
+          "mul": 0.7,
+          "name": "うで（かたい）"
+        },
+        "armR": {
+          "mul": 0.7,
+          "name": "うで（かたい）"
+        },
+        "legs": {
+          "mul": 0.9
+        },
+        "horn": {
+          "mul": 1.2,
+          "break": 450,
+          "name": "ツノ"
+        }
+      },
+      "phases": [
+        {
+          "hp": 1.0,
+          "skills": [
+            "b_slam",
+            "b_spin",
+            "b_wave",
+            "b_breath"
+          ],
+          "speedMul": 1.0,
+          "cdMul": 1.0,
+          "atkMul": 1.0,
+          "rest": 1.4
+        },
+        {
+          "hp": 0.7,
+          "skills": [
+            "b_slam",
+            "b_spin",
+            "b_wave",
+            "b_breath",
+            "b_charge",
+            "b_multi",
+            "b_combo"
+          ],
+          "speedMul": 1.1,
+          "cdMul": 0.85,
+          "atkMul": 1.0,
+          "rest": 1.0
+        },
+        {
+          "hp": 0.3,
+          "skills": [
+            "b_slam",
+            "b_spin",
+            "b_wave",
+            "b_breath",
+            "b_charge",
+            "b_multi",
+            "b_combo",
+            "b_donut",
+            "b_press",
+            "b_cross"
+          ],
+          "speedMul": 1.2,
+          "cdMul": 0.75,
+          "atkMul": 1.2,
+          "rest": 0.7,
+          "rage": true
+        }
+      ],
+      "down": {
+        "time": 4,
+        "getup": 1,
+        "mul": 1.2,
+        "immune": 8
+      },
+      "hornBroken": {
+        "skillsRemove": [
+          "b_cross"
+        ],
+        "note": "ツノがおれると 十字ばくはつ を つかわなくなる"
+      }
+    }
+  },
+  "variants": {
+    "ranged_water": {
+      "base": "ranged",
+      "skills": [
+        "water"
+      ],
+      "element": "water",
+      "weak": [
+        "thunder"
+      ],
+      "resist": [
+        "water"
+      ],
+      "tint": "#5aa0ff"
+    },
+    "ranged_thunder": {
+      "base": "ranged",
+      "skills": [
+        "thunder"
+      ],
+      "element": "thunder",
+      "weak": [
+        "earth"
+      ],
+      "resist": [
+        "thunder"
+      ],
+      "tint": "#ffe04a"
+    },
+    "ranged_wind": {
+      "base": "ranged",
+      "skills": [
+        "wind"
+      ],
+      "element": "wind",
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "wind"
+      ],
+      "tint": "#9fe08a"
+    },
+    "ranged_ice": {
+      "base": "ranged",
+      "skills": [
+        "ice"
+      ],
+      "element": "ice",
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "ice"
+      ],
+      "tint": "#bfefff"
+    },
+    "ranged_earth": {
+      "base": "ranged",
+      "skills": [
+        "earth"
+      ],
+      "element": "earth",
+      "weak": [
+        "wind"
+      ],
+      "resist": [
+        "earth"
+      ],
+      "tint": "#b08050"
+    }
+  },
+  "items": {
+    "onigiri": {
+      "name": "おにぎり",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "heal": 0.25
+    },
+    "candy": {
+      "name": "ようきこんぺいとう",
+      "color": [
+        1,
+        0.6,
+        0.9
+      ],
+      "yokai": 20
+    },
+    "medal": {
+      "name": "ブスイメダル",
+      "color": [
+        1,
+        0.85,
+        0.3
+      ],
+      "rare": true
+    }
+  },
+  "missions": {
+    "kazami": {
+      "name": "風見ニュータウン",
+      "_座標": "at は 地図の画像の ピクセル（kazami_layout.py と同じ）。ゲームの座標へは (px−558)×0.18、(py−656)×0.205",
+      "start": [
+        150,
+        462
+      ],
+      "timeLimit": 600,
+      "groups": [
+        {
+          "area": "夕凪坂の道",
+          "at": [
+            250,
+            462
+          ],
+          "list": [
+            "melee",
+            "melee"
+          ],
+          "placed": true
+        },
+        {
+          "area": "中央通り（北）",
+          "at": [
+            315,
+            560
+          ],
+          "list": [
+            "melee",
+            "fast",
+            "ranged"
+          ],
+          "placed": true
+        },
+        {
+          "area": "まる福マート",
+          "at": [
+            515,
+            672
+          ],
+          "list": [
+            "melee",
+            "melee",
+            "healer"
+          ],
+          "placed": true
+        },
+        {
+          "area": "みつば公園",
+          "at": [
+            622,
+            612
+          ],
+          "list": [
+            "fast",
+            "fast",
+            "ranged_wind"
+          ],
+          "placed": true
+        },
+        {
+          "area": "西の路地",
+          "at": [
+            205,
+            765
+          ],
+          "list": [
+            "tank",
+            "ranged_water"
+          ],
+          "placed": true
+        },
+        {
+          "area": "水路ぞいの道",
+          "at": [
+            452,
+            866
+          ],
+          "list": [
+            "ranger",
+            "melee",
+            "melee"
+          ],
+          "placed": true
+        },
+        {
+          "area": "住宅街（三丁目）",
+          "at": [
+            725,
+            800
+          ],
+          "list": [
+            "elite",
+            "fast"
+          ],
+          "placed": true
+        },
+        {
+          "area": "二丁目の道",
+          "at": [
+            578,
+            940
+          ],
+          "list": [
+            "ranged_thunder",
+            "ranged_ice",
+            "tank"
+          ],
+          "placed": true
+        },
+        {
+          "area": "南の商店街",
+          "at": [
+            650,
+            1066
+          ],
+          "list": [
+            "mid",
+            "melee",
+            "melee"
+          ],
+          "placed": true
+        },
+        {
+          "area": "ふたば銀行の前",
+          "at": [
+            520,
+            1226
+          ],
+          "list": [
+            "ranger",
+            "healer",
+            "melee"
+          ],
+          "placed": true
+        },
+        {
+          "area": "東通り",
+          "at": [
+            1012,
+            950
+          ],
+          "list": [
+            "fast",
+            "fast",
+            "ranged_earth"
+          ],
+          "placed": true
+        },
+        {
+          "area": "西の緑地",
+          "at": [
+            62,
+            640
+          ],
+          "list": [
+            "melee",
+            "fast"
+          ],
+          "placed": false,
+          "when": "kills>=10"
+        }
+      ],
+      "boss": {
+        "type": "boss",
+        "at": [
+          449,
+          383
+        ],
+        "arena": [
+          [
+            342,
+            326
+          ],
+          [
+            556,
+            440
+          ]
+        ],
+        "gates": [
+          [
+            320,
+            452,
+            6.2
+          ],
+          [
+            540,
+            452,
+            5.2
+          ],
+          [
+            462,
+            300,
+            5.2
+          ]
+        ]
+      }
+    },
+    "schoolyard": {
+      "name": "校庭（練習）",
+      "start": null,
+      "groups": [
+        {
+          "area": "練習",
+          "rel": [
+            0,
+            -5
+          ],
+          "list": [
+            "dummy",
+            "dummy"
+          ],
+          "placed": true
+        },
+        {
+          "area": "練習",
+          "rel": [
+            8,
+            -4
+          ],
+          "list": [
+            "melee",
+            "ranged"
+          ],
+          "placed": true
+        },
+        {
+          "area": "練習",
+          "rel": [
+            -9,
+            -6
+          ],
+          "list": [
+            "mid"
+          ],
+          "placed": true
+        }
+      ]
+    }
+  },
+  "_collider": "collider と hurtboxes は モデルの大きさ（scale × unit）倍になる"
+}
