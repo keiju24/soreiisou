@@ -52,6 +52,10 @@
   - 隊員は インポニャンだけ（`CREW`。ほかの隊員のデータは ボスなどのために `ALL_CREW` に残している）。ガシャでも隊員は出ない
   - セーブは にっきごと：`fwb.save.v2.slot0〜2`。にっき（`fwb2.diary`）の プレイ時間・名前も いっしょに書く。「はじめから」で にっきを上書きすると、その番号の本部のセーブは消える
   - せっていの「セーブして タイトルへ」で タイトルにもどる
+  - インポニャンは Blender のモーションで動く（本部：idle・walk・run、出動：三段こうげき atk1〜3・回避 dodge_f・しっぽ回転 attack2・必殺技 special・ダメージ dmg_light・ダウン down・おきあがり getup）。`clipLoop` / `clipOnce` / `clipHold`
+  - 救急車は `models/ambulance.glb`（`python tools/blender/ambulance_build.py models/ambulance.glb`）：白い車体・赤い帯・屋根の赤色灯・「救急車」「風見消防」の文字。車輪（wheel_FL など）・うしろのドア（door_L / door_R）は 別の節で、ゲームで回す・開ける。赤色灯（lampRedL / lampRedR）とライト（headlight / taillight）は マテリアルを光らせる。本部の hq.glb からは 前の箱の救急車を はずした（`OLD_AMBULANCE`）。シャッターは hq.glb の `SHUT`
+  - 出動ムービー（約14秒・`bgm/fwb-sortie.mp3` の拍 `MVT` に合わせる）：2F 指令室の警報と隊長の号令 → インポニャンが すべり棒で 1F へ → 救急車の うしろのドアへ とびこむ → ドアが閉まる → ヘッドライト・赤色灯・エンジン → 外から見ると シャッターが上がる → 急発進して 夕凪坂から 風見ニュータウンへ（夕方・集中線）→「風情バスターズ 出動！！」。風見ニュータウンは 出動口の外に ずらして置く（`KZ_OFF`）
+  - 出動（バトル）は どのクエストも 風見ニュータウン（`KZ`）：夕凪坂の入口に救急車でとうちゃく → 町のあちこちに ブスイの群れ → 校庭に入ると 学校の門が とじて ボス戦。キラキラも町の中。当たり判定・ミニマップは `lib/fwb-field.mjs`（1回だけ読みこんで ムービーとバトルで使いまわす：`setOffset`・`setEnabled`）
 - 新しい版で使うために残しているもの：
   - BGM：`bgm/fwb-hq.mp3`（本部）、`bgm/fwb-sortie.mp3`（出動ムービー）
   - 効果音：`se/fwb-menu.mp3`・`se/fwb-move.mp3`・`se/fwb-ok.mp3`・`se/fwb-back.mp3`・`se/fwb-door-open.mp3`・`se/fwb-door-close.mp3`（ほか `se/` の効果音も）

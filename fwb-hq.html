@@ -561,8 +561,9 @@ import {
   FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, BLEND_NORMAL, PIXELFORMAT_SRGBA8, PIXELFORMAT_RGBA8,
   FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT,
   TONEMAP_ACES, GAMMA_SRGB, SHADOW_PCF3_32F, CULLFACE_FRONT, CULLFACE_NONE,
-  Mesh, MeshInstance, TorusGeometry, Vec4, Quat
+  Mesh, MeshInstance, TorusGeometry, Vec4, Quat, BLEND_NONE
 } from 'playcanvas';
+import { setupField } from './lib/fwb-field.mjs';
 
 
 // =====================================================================
@@ -1652,7 +1653,7 @@ function makeChar(c, evo = isEvo(c.key)) {
 //  手足・頭は makeChar と同じ形の「代わりの節」をわたし、毎フレームその回転を glb の骨にうつす
 //  （animate や戦闘の手足の動きがそのまま使える）。しっぽは自分でゆらす
 const GLB = {
-  kuroneko: { url: 'models/imponyan.glb', scale: 1.0, arms: ['shoulder.R', 'shoulder.L'], tails: ['tail1.L', 'tail1.R', 'tail2.L', 'tail2.R'] },
+  kuroneko: { url: 'models/imponyan.glb', scale: 1.0, clips: true, arms: ['shoulder.R', 'shoulder.L'], tails: ['tail1.L', 'tail1.R', 'tail2.L', 'tail2.R'] },
   shima: { url: 'models/shima.glb', scale: 1.0, tails: ['tail'] },   // tools/blender/shima_build.py で作り直せる
 };
 const glbRes = {};
@@ -1689,15 +1690,40 @@ function makeGlbChar(c, evo) {
   }
   app.root.addChild(rootE);
   const ch = { root: rootE, body, legs, arms, head, def: c, phase: Math.random() * 6, walk: 0, face: 0, glb: { links, tails, headL, t: Math.random() * 6 } };
+  // Blender のモーション（idle・walk・run・atk1〜3・dodge_f・special・dmg_light・down・getup など）で動かす
+  if (G.clips && glbRes[c.key].animations && glbRes[c.key].animations.length) {
+    model.addComponent('anim', { activate: true }); ch.clipLen = {};
+    for (const x of glbRes[c.key].animations) {
+      const tr = x.resource, nm = tr.name.replace(/^.*\|/, ''), loop = /^(idle|walk|run|dash|charge_loop|fire_charge|down|dead)$/.test(nm);
+      model.anim.assignAnimation(nm, tr, undefined, 1, loop); model.anim.assignAnimation(nm + '~', tr, undefined, 1, loop); ch.clipLen[nm] = tr.duration;
+    }
+    ch.anim = model.anim; ch.cur = ''; ch.alias = ''; ch.lockT = 0;
+    model.findComponents('render').forEach(r => r.meshInstances.forEach(mi => mi.cull = false));   // 骨で動くので 見えなくならないように
+    clipLoop(ch, 'idle', 0);
+  }
   // 立ちポーズの腕の角度（animate が使う ±10° と同じだけ、休みの向きからはずしておく）
   arms.forEach((a, i) => a.setLocalEulerAngles(0, 0, i ? 10 : -10));
   glbChars.add(ch);
   return ch;
 }
 const _q = new Quat(), _q2 = new Quat();
+// ---- モーションの切りかえ ----
+//  clipLoop：歩く・走る・立つ（くりかえし）。clipOnce：攻撃など 1回（そのあいだは clipLoop しない）。clipHold：ダウンなど ずっと
+function clipLoop(a, n, fade = .15, speed = 1) {
+  if (!a.anim || a.lockT > 0 || a.cur === n || !a.clipLen[n]) return;
+  a.cur = n; a.alias = n; a.anim.baseLayer.transition(n, fade); a.anim.speed = speed;
+}
+function clipOnce(a, n, speed = 1, fade = .06) {
+  if (!a || !a.anim || !a.clipLen[n]) return;
+  const alias = a.alias === n ? n + '~' : n;      // 同じモーションを はじめから もう一度
+  a.anim.baseLayer.transition(alias, fade, 0); a.anim.speed = speed; a.cur = n; a.alias = alias; a.lockT = a.clipLen[n] / speed - .04;
+}
+function clipHold(a, n) { if (!a || !a.anim) return; if (a.cur !== n || a.lockT !== Infinity) { a.lockT = 0; clipOnce(a, n, 1, .12); a.lockT = Infinity; } }
+function clipFree(a) { if (a && a.anim) { a.lockT = 0; a.cur = ''; } }
 app.on('postupdate', (dt) => {
   for (const ch of glbChars) {
     if (!ch.body.parent) { glbChars.delete(ch); continue; }
+    if (ch.anim) continue;                       // モーションで動くキャラは 骨を さわらない
     const bw = ch.body.getRotation(), G = ch.glb; G.t += Math.min(dt, .05);
     for (const L of G.links) { _q.copy(bw).mul(L.p.getLocalRotation()).mul(L.r); L.b.setRotation(_q); }
     // 頭：上から見下ろすカメラでも顔が見えるように、少しだけ上を向ける
@@ -1757,6 +1783,7 @@ function makeHenry(kind) {
 // ---------------------------------------------------------------------
 const R = .3, HEIGHT = 1.7, STEP = .35;
 function resolve(p) {
+  if (BT.on && BT.map && BT.map.field) BT.map.field.collide(p, R);       // 風見ニュータウン（家・塀・水路・木など）
   for (let it = 0; it < 3; it++) for (const b of colliders) {
     if (b.y1 <= p.y + STEP || b.y0 >= p.y + HEIGHT) continue;
     const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1));
@@ -1819,6 +1846,14 @@ function setPlayer(key) {
 const angleTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 function animate(a, moving, run, dt, t) {
   if (!Number.isFinite(a.face)) a.face = 0;     // 向きが数でないと、体が描かれなくなる
+  if (a.anim) {                                  // Blender のモーションで動くキャラ
+    a.walk += ((moving ? 1 : 0) - a.walk) * Math.min(1, dt * 10);
+    if (a.lockT !== Infinity) a.lockT -= dt;
+    clipLoop(a, moving ? (run ? 'run' : 'walk') : 'idle', .15, moving ? (run ? 1.05 : 1.15) : 1);
+    a.root.setLocalPosition(a.pos); a.root.setLocalEulerAngles(0, a.face * 180 / Math.PI, 0);
+    if (a.ring) a.ring.setLocalPosition(a.pos.x, a.pos.y + .03, a.pos.z);
+    return;
+  }
   a.walk += ((moving ? 1 : 0) - a.walk) * Math.min(1, dt * 10);
   a.phase += dt * (run ? 13 : 9) * (moving ? 1 : 0);
   const sw = Math.sin(a.phase) * a.walk;
@@ -1905,6 +1940,7 @@ app.on('update', (dt) => {
   }
   // 救急車の赤色灯
   ambLights.forEach((m, i) => { m.emissiveIntensity = .3 + (Math.sin(time * 9 + i * Math.PI) > 0 ? 2.2 : 0); m.update(); });
+  if (HQ_AMB && fl === 0) HQ_AMB.lamps(time * .6, .7);
   if (fl === 1 && Math.floor(time * 20) % 2 === 0) drawMonitor(time * 1000);
   // 朕銭ガシャ：炉の火がゆらぎ、てっぺんの朕銭が回る
   if (fl === 2 && gachaFx) {
@@ -1932,6 +1968,10 @@ async function useHqModel() {
   if (!res) { console.warn('hq.glb が読めませんでした'); for (const g of groups) g.forEach(e => { if (e.render) e.render.enabled = true; }); return; }
   const m = res.instantiateRenderEntity({ castShadows: true, receiveShadows: true });
   names.forEach((n, i) => { const e = m.findByName(n); if (e) { e.reparent(groups[i]); } });
+  HQ_SHUT = m.findByName('SHUT'); if (HQ_SHUT) HQ_SHUT.reparent(floors[0]);
+  // 救急車（Blender の models/ambulance.glb）を 1F の出動口に
+  AMB_RES = await loadContainer('models/ambulance.glb');
+  if (AMB_RES) { HQ_AMB = makeAmbulance(floors[0]); hqAmbHome(); addCol(18.3, 20.3, 0, 2.7, -7.2, -1.3); }
   m.destroy();
   for (const g of groups) g.findComponents('render').forEach(r => r.meshInstances.forEach(mi => { const ma = mi.material; if (ma.__matte) return; ma.__matte = 1; if (ma.glossInvert) ma.gloss = Math.max(ma.gloss, .8); else ma.gloss = Math.min(ma.gloss, .2); ma.update(); }));
 }
@@ -4311,197 +4351,179 @@ const MVS = {
   go() { sfxOsc('sawtooth', 60, 300, 1.8, .22); sfxOsc('square', 30, 150, 1.8, .1); sfxNoise(1.6, 200, 2400, .3, .5); sfxNoise(.5, 4000, 900, .25, .7, .15); },
 };
 // ---- セット（ムービー用の救急車・ポール・シャッター・夜の道路） ----
+// =====================================================================
+//  出動ムービー（Blender の本部・救急車・風見ニュータウン と インポニャンのモーション）
+//   2F 指令室で警報 → 隊長の号令 → すべり棒で 1F へ → 救急車に とびのる → ドアが閉まる → ライト・赤色灯 →
+//   シャッターが上がる → 急発進して 夕凪坂から 風見ニュータウンへ →「風情バスターズ 出動！！」
+//   時間は MVT（bgm/fwb-sortie.mp3 の拍に合わせてある）
+// =====================================================================
+const POLE = { x: 15.6, z: -5.6 };              // hq.glb の すべり棒
+const VAN = { x: 18.6, z: -6.9 };               // ムービーのときの救急車（前が +x＝出動口）
+const KZ_OFF = { x: 107, y: 0, z: 33.7 };        // 風見ニュータウンを 出動口の外に置く（夕凪坂の入口が 出動口の前）
+const IMP0 = { x: 12.5, z: -6.0 };               // 2F：隊長の前に立つ
 function mvBuild() {
   const G = new Entity('movie'); app.root.addChild(G); MV.g = G;
-  const keep = root; root = G;
-  // ポール（2F から 1F へ）
-  cyl(cm('#d9dce0', { spec: .75, gloss: .92 }), POLE_P.x, FH / 2, POLE_P.z, .06, FH + .4);
-  cyl(M.yellow, POLE_P.x, .01, POLE_P.z, .55, .02);
-  // 2F の足場（ポールのまわり・階段の上）：1F に切りかわってから出す（2F のときは本物の 2F の床）
-  const LG = new Entity('ledge'); G.addChild(LG); MV.ledge = LG; root = LG;
-  const fl = tmat(T.wood, 1, 1), H0 = FH - SL, px = POLE_P.x, pz = POLE_P.z, h = .5;
-  box(fl, px - 1.6, px - h, H0, FH, pz - 1.6, pz + 1.4, false); box(fl, px + h, px + 1.6, H0, FH, pz - 1.6, pz + 1.4, false);
-  box(fl, px - h, px + h, H0, FH, pz - 1.6, pz - h, false); box(fl, px - h, px + h, H0, FH, pz + h, pz + 1.4, false);
-  box(M.ink, px - 1.62, px + 1.62, H0 - .02, FH + .01, pz + 1.38, pz + 1.44, false, false);
-  for (let x = px - 1.5; x <= px + 1.51; x += .5) cyl(M.red, x, FH + .5, pz + 1.36, .03, 1.0);
-  bar(M.red, [px - 1.5, FH + 1.0, pz + 1.36], [px + 1.5, FH + 1.0, pz + 1.36], .06);
-  box(fl, ST.x1, ST.x1 + 1.6, H0, FH, -RD, -10.5, false);
-  // 2F の床の、ポールの穴
-  const F2 = new Entity('f2hole'); G.addChild(F2); MV.f2 = F2; root = F2;
-  cyl(cm('#0e0e12'), POLE_P.x, FH + .012, POLE_P.z, .5, .02); cyl(M.yellow, POLE_P.x, FH + .008, POLE_P.z, .62, .02);
-  for (let a = 30; a <= 330; a += 30) { const r = a * Math.PI / 180; cyl(M.steel, POLE_P.x + Math.sin(r) * .9, FH + .55, POLE_P.z + Math.cos(r) * .9, .025, 1.1); }
-  for (const x of [3, 12, 19]) ball(cm('#e0503c', { emissive: '#ff3a2a', ei: 2 }), x, FH + WH - .2, -RD + .2, .3, .3, .3);
-  root = G;
-  // 右の壁：出動口をあけた壁にする
-  MV.wall = floors[0].children.find(e => { const p = e.getLocalPosition(), sc = e.getLocalScale(); return Math.abs(p.x - (RW + .15)) < .02 && sc.z > RD - .2 && p.y < FH; });
-  box(tmat(T.wall, 1, 1), RW, RW + .3, 0, WH, -RD, -9.6, false, false);
-  box(tmat(T.wall, 1, 1), RW, RW + .3, 0, WH, -2.6, 0, false, false);
-  box(tmat(T.wall, 1, 1), RW, RW + .3, 3.6, WH, -9.6, -2.6, false, false);
-  MV.shut = box(tmat(T.shutter, 2, 2), RW - .12, RW - .02, 0, 3.6, -9.6, -2.6, false);
-  // 夜の道路（出動口の先）
-  box(cm('#1c1d22'), RW + .3, 160, -.06, 0, -14, 2, false, false);
-  box(cm('#3a3b40'), RW + .3, 160, 0, .12, -14.6, -14, false, false); box(cm('#3a3b40'), RW + .3, 160, 0, .12, 2, 2.6, false, false);
-  for (let x = RW + 2; x < 160; x += 4) box(cm('#e8c24a', { emissive: '#e8c24a', ei: .4 }), x, x + 2, .005, .02, -6.2, -6.0, false, false);
-  for (let x = RW + 6; x < 160; x += 12) for (const z of [-14.3, 2.3]) { cyl(M.dark, x, 2.2, z, .07, 4.4); box(M.dark, x - .1, x + .1, 4.3, 4.4, z, z + (z < 0 ? 1.2 : -1.2), false); ball(cm('#ffe7a8', { emissive: '#ffe7a8', ei: 2.2 }), x, 4.25, z + (z < 0 ? 1.1 : -1.1), .35, .14, .35); }
-  let sd = 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let x = RW + 4; x < 170; x += 5 + r() * 5) { const h = 4 + r() * 12; box(cm('#121318'), x, x + 3 + r() * 3, 0, h, -26 - r() * 6, -18, false, false); for (let k = 0; k < 4; k++) if (r() > .4) box(cm('#e0b66a', { emissive: '#e0b66a', ei: .8 }), x + .5 + r() * 2, x + 1 + r() * 2, 1 + r() * (h - 2), 1.6 + r() * (h - 2), -18.01, -17.99, false, false); }
-  // 救急車（+x 向き）
-  const V = new Entity('van'); G.addChild(V); V.setLocalPosition(CAR.x, 0, CAR.z); V.setLocalEulerAngles(0, 90, 0); MV.van = V;
-  root = V; const nl = ambLights.length; ambulance(0, 0); colliders.pop(); MV.lamps = ambLights.splice(nl);
-  // ヘッドライト・ライトの光
-  MV.hm = mat('#fff6d0', { emissive: '#fff6d0', ei: .05 });
-  for (const sx of [-1, 1]) box(MV.hm, sx * .75 - .17, sx * .75 + .17, .84, 1.01, .02, .07, false, false);
-  const hl = new Entity(); hl.addComponent('light', { type: 'spot', color: new Color(1, .95, .8), intensity: 0, range: 18, innerConeAngle: 18, outerConeAngle: 32, castShadows: false });
-  hl.setLocalPosition(0, .95, .3); hl.setLocalEulerAngles(90, 0, 0); V.addChild(hl); MV.hl = hl;
-  const rl = new Entity(); rl.addComponent('light', { type: 'omni', color: new Color(1, .1, .06), intensity: 0, range: 10, castShadows: false }); rl.setLocalPosition(0, 3.4, -1.4); V.addChild(rl); MV.rl = rl;
-  // 後ろのドア（左右に開く）
-  MV.doors = [-1, 1].map(sx => { const pv = new Entity(); pv.setLocalPosition(sx * 1.05, 0, -6.02); V.addChild(pv); const d = new Entity(); d.addComponent('render', { type: 'box', material: M.carWhite }); d.setLocalPosition(-sx * .52, 1.65, 0); d.setLocalScale(1.04, 2.1, .06); pv.addChild(d);
-    const w = new Entity(); w.addComponent('render', { type: 'box', material: M.glass }); w.setLocalPosition(-sx * .52, 2.1, -.04); w.setLocalScale(.6, .5, .02); pv.addChild(w); return pv; });
-  box(cm('#2a2620'), -1.0, 1.0, .6, 2.7, -5.99, -5.9, false, false);
-  // ブースト炎（青）
-  MV.flame = [-1, 1].map(sx => { const f = new Entity(); f.addComponent('render', { type: 'cone', material: mat('#6fc8ff', { emissive: '#4fb4ff', ei: 2.4, opacity: .85 }), castShadows: false }); f.setLocalPosition(sx * .6, .42, -6.4); f.setLocalEulerAngles(-90, 0, 0); f.setLocalScale(0, 0, 0); V.addChild(f); return f; });
-  root = keep;
-  // しまブラの4人
-  MV.crew = (MV.opt.crew || save.team.filter(Boolean)).filter(k => crewByKey[k]).slice(0, 4).map((k, i) => { const a = makeChar(crewByKey[k]); a.root.enabled = false; return a; });
-  MV.smoke = [];
-  // だれが何番目に乗りこむか（0・1番目はポール、2・3番目は階段）を毎回シャッフル
-  MV.plan = MV.opt.plan || [0, 1, 2, 3].sort(() => Math.random() - .5);
+  // 出動口の外：風見ニュータウンへの 道（すきまを うめる）
+  const road = new Entity(); road.addComponent('render', { type: 'box', material: cm('#62666d'), castShadows: false }); road.setLocalPosition(RW + 1.6, -.03, -6.0); road.setLocalScale(4, .06, 10); G.addChild(road);
+  // 警報の 赤い光（2F と 1F）
+  MV.alarm = [[12.5, FH + 3.2, -5.5], [18.0, 3.2, -4.0]].map(p => { const e = new Entity(); e.addComponent('light', { type: 'omni', color: new Color(1, .12, .06), intensity: 0, range: 14, castShadows: false }); e.setLocalPosition(...p); G.addChild(e); return e; });
+  // 救急車：本部の 救急車を ムービーの位置へ（終わったら もどす）
+  const A = HQ_AMB; MV.amb = A;
+  A.e.setLocalPosition(VAN.x, 0, VAN.z); A.e.setLocalEulerAngles(0, 90, 0);
+  MV.hl = new Entity(); MV.hl.addComponent('light', { type: 'spot', color: new Color(1, .95, .8), intensity: 0, range: 30, innerConeAngle: 16, outerConeAngle: 34, castShadows: false });
+  MV.hl.setLocalPosition(0, 1.0, 3.0); MV.hl.setLocalEulerAngles(90, 0, 0); A.e.addChild(MV.hl);
+  MV.rl = new Entity(); MV.rl.addComponent('light', { type: 'omni', color: new Color(1, .1, .06), intensity: 0, range: 12, castShadows: false }); MV.rl.setLocalPosition(0, 3.2, 1.2); A.e.addChild(MV.rl);
+  // インポニャン
+  MV.crew = [makeChar(crewByKey[save.team[0] && crewByKey[save.team[0]] ? save.team[0] : 'kuroneko'])];
+  MV.crew.forEach(a => { a.root.enabled = false; a.pos = new Vec3(); a.face = 0; });
+  MV.smoke = []; MV.dust = [];
   MV.capt = npcs.find(n => n.talk && n.talk.kind === 'quest');
-}
-// 乗りこみのルート：時間 t のときの位置と姿勢（L はドアに入る拍）
-const MV_A = { x: 10.5, z: -5.55 }, MV_J = .5;
-const stairY = (x) => (x - ST.x0) / (ST.x1 - ST.x0) * FH;
-const MV_LINE = [9.0, 10.4, 14.6, 16.0];           // 2F：隊長の机の前に、左右に分かれて並ぶ（隊長が見えるように）
-// 折れ線にそって走る（k：0〜1）
-function mvPath(pts, k, y) {
-  const len = []; let tot = 0; for (let j = 1; j < pts.length; j++) { const d = Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); len.push(d); tot += d; }
-  let d = k * tot;
-  for (let j = 0; j < len.length; j++) { if (d <= len[j] || j === len.length - 1) { const u = len[j] ? Math.min(1, d / len[j]) : 1; return { x: mvL(pts[j][0], pts[j + 1][0], u), y, z: mvL(pts[j][1], pts[j + 1][1], u), pose: 'run', sc: 1 }; } d -= len[j]; }
-}
-function mvRoute(i, slot, t, L) {
-  const seg = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-  const run = (x0, z0, x1, z1, k, y = 0) => ({ x: mvL(x0, x1, k), y, z: mvL(z0, z1, k), pose: 'run', sc: 1 });
-  const r = slot < 2 ? 'pole' : 'stairs', J0 = L - MV_J;
-  const lx = MV_LINE[i], lz = -5.4, w0 = 1.0 + i * .12;
-  if (t > L + .02) return null;
-  if (t >= J0) {   // 最後は放物線でドアへ吸いこまれる
-    const k = seg(J0, L), sc = k > .8 ? 1 - (k - .8) / .2 * .7 : 1;
-    return { x: mvL(MV_A.x, DOOR_P.x, k), y: mvL(0, DOOR_P.y, k) + Math.sin(k * Math.PI) * 1.5, z: mvL(MV_A.z, DOOR_P.z, k), pose: 'jump', sc, flip: -k * 360 };
-  }
-  if (t < w0) return { x: lx, y: FH, z: lz, pose: 'stand', sc: 1, yaw: Math.atan2(12.5 - lx, -6.9 - lz) * 57.3 };   // 隊長の話を聞いている
-  if (r === 'pole') {          // 2F の穴へ走って、ポールをすべり降りる → 1F を走る
-    const s = L - 1.5, hx = POLE_P.x - .32;
-    if (t < s) return mvPath([[lx, lz], [hx + .2, -5.2], [hx, POLE_P.z]], seg(w0, s), FH);   // 作戦テーブルの奥を通る
-    if (t < s + .6) { const k = seg(s, s + .6); return { x: hx, y: mvL(FH, 0, k * k), z: POLE_P.z, pose: 'hug', sc: 1 }; }
-    return run(hx, POLE_P.z, MV_A.x, MV_A.z, seg(s + .6, J0));
-  }
-  // 2F の階段の上へ走って、かけ降りる → 1F を走る
-  const s = L - 2.4, tx = ST.x1 + .3;
-  if (t < s) return mvPath([[lx, lz], [9.4, -6.6], [9.3, -10.0], [tx, -11.25]], seg(w0, s), FH);   // 机をよけて階段の上へ
-  if (t < s + 1.0) { const k = seg(s, s + 1.0), x = mvL(tx, ST.x0, k); return { x, y: x >= ST.x1 ? FH : Math.max(0, (x - ST.x0) / (ST.x1 - ST.x0) * FH), z: -11.25, pose: 'run', sc: 1 }; }
-  if (t < s + 1.3) return run(ST.x0, -11.25, ST.x0 + .4, -9.9, seg(s + 1.0, s + 1.3));
-  return run(ST.x0 + .4, -9.9, MV_A.x, MV_A.z, seg(s + 1.3, J0));
+  // 集中線（スピード感）
+  if (!$('mvLines')) { const c = document.createElement('canvas'); c.id = 'mvLines'; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61'; document.body.appendChild(c); }
 }
 function mvClear() {
-  MV.crew.forEach(a => a.root.destroy()); MV.smoke.forEach(p => p.e.destroy()); MV.g.destroy();
+  MV.crew.forEach(a => a.root.destroy()); MV.smoke.forEach(p => p.e.destroy()); MV.dust.forEach(p => p.e.destroy());
+  if (MV.hl) MV.hl.destroy(); if (MV.rl) MV.rl.destroy(); MV.g.destroy();
+  const c = $('mvLines'); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
 }
 // ---- 毎フレーム ----
 const mvE = (k) => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
 const mvL = (a, b, k) => a + (b - a) * k;
+const mvK = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 function mvTime() { if (MV.fixT != null) return MV.fixT; return MV.useCtx ? Snd.ctx.currentTime - MV.t0 : (performance.now() - MV.p0) / 1000; }
-function mvCam(px, py, pz, tx, ty, tz, fov) {
+function mvCam(px, py, pz, tx, ty, tz, fov, roll = 0) {
   const t = MV.tt || 0, sh = MV.shake;
   camera.setPosition(px + Math.sin(t * 47) * sh * .5, py + Math.sin(t * 39 + 1.3) * sh * .5, pz + Math.sin(t * 43 + 2.1) * sh * .3);
-  camera.lookAt(tx, ty, tz); camera.camera.fov = fov;
+  camera.lookAt(tx, ty, tz); if (roll) { const r = camera.getLocalEulerAngles(); camera.setLocalEulerAngles(r.x, r.y, r.z + roll); }
+  camera.camera.fov = fov;
 }
-function mvFace(a) { const c = camera.getPosition(), p = a.root.getPosition(); if (!a.head) return; const dx = c.x - p.x, dz = c.z - p.z; a.head.setEulerAngles(-Math.atan2(c.y - p.y - 1.8, Math.hypot(dx, dz)) * 57.3, Math.atan2(dx, dz) * 57.3, 0); }
+function mvPuff(x, y, z, col, v, life = 1.2, s0 = .3, grow = 2.2, list = MV.smoke) {
+  const e = new Entity(); const m = mat(col, { opacity: .75 }); m.depthWrite = false; m.update(); e.addComponent('render', { type: 'sphere', material: m, castShadows: false });
+  e.setLocalPosition(x, y, z); e.setLocalScale(s0, s0, s0); MV.g.addChild(e); list.push({ e, m, life: 0, max: life, v, s0, grow });
+}
+function mvLines(power) {
+  const c = $('mvLines'); if (!c) return; const W = innerWidth, H = innerHeight;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); g.clearRect(0, 0, W, H); if (power <= .01) return;
+  g.save(); g.translate(W / 2, H * .55);
+  for (let i = 0; i < 70 * power; i++) {
+    const a = Math.random() * Math.PI * 2, r0 = Math.max(W, H) * (.28 + Math.random() * .25), r1 = r0 + Math.max(W, H) * (.2 + Math.random() * .4);
+    g.strokeStyle = `rgba(255,255,255,${(.15 + Math.random() * .45) * power})`; g.lineWidth = 1 + Math.random() * 3;
+    g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke();
+  }
+  g.restore();
+}
+// インポニャンの 位置・向き・モーション（時間 t で決まる）
+function mvImp(a, t, dt) {
+  const T = MVT, L = T.land[0];
+  const set = (x, y, z, face) => { a.root.setLocalPosition(x, y, z); a.root.setLocalEulerAngles(0, face * 57.2958, 0); a.pos.set(x, y, z); };
+  a.lockT -= dt;
+  if (t < T.hits[4]) {                                                  // 隊長の前：さいしょの拍で 気合い
+    set(IMP0.x, FH, IMP0.z, Math.PI);
+    if (t >= T.hits[2] && !MV.done.pw) { MV.done.pw = 1; clipOnce(a, 'power', 1.4); }
+    clipLoop(a, 'idle');
+    return true;
+  }
+  const r0 = T.hits[4], r1 = r0 + .5, s1 = r1 + .5;
+  if (t < r1) {                                                         // すべり棒へ 走る
+    const k = mvK(t, r0, r1), x = mvL(IMP0.x, POLE.x - .45, k), z = mvL(IMP0.z, POLE.z, k);
+    set(x, FH, z, Math.atan2(POLE.x - IMP0.x, POLE.z - IMP0.z)); clipLoop(a, 'run', .08, 1.3); return true;
+  }
+  if (t < s1) {                                                         // ポールに だきついて すべり降りる
+    const k = mvK(t, r1, s1); set(POLE.x - .32, mvL(FH, 0, k * k), POLE.z, Math.PI / 2);
+    if (MV.cur !== 'slide') { MV.cur = 'slide'; clipOnce(a, 'fall', 1); a.lockT = 9; }
+    return true;
+  }
+  if (!MV.done.land) { MV.done.land = 1; MV.shake = .18; for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2; mvPuff(POLE.x + Math.cos(an) * .4, .15, POLE.z + Math.sin(an) * .4, '#e8e4da', new Vec3(Math.cos(an) * 1.6, .3, Math.sin(an) * 1.6), .7, .25, 1.4, MV.dust); } a.lockT = 0; clipOnce(a, 'dodge_f', 1.3); }
+  const rear = { x: VAN.x - 2.85 - .5, z: VAN.z }, j0 = L - .42;
+  if (t < j0) { const k = mvE(mvK(t, s1 + .1, j0)); set(mvL(POLE.x - .32, rear.x - .3, k), 0, mvL(POLE.z, rear.z, k), Math.atan2(rear.x - POLE.x, rear.z - POLE.z) * .5 + Math.PI / 2 * .5); return true; }
+  if (t < L) {                                                          // 救急車へ とびこむ
+    const k = mvK(t, j0, L); if (!MV.done.jmp) { MV.done.jmp = 1; a.lockT = 0; clipOnce(a, 'jump', 1.3); }
+    set(mvL(rear.x - .3, VAN.x - 2.75, k), Math.sin(k * Math.PI) * .9 + k * .55, mvL(rear.z, VAN.z, k), Math.PI / 2); return true;
+  }
+  return false;
+}
 function mvTick() {
   const t = mvTime(), T = MVT, dt = Math.min(.05, Math.max(0, t - (MV.last ?? t))); MV.last = t; MV.tt = t;
   MV.shake *= Math.exp(-dt * 7);
-  // 出来事（一度だけ）
   const once = (k, at, fn) => { if (t >= at && !MV.done[k]) { MV.done[k] = 1; fn(); } };
   T.hits.forEach((h, i) => once('h' + i, h, () => { MV.shake = .06; mvFlash(); if (i === 0) mvCut('em'); if (i === 2) mvCut('nm'); if (i === 4) mvCut('rq'); }));
-  once('s2', T.shot2 + .45, () => mvCut(null));
-  MV.crew.forEach((a, i) => once('ld' + i, T.land[MV.plan[i]], () => { MV.shake = .1; }));
-  once('dopen', T.doorOpen, MVS.doorOpen);
   T.hits.forEach((h, i) => once('call' + i, h, () => MVS.call(i)));
+  once('s2', T.shot2 + .45, () => mvCut(null));
+  once('dopen', T.doorOpen, MVS.doorOpen);
   once('door', T.door - .1, () => { MVS.door(); MV.shake = .25; });
   once('ign', T.shot3, MVS.ignite);
-  once('siren', T.lamp, () => MVS.siren(T.black - T.lamp)); once('shut', T.shutter[0], () => MVS.shutter(T.shutter[1] - T.shutter[0])); once('boost', T.boost, () => { MVS.boost(); MV.shake = .2; });
-  once('go', T.go, () => { MVS.go(); MV.shake = .3; });
+  once('siren', T.lamp, () => MVS.siren(T.black - T.lamp)); once('shut', T.shutter[0], () => MVS.shutter(T.shutter[1] - T.shutter[0]));
+  once('boost', T.boost, () => { MVS.boost(); MV.shake = .15; });
+  once('go', T.go, () => { MVS.go(); MV.shake = .35; });
   once('logo', T.logo, () => { MV.shake = .6; mvLogo(); });
   once('black', T.black, () => $('mvBlack').classList.add('on'));
   if (t >= T.end) { mvFinish(); return; }
-  // 2F（隊長の前）→ 1F（ガレージ）
-  const up = t < T.shot2;
-  if (MV.up !== up) { MV.up = up; floors[1].enabled = up; floors[0].enabled = !up; MV.ledge.enabled = !up; MV.f2.enabled = up; if (MV.capt) MV.capt.root.enabled = up; }
-  if (up && MV.capt) {   // ヘンリー隊長：拍で指をさして号令 → みんなが走り出すと手をふって見送る
-    const c = MV.capt; c.root.setLocalPosition(12.5, FH, -6.9); c.root.setLocalEulerAngles(0, 0, 0);
+  const A = MV.amb;
+  // 階の見せ方：2F だけ → 1F と 2F（すべり棒で 降りるところから）
+  const up = t < T.shot2 - .1;
+  if (MV.up !== up) { MV.up = up; floors[1].enabled = true; floors[0].enabled = !up; floors[2].enabled = false; stairsG.enabled = true; stairs2G.enabled = false; if (MV.capt) MV.capt.root.enabled = true; }
+  // 隊長：拍で指をさして号令 → 手をふって見送る
+  if (MV.capt && t < T.shot3) {
+    const c = MV.capt; c.root.setLocalPosition(12.5, FH, -9.0); c.root.setLocalEulerAngles(0, 0, 0);
     const hk = Math.max(0, ...T.hits.map(h => t >= h ? Math.exp(-(t - h) * 6) : 0));
-    if (t < 1.0) { c.arms[1].setLocalEulerAngles(-90 - hk * 20, 0, 20); c.arms[0].setLocalEulerAngles(0, 0, -28); }
+    if (t < T.hits[4]) { c.arms[1].setLocalEulerAngles(-90 - hk * 25, 0, 20); c.arms[0].setLocalEulerAngles(0, 0, -28); }
     else { c.arms[1].setLocalEulerAngles(0, 0, 150 + Math.sin(t * 14) * 22); c.arms[0].setLocalEulerAngles(0, 0, -28); }
     c.body.setLocalPosition(0, hk * .05, 0);
   }
-  // 赤い警告ランプ（アラートの拍で明滅）
+  // 警報の光
   const hitK = Math.max(0, ...T.hits.map(h => t >= h ? Math.exp(-(t - h) * 5) : 0));
-  MV.alarmM.emissiveIntensity = .2 + (t < T.shot2 + .3 ? hitK * 5 : (Math.sin(t * 9) > 0 ? 2 : .3)); MV.alarmM.update();
-  // 4人：それぞれのルートで救急車へ（ポール・階段から飛びおりる・ロビーから走る・工房から走る）
-  MV.crew.forEach((a, i) => {
-    const L = T.land[MV.plan[i]], st = mvRoute(i, MV.plan[i], t, L);
-    if (!st) { a.root.enabled = false; return; }
-    a.root.enabled = true;
-    a.root.setLocalPosition(st.x, st.y, st.z); a.root.setLocalScale(st.sc, st.sc, st.sc);
-    if (st.yaw != null) a.yaw = st.yaw;
-    else if (st.pose !== 'hug') { const dx = st.x - (a.px ?? st.x), dz = st.z - (a.pz ?? st.z); if (Math.hypot(dx, dz) > .002) a.yaw = Math.atan2(dx, dz) * 57.3; }
-    a.px = st.x; a.pz = st.z;
-    a.root.setLocalEulerAngles(st.flip || 0, st.pose === 'hug' ? -90 : (a.yaw ?? 0), 0);
-    const L0 = a.legs[0], L1 = a.legs[1], A0 = a.arms[0], A1 = a.arms[1];
-    if (st.pose === 'hug') { L0.setLocalEulerAngles(-35, 0, -12); L1.setLocalEulerAngles(-35, 0, 12); A0.setLocalEulerAngles(-165, 0, -12); A1.setLocalEulerAngles(-165, 0, 12); }
-    else if (st.pose === 'run') { const w = Math.sin(t * 22 + i) * 50; L0.setLocalEulerAngles(w, 0, 0); L1.setLocalEulerAngles(-w, 0, 0); A0.setLocalEulerAngles(-w, 0, -10); A1.setLocalEulerAngles(w, 0, 10); }
-    else if (st.pose === 'stand') { const b = t > MVT.hits[0] ? Math.sin(t * 9 + i) * 8 : 0; L0.setLocalEulerAngles(0, 0, -4); L1.setLocalEulerAngles(0, 0, 4); A0.setLocalEulerAngles(b, 0, -14); A1.setLocalEulerAngles(-b, 0, 14); }
-    else { A0.setLocalEulerAngles(0, 0, -150); A1.setLocalEulerAngles(0, 0, 150); L0.setLocalEulerAngles(30, 0, 0); L1.setLocalEulerAngles(-20, 0, 0); }
-    mvFace(a);
-  });
-  // ドア：開いている → 閉まる
-  const dk = mvE((t - T.doorOpen) / .3) * (1 - mvE((t - T.door + .15) / .2));
-  MV.doors.forEach((d, i) => d.setLocalEulerAngles(0, (i ? -1 : 1) * 105 * dk, 0));
-  // ヘッドライト・パトランプ・ブースト炎
-  const on = t >= T.head;
-  MV.hm.emissiveIntensity = on ? 3.5 : .05; MV.hm.update(); MV.hl.light.intensity = on ? 3 : 0;
-  const lampOn = t >= T.lamp, ph = Math.sin(t * 16) > 0;
-  MV.lamps.forEach((m, i) => { m.emissiveIntensity = lampOn ? ((i ? ph : !ph) ? 3.5 : .3) : .3; m.update(); }); MV.rl.light.intensity = lampOn ? (ph ? 3 : 1) : 0;
-  const fl = t >= T.boost ? (t < T.go ? .7 : 1.4) * (.8 + Math.random() * .4) : 0;
-  MV.flame.forEach(f => f.setLocalScale(.28 * Math.min(1, fl + .2) * (fl ? 1 : 0), fl * 1.1, .28 * Math.min(1, fl + .2) * (fl ? 1 : 0)));
+  const rot = (Math.sin(t * 10) * .5 + .5);
+  MV.alarm[0].light.intensity = t < T.shot2 + .3 ? 1 + hitK * 6 : 0; MV.alarm[1].light.intensity = t >= T.shot2 - .1 && t < T.go + .5 ? 1.5 + rot * 3 : 0;
+  // インポニャン
+  const a = MV.crew[0]; a.root.enabled = mvImp(a, t, dt);
+  // ドア：開く → 閉まる
+  A.doors((t < T.door - .15 ? mvE(mvK(t, T.doorOpen, T.doorOpen + .3)) : 1 - mvE(mvK(t, T.door - .15, T.door + .05))));
+  // ライト・赤色灯・エンジン
+  A.head(t >= T.head ? 3.2 : 0); MV.hl.light.intensity = t >= T.head ? 4 : 0;
+  A.lamps(t >= T.lamp ? t : null); MV.rl.light.intensity = t >= T.lamp ? (Math.sin(t * 16) > 0 ? 4 : 1.2) : 0;
   // シャッター
-  const sk = mvE((t - T.shutter[0]) / (T.shutter[1] - T.shutter[0])), sh = 3.6 * (1 - sk);
-  MV.shut.setLocalPosition(RW - .07, 3.6 - sh / 2, -6.1); MV.shut.setLocalScale(.1, Math.max(.001, sh), 7.0);
-  // 救急車：空回り → 急発進
-  let vx = CAR.x;
-  if (t >= T.go) { const k = t - T.go; vx = CAR.x + 14 * k * k + 4 * k; }
-  else if (t >= T.screech) vx = CAR.x + Math.sin(t * 90) * .03;
-  MV.van.setLocalPosition(vx, t >= T.screech && t < T.go + .4 ? Math.random() * .03 : 0, CAR.z);
-  // 白煙
-  if (t >= T.screech && t < T.go + 1.2 && Math.random() < .9) for (const z of [CAR.z - 1.1, CAR.z + 1.1]) {
-    const e = new Entity(); const m = mat('#eeeeea', { opacity: .7 }); e.addComponent('render', { type: 'sphere', material: m, castShadows: false });
-    e.setLocalPosition(vx - 5.0 + Math.random() * .4, .35, z + (Math.random() - .5) * .4); MV.g.addChild(e); MV.smoke.push({ e, m, life: 0, v: new Vec3(-1.5 - Math.random() * 2, .8 + Math.random(), (Math.random() - .5) * 1.5) });
+  const sk = mvE(mvK(t, T.shutter[0], T.shutter[1])); if (HQ_SHUT) HQ_SHUT.setLocalPosition(0, sk * 3.55, 0);
+  // 救急車：うなり（ゆれ）→ 空回り → 急発進
+  let vx = VAN.x, vy = 0, sp = 0;
+  if (t >= T.go) { const k = t - T.go; vx = VAN.x + 9 * k * k + 3 * k; sp = 18 * k + 3; }
+  else if (t >= T.screech) { vx = VAN.x + Math.sin(t * 90) * .02; vy = Math.random() * .02; }
+  else if (t >= T.boost) vy = Math.sin(t * 60) * .012;
+  A.e.setLocalPosition(vx, vy, VAN.z); A.e.setLocalEulerAngles(t >= T.go && t < T.go + .5 ? -2.5 * (1 - (t - T.go) / .5) : 0, 90, 0);   // 発進で 少し うしろに しずむ
+  MV.wheelA = (MV.wheelA || 0) + (t >= T.screech ? (t < T.go ? 40 : sp / .37) : 0) * dt; A.roll(MV.wheelA);
+  // けむり（タイヤの 白煙・マフラーの 煙）
+  if (t >= T.boost && t < T.screech && Math.random() < .5) mvPuff(VAN.x - 2.7, .3, VAN.z + .62, '#9a9a96', new Vec3(-1.2, .5, .3), 1.0, .12, 1.0);
+  if (t >= T.screech && t < T.go + 1.0) for (const dz of [-.84, .84]) if (Math.random() < .8) mvPuff(vx - 1.5 + Math.random() * .3, .3, VAN.z + dz, '#f0efea', new Vec3(-2 - Math.random() * 2, .7 + Math.random(), dz * 1.5), 1.4, .35, 2.6);
+  for (const list of [MV.smoke, MV.dust]) for (const p of list) {
+    p.life += dt; const k = p.life / p.max, sc = p.s0 + p.life * p.grow; p.e.setLocalScale(sc, sc, sc); const q = p.e.getLocalPosition();
+    p.e.setLocalPosition(q.x + p.v.x * dt, q.y + p.v.y * dt, q.z + p.v.z * dt); p.m.opacity = Math.max(0, .75 * (1 - k)); p.m.update();
   }
-  for (const p of MV.smoke) { p.life += dt; const sc = .4 + p.life * 2.4; p.e.setLocalScale(sc, sc, sc); const q = p.e.getLocalPosition(); p.e.setLocalPosition(q.x + p.v.x * dt, q.y + p.v.y * dt, q.z + p.v.z * dt); p.m.opacity = Math.max(0, .7 - p.life * .5); p.m.update(); }
-  MV.smoke = MV.smoke.filter(p => { if (p.life > 1.4) { p.e.destroy(); return false; } return true; });
-  // カメラ
-  if (t < T.shot2) {           // ① ガレージ全体の引き（拍ごとに少し寄る）
-    const k = mvE(t / (T.shot2 + .4));   // 2F：隊長と4人を見下ろして、ゆっくり寄る
-    mvCam(12.0, FH + mvL(5.4, 4.4, k), mvL(4.2, 2.4, k), 12.2, FH + 1.0, -7.4, mvL(54, 50, k));
-  } else if (t < T.shot3) {    // ② ポールの上にズーム → ポールとドアが入る構図へ
-    // 階段・ポール・ロビー・工房と、救急車の後ろのドアがぜんぶ入る構図へ、ゆっくり寄っていく
-    const k = mvE((t - T.shot2) / (T.shot3 - T.shot2));
-    mvCam(mvL(5.0, 7.0, k), mvL(5.2, 3.3, k), mvL(7.6, 4.0, k), mvL(9.0, 10.2, k), mvL(1.8, 1.3, k), -6.0, mvL(56, 52, k));
-  } else if (t < T.go + .35) { // ③ 斜め前のローアングル（ゆっくり回りこむ）
-    const k = mvE((t - T.shot3) / (T.go - T.shot3));
-    mvCam(mvL(15.6, 21.4, k), mvL(.75, .42, k), mvL(-1.3, -2.5, k), mvL(15.8, 18.0, k), 1.2, CAR.z, mvL(50, 58, k));
-  } else {                     // ④ 後ろから追いかける（視野角を広げてスピード感）
-    const k = mvE((t - T.go - .35) / 1.4), cx = Math.min(vx - 11, RW + 30 + Math.max(0, t - T.logo) * 4);
-    mvCam(Math.max(11, cx), mvL(2.6, 1.7, k), CAR.z + 1.2, vx + 6, 1.1, CAR.z, mvL(55, 85, k));
+  MV.smoke = MV.smoke.filter(p => p.life < p.max || (p.e.destroy(), false)); MV.dust = MV.dust.filter(p => p.life < p.max || (p.e.destroy(), false));
+  if (MV.kz) MV.kz.update(dt);
+  // ---- カメラ ----
+  let lines = 0;
+  if (t < T.hits[2]) {                     // ① インポニャンの うしろ・ひくい位置から 隊長と 大モニター（ゆっくり寄る）
+    const k = mvE(t / T.hits[2]); mvCam(mvL(10.6, 11.4, k), FH + mvL(.9, 1.1, k), mvL(-2.6, -3.7, k), 12.7, FH + 1.9, -9.2, mvL(52, 46, k));
+  } else if (t < T.hits[4]) {              // ② 正面の アップ（赤い光）
+    const k = mvE(mvK(t, T.hits[2], T.hits[4])); mvCam(IMP0.x + mvL(.45, .12, k), FH + .95, IMP0.z - mvL(1.45, 1.1, k), IMP0.x, FH + .8, IMP0.z, mvL(48, 40, k));
+  } else if (t < T.hits[4] + .5) {         // ③ 走りだすのを 横から
+    const k = mvE(mvK(t, T.hits[4], T.hits[4] + .5)); mvCam(mvL(12.0, 13.6, k), FH + 1.6, -2.4, mvL(12.6, 15.0, k), FH + .9, -5.8, 55);
+  } else if (t < T.land[0] - .45) {        // ④ 1F の床から すべり棒を 見上げる（落ちてくる）
+    const k = mvE(mvK(t, T.hits[4] + .5, T.land[0] - .45)); mvCam(14.3, .35, -3.9, POLE.x - .2, mvL(FH + .6, 1.0, k), POLE.z, mvL(64, 56, k));
+  } else if (t < T.door + .3) {            // ⑤ 救急車の うしろ：とびこむ → ドアが閉まる（ゆっくり 回りこむ）
+    const k = mvE(mvK(t, T.land[0] - .45, T.door + .3)), an = mvL(-2.3, -1.55, k), r = mvL(5.2, 6.0, k);
+    mvCam(VAN.x - 1.5 + Math.cos(an) * r, mvL(1.5, 1.2, k), VAN.z - Math.sin(an) * r, VAN.x - 2.0, 1.15, VAN.z, 52);
+  } else if (t < T.shutter[0]) {           // ⑥ 前の ローアングル：ヘッドライト・赤色灯・エンジン
+    const k = mvE(mvK(t, T.door + .3, T.shutter[0])); mvCam(21.75, mvL(.45, .6, k), mvL(-4.3, -4.6, k), 19.6, mvL(1.0, 1.15, k), VAN.z - .3, mvL(64, 56, k), mvL(0, -5, k));
+  } else if (t < T.go + .15) {             // ⑦ 外から：シャッターが上がって 救急車が見える
+    const k = mvE(mvK(t, T.shutter[0], T.go)); mvCam(mvL(29, 27.5, k), mvL(1.0, .7, k), mvL(-4.0, -4.6, k), RW - .5, mvL(1.9, 1.2, k), VAN.z + .3, mvL(46, 52, k));
+  } else if (t < T.go + .95) {             // ⑧ 道路のはしで 待って、通りすぎるのを ふりむいて 追う
+    mvCam(31.5, .6, -3.6, vx + 1.5, 1.0, VAN.z, 66); lines = mvK(t, T.go + .2, T.go + .9) * .6;
+  } else {                                 // ⑨ うしろから 追いかける（視野を広げて スピード感）
+    const k = mvE(mvK(t, T.go + .95, T.logo + .4)); mvCam(vx - mvL(5.0, 6.5, k), mvL(2.2, 2.7, k), VAN.z + mvL(1.4, .9, k), vx + 7, mvL(.6, .9, k), VAN.z, mvL(60, 76, k), Math.sin(t * 3) * 1.5);
+    lines = .6 + k * .4;
   }
+  mvLines(lines);
 }
 function mvFlash() { const f = $('mvFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 function mvCut(k) { ['em', 'nm', 'rq'].forEach(x => { const e = $('mv_' + x); if (k == null) { e.classList.add('off'); return; } e.classList.remove('off'); e.classList.toggle('on', ['em', 'nm', 'rq'].indexOf(x) <= ['em', 'nm', 'rq'].indexOf(k)); }); }
@@ -4509,29 +4531,25 @@ function mvLogo() { $('mvLogo').classList.add('on'); }
 // ---- 開始・終了 ----
 async function playSortieMovie(q, opt = {}) {
   if (MV.on) return;
-  MV.on = true; MV.q = q; MV.opt = opt; MV.done = {}; MV.shake = 0; MV.last = null;
+  MV.on = true; MV.q = q; MV.opt = opt; MV.done = {}; MV.shake = 0; MV.last = null; MV.up = null; MV.cur = null; MV.wheelA = 0;
   state.ui = 'movie'; keys.clear();
   $('mvBlack').classList.add('on');
-  await (mvLoad() || Promise.resolve());
+  MV.light = lightSnap();
+  await Promise.all([mvLoad() || Promise.resolve(), getKazami()]);
   bgm.pause();
-  // 本部を 1F だけにして、ムービーのセットを置く
-  MV.up = null;
   player.root.enabled = false; if (player.ring) player.ring.enabled = false; actors.forEach(a => a.root.enabled = false);
-  HQ_GATE.forEach(e => e.enabled = false);
-  mvBuild(); if (MV.wall) MV.wall.enabled = false;
-  MV.alarmM = mat('#e0503c', { emissive: '#ff3a2a', ei: .2 });
-  for (const z of [-9.9, -2.3]) ball(MV.alarmM, RW - .25, 3.95, z, .32, .32, .32, MV.g);
-  for (const x of [4, 11, 17]) ball(MV.alarmM, x, WH - .15, -RD + .2, .3, .3, .3, MV.g);
-  MV.clear = camera.camera.clearColor.clone(); camera.camera.clearColor = new Color(.04, .05, .09);
+  HQ_GATE.forEach(e => e.enabled = false); $('hqPanel').style.visibility = 'hidden';
+  mvBuild();
+  // 風見ニュータウンを 出動口の外へ（夕方）
+  const K = KZ_MAP; MV.kz = K.field; K.field.setOffset(KZ_OFF.x, KZ_OFF.y, KZ_OFF.z); K.field.setEnabled(true); K.field.setTime('evening'); K.exits.enabled = false;
+  for (const id of ['fwbMini', 'fwbMiniName']) { const el = $(id); if (el) el.style.display = 'none'; }
   ['mv_em', 'mv_nm', 'mv_rq', 'mvLogo'].forEach(id => $(id).classList.remove('on', 'off'));
   // 最初のカクつき対策：暗転したまま、出てくるものを一度ぜんぶ描いておく（シェーダーの準備）
-  MV.crew.forEach((a, i) => { a.root.enabled = true; a.root.setLocalPosition(8 + i, 0, -4); });
-  MV.flame.forEach(f => f.setLocalScale(.3, 1, .3)); MV.hm.emissiveIntensity = 3; MV.hm.update();
-  MV.pre = true; mvCam(9.5, 7.5, 10, 12, .8, -5.5, 70);
+  MV.crew.forEach(a => { a.root.enabled = true; });
+  MV.pre = true; floors.forEach(f => f.enabled = true); mvCam(30, 6, 8, 18, 1, -6, 70);
   for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r));
-  MV.pre = false; MV.crew.forEach(a => a.root.enabled = false);
+  MV.pre = false; floors[2].enabled = false;
   $('mv').classList.add('on');
-  // 音（音の時計で進める）
   MV.useCtx = false;
   if (MV.buf && Snd.ctx) {
     if (Snd.ctx.state === 'suspended') await Snd.ctx.resume();
@@ -4547,8 +4565,11 @@ function mvFinish() {
   (MV.nodes || []).forEach(o => { try { o.stop(); } catch (e) { } }); MV.nodes = [];
   $('mvBlack').classList.add('on');
   if (MV.capt) { MV.capt.root.setLocalPosition(MV.capt.pos); MV.capt.arms[1].setLocalEulerAngles(0, 0, 28); MV.capt.arms[0].setLocalEulerAngles(0, 0, -28); MV.capt.body.setLocalPosition(0, 0, 0); }
-  mvClear(); HQ_GATE.forEach(e => e.enabled = true); if (MV.wall) MV.wall.enabled = true;
-  camera.camera.clearColor = MV.clear; camera.camera.fov = 40;
+  mvClear(); HQ_GATE.forEach(e => e.enabled = true); $('hqPanel').style.visibility = '';
+  // 救急車・シャッター・明かりを 本部の ふだんに もどす
+  hqAmbHome(); if (HQ_SHUT) HQ_SHUT.setLocalPosition(0, 0, 0);
+  KZ_MAP.field.setEnabled(false); KZ_MAP.exits.enabled = true; lightRestore(MV.light);
+  camera.camera.fov = 40;
   player.root.enabled = true; if (player.ring) player.ring.enabled = true;
   floorEl.dataset.init = ''; state.floor = -1;
   $('mv').classList.remove('on');
@@ -4559,28 +4580,99 @@ function mvFinish() {
 }
 function mvSkip() { if (MV.on && mvTime() > .3) mvFinish(); }
 
-function startSortie(q) {
-  const map = q.area === '公園' ? 'park' : null;
-  if (!map) { showTalk('救急車', `「${q.area}」のマップは、まだ作っている途中だ。いまは「公園の矢の雨」に出動できるぞ！`); return; }
+// =====================================================================
+//  Blender で作った 救急車（models/ambulance.glb）と 風見ニュータウン（models/kazami.glb）
+// =====================================================================
+const loadContainer = (url) => new Promise(ok => app.assets.loadFromUrl(url, 'container', (err, a) => ok(err ? null : a.resource)));
+let HQ_AMB = null, HQ_SHUT = null, AMB_RES = null;
+// 救急車：車輪（回す）・うしろのドア（開け閉め）・赤色灯（左右こうごに光る）・ヘッドライト
+function makeAmbulance(parent) {
+  const e = AMB_RES.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); parent.addChild(e);
+  const mats = {};
+  e.findComponents('render').forEach(r => r.meshInstances.forEach(mi => {
+    const m = mi.material; mats[m.name] = m;
+    if (/^txt_/.test(m.name)) { m.blendType = BLEND_NONE; m.alphaTest = .5; m.depthWrite = true; m.update(); }
+  }));
+  const wheels = ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'].map(n => e.findByName(n)).filter(Boolean);
+  const dl = e.findByName('door_L'), dr = e.findByName('door_R');
+  const glow = (m, col, k) => { if (!m) return; m.emissive = col; m.emissiveIntensity = k; m.update(); };
+  const RED = new Color(1, .12, .08), WHITE = new Color(1, .97, .85);
+  return {
+    e, mats,
+    roll(a) { for (const w of wheels) w.setLocalEulerAngles(a * 57.2958, 0, 0); },
+    doors(k) { if (dl) dl.setLocalEulerAngles(0, 105 * k, 0); if (dr) dr.setLocalEulerAngles(0, -105 * k, 0); },
+    lamps(t, k = 1) { const on = t != null, ph = on && Math.sin(t * 16) > 0; glow(mats.lampRedL, RED, on ? (ph ? 4 * k : .3) : .15); glow(mats.lampRedR, RED, on ? (!ph ? 4 * k : .3) : .15); glow(mats.lampWhite, WHITE, on ? (Math.sin(t * 23) > .3 ? 2.5 * k : .2) : .1); },
+    head(k) { glow(mats.headlight, WHITE, k); glow(mats.taillight, RED, k ? 1.5 : .2); },
+  };
+}
+function hqAmbHome() { if (!HQ_AMB) return; HQ_AMB.e.setLocalPosition(19.3, 0, -4.25); HQ_AMB.e.setLocalEulerAngles(0, 0, 0); HQ_AMB.doors(0); HQ_AMB.head(0); HQ_AMB.roll(0); }
+// 明かりを とっておく・もどす（風見ニュータウンの 昼・夕方 に切りかえるので）
+function lightSnap() { const L = sun.light; return { c: L.color.clone(), i: L.intensity, r: sun.getLocalEulerAngles().clone(), amb: app.scene.ambientLight.clone(), sky: camera.camera.clearColor.clone() }; }
+function lightRestore(s) { if (!s) return; sun.light.color = s.c; sun.light.intensity = s.i; sun.setLocalEulerAngles(s.r.x, s.r.y, s.r.z); app.scene.ambientLight = s.amb; camera.camera.clearColor = s.sky; }
+// 風見ニュータウン：1回だけ読みこんで、ムービー（出動口の外に ずらす）と バトル（そのまま）で 使いまわす
+let KZ_MAP = null, KZ_LOADING = null;
+function getKazami() {
+  if (KZ_MAP) return Promise.resolve(KZ_MAP);
+  return KZ_LOADING ??= Promise.all([loadContainer('models/kazami.glb'), fetch('models/kazami.col.json').then(r => r.json())]).then(([res, col]) => {
+    const snap = lightSnap();
+    const root = new Entity('kazami'); app.root.addChild(root);
+    const m = res.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); root.addChild(m);
+    const field = setupField({ app, mapEntity: root, col, camera, sun, fill: null, ui: true, timeUI: false, initTime: 'day',
+      getPlayer: () => BT.on && BT.leader ? { pos: BT.leader.pos, face: BT.leader.face } : (MV.on && MV.amb ? { pos: MV.amb.e.getPosition(), face: Math.PI / 2 } : null) });
+    field.setEnabled(false); lightRestore(snap);
+    KZ_MAP = { root, field, col, cols: [], exits: root.findByName('MapExits') || new Entity(), name: '風見ニュータウン' };
+    return KZ_MAP;
+  });
+}
+// ---- バトルの 舞台：風見ニュータウン（夕凪坂から 入って、校庭で ボス）----
+//  座標は 地図の画像のピクセル → ゲーム（kazami_layout.py と同じ）
+const KZW = (px, py) => [(px - 558) * .18, (py - 656) * .205];
+const KZ = {
+  name: '風見ニュータウン',
+  start: KZW(150, 462),                                   // 夕凪坂の入口（救急車が 止まる）
+  boss: KZW(449, 383),                                    // 校庭の まんなか
+  arena: [KZW(342, 326), KZW(556, 440)],                  // 校庭（ここに入ると ボス戦）
+  gates: [[...KZW(320, 452), 6.2, 0], [...KZW(540, 452), 5.2, 0], [...KZW(462, 300), 5.2, 0]],   // 学校の門（x, z, はば, 向き）
+  groups: [
+    { c: KZW(240, 462), list: ['poi', 'poi', 'mini'] },
+    { c: KZW(315, 560), list: ['poi', 'poi', 'mini', 'mini'] },
+    { c: KZW(315, 770), list: ['mini', 'mini', 'mini', 'poi'], ring: 4 },
+    { c: KZW(452, 720), list: ['poi', 'poi', 'mini'] },
+    { c: KZW(578, 800), list: ['poi', 'mini', 'mini', 'mini', 'poi'], ring: 4.5 },
+    { c: KZW(640, 690), list: ['poi', 'poi', 'mini'] },
+    { c: KZW(620, 610), list: ['mini', 'mini', 'poi'] },
+    { c: KZW(860, 950), list: ['poi', 'mini', 'mini'] },
+    { c: KZW(520, 1225), list: ['poi', 'poi', 'mini', 'mini'] },
+  ],
+  kira: [KZW(60, 600), KZW(870, 520), KZW(250, 1100), KZW(1050, 900), KZW(600, 300), KZW(520, 880), KZW(980, 1180), KZW(330, 1180)],
+};
+const kzInArena = (p) => p.x > KZ.arena[0][0] && p.x < KZ.arena[1][0] && p.z > KZ.arena[0][1] && p.z < KZ.arena[1][1];
+
+async function startSortie(q) {
+  // どのクエストも 風見ニュータウンで（ボスは クエストごと）
   if (NET.on) { showTalk('救急車', 'オンラインでの出動は、次のアップデートで遊べるようになる。いまは、ひとりで出動しよう（マルチ募集をとじてから乗ってね）。'); return; }
   se('cdgo1', .5);
+  const P = await getKazami();
   fade(() => {
-    const P = BT.maps.park || buildPark();
+    P.field.setOffset(0, 0, 0); P.exits.enabled = true; BT.light = lightSnap();
     // 本部をかくす
     floors.forEach(f => f.enabled = false); stairsG.enabled = false; stairs2G.enabled = false;
     player.root.enabled = false; if (player.ring) player.ring.enabled = false; actors.forEach(a => a.root.enabled = false);
-    BT.hqCols = colliders; colliders = P.cols; P.root.enabled = true;
+    BT.hqCols = colliders; P.cols.length = 0; colliders = P.cols; P.field.setEnabled(true); P.field.setTime('day');
+    // 乗ってきた 救急車（夕凪坂の入口に とめて、赤色灯を まわす）
+    if (!BT.amb && AMB_RES) BT.amb = makeAmbulance(app.root);
+    if (BT.amb) { BT.amb.e.enabled = true; BT.amb.e.setLocalPosition(KZ.start[0] - 4.5, 0, KZ.start[1] - 2.2); BT.amb.e.setLocalEulerAngles(0, 90, 0); BT.amb.head(2); }
     keys.clear(); state.ui = 'battle'; document.body.classList.add('battle');
     camera.camera.clearColor = BG_SKY; camera.camera.fov = 45;
     const f = 1 + (q.lv - 1) * .12;
     Object.assign(BT, {
       on: true, q, map: P, f, t: 0, left: BT_TIME, phase: 'play', phaseT: 0, paused: false, freeze: 0, quake: 0,
       party: [], enemies: [], proj: [], fx: [], tele: [], timers: [], nums: [], loot: [], kills: 0, kira: 0, taunt: null, boss: null, done: false, mm: null, mmNext: 30, mmDone: 0, downs: 0,
-      cam: new Vec3(PARK.start[0], 0, PARK.start[1]),
+      cam: new Vec3(KZ.start[0], 0, KZ.start[1]),
     });
     btSpawnParty(); btSpawnEnemies(); btSpawnKira(); btSpawnBoss();
     btHudInit();
-    btBanner(`${q.name}`, `${PARK.name}　／　ブスイを退治して、${crewByKey[q.boss].name}を正気にもどせ！`);
+    btBanner(`${q.name}`, `${KZ.name}　／　ブスイを退治して、校庭の ${crewByKey[q.boss].name}を正気にもどせ！`);
   });
 }
 function btEnd() {
@@ -4589,8 +4681,8 @@ function btEnd() {
     BT.proj.forEach(p => p.e.destroy()); BT.fx.forEach(f => f.e.destroy()); BT.tele.forEach(t => t.e.destroy()); BT.kiras.forEach(k => k.e.destroy());
     BT.nums.forEach(n => n.el.remove()); if (BT.wall) { BT.wall.destroy(); BT.wall = null; }
     if (BT.boss) BT.boss.motes.forEach(o => o.e.destroy());
-    if (BT.gateCol) { BT.map.cols.splice(BT.map.cols.indexOf(BT.gateCol), 1); BT.gateCol = null; }
-    BT.map.root.enabled = false; colliders = BT.hqCols; BT.on = false;
+    BT.map.cols.length = 0; BT.gateCol = null; BT.gateCols = [];
+    BT.map.field.setEnabled(false); if (BT.amb) BT.amb.e.enabled = false; lightRestore(BT.light); colliders = BT.hqCols; BT.on = false;
     $('bt').classList.remove('on'); $('btResult').classList.remove('on'); $('btPause').classList.remove('on');
     document.body.classList.remove('battle');
     player.root.enabled = true; if (player.ring) player.ring.enabled = true;
@@ -4607,7 +4699,7 @@ function btSpawnParty() {
   const keys4 = save.team.filter(Boolean).slice(0, 4);
   keys4.forEach((k, i) => {
     const c = crewByKey[k], a = makeChar(c), st = totalStats(k), lv = chOf(k).lv;
-    a.pos = new Vec3(PARK.start[0] + [0, -1.6, 1.6, 0][i], 0, PARK.start[1] + [0, 1.4, 1.4, 2.6][i]); a.face = Math.PI;
+    a.pos = new Vec3(KZ.start[0] + 1.5 + [0, -1.2, -1.2, -2.4][i], 0, KZ.start[1] + [0, -1.4, 1.4, 0][i]); a.face = Math.PI / 2;
     const m = { kind: 'ally', i, key: k, c, a, pos: a.pos, role: c.role, st, lv, ml: moveLv(lv), hp: st.hp, hpMax: st.hp, cpu: i > 0, down: false, rev: 0,
       cd: [0, 0, 0, 0], gauge: 0, combo: 0, comboT: 0, act: 0, swing: 0, swingKind: 'melee', dodge: null, dash: null, inv: 0, buf: { atk: 0, waz: 0, guard: 0, shield: 0, regen: 0, slow: 0 }, think: rand(0, .3), aim: Math.PI, face: Math.PI };
     // 足もとの役割の色の輪（リーダーは黄色）
@@ -4665,19 +4757,19 @@ function btHurt(m, raw, o = {}) {
   let dmg = raw * BT.f * (100 / (100 + m.st.mam));
   if (m.buf.guard > 0) dmg *= .5; if (m.buf.shield > 0) dmg *= .3;
   dmg = Math.max(1, Math.round(dmg * rand(.9, 1.1)));
-  m.hp -= dmg; m.hurt = .2; m.gauge = Math.min(100, m.gauge + dmg / m.hpMax * 35);
+  m.hp -= dmg; m.hurt = .2; if (m.a && m.a.anim && m.hp > 0) clipOnce(m.a, 'dmg_light', 1.3); m.gauge = Math.min(100, m.gauge + dmg / m.hpMax * 35);
   if (o.slow) m.buf.slow = Math.max(m.buf.slow, o.slow);
   btNum(m.pos, dmg, '#ff6a5a', 2.2);
   if (m === BT.leader) { se(['flesh1', 'flesh2'][Math.floor(Math.random() * 2)], .35); BT.quake = Math.max(BT.quake, .15); }
   if (BT.mm && BT.mm.kind === 'nohit' && m === BT.leader) btMmEnd(false);
-  if (m.hp <= 0) { m.hp = 0; m.down = true; BT.downs = (BT.downs || 0) + 1; m.rev = 0; m.dodge = m.dash = null; se('danger1', .4); btLog(`${m.c.name}がダウン！ 近くで E を長押しして起こそう`); }
+  if (m.hp <= 0) { m.hp = 0; m.down = true; if (m.a && m.a.anim) clipHold(m.a, 'down'); BT.downs = (BT.downs || 0) + 1; m.rev = 0; m.dodge = m.dash = null; se('danger1', .4); btLog(`${m.c.name}がダウン！ 近くで E を長押しして起こそう`); }
 }
 function btHeal(m, v, src) {
   if (m.down) return;
   const h = Math.min(m.hpMax - m.hp, Math.round(v)); if (h <= 0) return;
   m.hp += h; btNum(m.pos, h, '#8fe08a', 2.2);
 }
-function btRevive(m, ratio = .4) { m.down = false; m.hp = Math.max(1, Math.round(m.hpMax * ratio)); m.inv = 1.5; m.rev = 0; btNum(m.pos, '復活！', '#8fe08a', 2.4); se('release1', .5); }
+function btRevive(m, ratio = .4) { if (m.a && m.a.anim) { clipFree(m.a); clipOnce(m.a, 'getup', 1.2); } m.down = false; m.hp = Math.max(1, Math.round(m.hpMax * ratio)); m.inv = 1.5; m.rev = 0; btNum(m.pos, '復活！', '#8fe08a', 2.4); se('release1', .5); }
 
 // ---------------------------------------------------------------------
 //  わざ（役割ごと）。名前はキャラの moves を使う
@@ -4691,12 +4783,12 @@ function btShot(m, ang, o) {
   e.setPosition(p); e.setLocalEulerAngles(0, ang * 180 / Math.PI, 0);
   BT.proj.push({ e, pos: p, vx: Math.sin(ang) * o.speed, vz: Math.cos(ang) * o.speed, life: o.life || 1.0, from: m, enemy: !!o.enemy, mult: o.mult, kind: o.kind || 'chi', pierce: !!o.pierce, hit: new Set(), r: o.r || .5, dmg: o.dmg, slow: o.slow, g: o.g });
 }
-function btSwing(m, kind = 'melee') { m.swing = .25; m.swingKind = kind; }
+function btSwing(m, kind = 'melee') { m.swing = .25; m.swingKind = kind; if (m.a && m.a.anim) clipOnce(m.a, kind === 'shot' ? 'fire' : m.dash ? 'charge_atk' : ['atk1', 'atk2', 'atk3'][m.combo || 0], 1.25); }
 const ROLE_ACT = {
   A: {
     atk(m) { const c = m.comboT > 0 ? (m.combo + 1) % 3 : 0; m.combo = c; m.comboT = .65; m.act = c === 2 ? .42 : .3; btSwing(m); btLater(.08, () => { if (btHitArc(m, 2.4, 120, [1, 1, 1.6][c], 'chi', { kb: c === 2 ? .7 : .3 })) se('blade' + (1 + c), .45); else se('swish' + (1 + c % 3), .35); btArc(m, 2.4, '#ffd2a0'); }); },
     s1(m) { m.dash = { t: .24, ang: m.aim, sp: 24, hit: new Set(), mult: 2.3 }; m.inv = .3; m.act = .3; se('dash1', .5); btSwing(m); },
-    s2(m) { m.act = .6; se('tswing1', .5); for (let i = 0; i < 3; i++) btLater(i * .18, () => { btHitCircle(m, m.pos.x, m.pos.z, 3.2, 1.05, 'chi'); btRing(m.pos.x, m.pos.z, 3.2, '#ff9a5a', .25); }); m.spin = .55; },
+    s2(m) { m.act = .6; se('tswing1', .5); for (let i = 0; i < 3; i++) btLater(i * .18, () => { btHitCircle(m, m.pos.x, m.pos.z, 3.2, 1.05, 'chi'); btRing(m.pos.x, m.pos.z, 3.2, '#ff9a5a', .25); }); m.spin = .55; if (m.a.anim) clipOnce(m.a, 'attack2', 1.2); },
     ult(m) { m.act = .7; btLater(.15, () => { btHitCircle(m, m.pos.x, m.pos.z, 7, 4.6, 'chi', { kb: 1, g: 0, stun: 1 }); btRing(m.pos.x, m.pos.z, 7, '#ff6a2a', .5); btRing(m.pos.x, m.pos.z, 4.5, '#ffd84a', .4); BT.quake = .8; se('boom1', .7); }); },
   },
   T: {
@@ -4721,13 +4813,13 @@ const ROLE_ACT = {
 // 行動する（リーダーも CPU もここを通る）
 function btDo(m, what) {
   if (m.down || m.act > 0 || m.dodge || m.dash || BT.phase !== 'play') return false;
-  if (what === 'dodge') { if (m.cd[3] > 0) return false; m.cd[3] = .7; m.dodge = { t: .22, ang: m.moveAng ?? m.aim }; m.inv = .35; se('swish2', .35); return true; }
+  if (what === 'dodge') { if (m.cd[3] > 0) return false; m.cd[3] = .7; m.dodge = { t: .22, ang: m.moveAng ?? m.aim }; m.inv = .35; se('swish2', .35); if (m.a.anim) { m.face = m.dodge.ang; clipOnce(m.a, 'dodge_f', 1.6); } return true; }
   const R = ROLE_ACT[m.role];
   if (what === 'atk') { R.atk(m); return true; }
   if (what === 's1' || what === 's2') { const i = what === 's1' ? 1 : 2; if (m.cd[i] > 0) return false; m.cd[i] = MOVE_CD[m.role][i] * (m.cpu ? 1.15 : 1); R[what](m); btSkillName(m, mvName(m.key, i));
     if (m.cpu && Math.random() < .35) btSay(m, mvName(m.key, i) + '！');
     if (m === BT.leader && BT.mm && BT.mm.kind === 'skill') BT.mm.got++; m.gauge = Math.min(100, m.gauge + 3); return true; }
-  if (what === 'ult') { if (m.gauge < 100) return false; m.gauge = 0; btCutin(m); BT.freeze = .55; btLater(.0, () => R.ult(m)); return true; }
+  if (what === 'ult') { if (m.gauge < 100) return false; m.gauge = 0; btCutin(m); if (m.a.anim) clipOnce(m.a, 'special', 1.1); BT.freeze = .55; btLater(.0, () => R.ult(m)); return true; }
   return false;
 }
 // オートエイム：前のほうの近い敵に向ける
@@ -4759,7 +4851,7 @@ function btSpawnEnemy(type, x, z) {
 }
 // ブスイは群れごとにかくれていて、隊員が近づくと けむりと一緒に あらわれる
 function btSpawnEnemies() {
-  BT.groups = PARK_GROUPS.map((g, gi) => {
+  BT.groups = KZ.groups.map((g, gi) => {
     const list = g.list.map((t, i) => { const a = i / g.list.length * Math.PI * 2, r = g.ring || 2.2 + (i % 2), e = btSpawnEnemy(t, g.c[0] + Math.sin(a) * r, g.c[1] + Math.cos(a) * r); e.active = false; e.root.enabled = false; e.appear = 0; return e; });
     return { c: g.c, on: false, list };
   });
@@ -4835,7 +4927,7 @@ function btEnemyPose(e, dt, mv) {
 // ---------------------------------------------------------------------
 function btSpawnBoss() {
   const c = crewByKey[BT.q.boss], a = makeChar(c);
-  a.root.setLocalScale(1.45, 1.45, 1.45); a.pos = new Vec3(PARK.boss[0], 0, PARK.boss[1]); a.face = 0;
+  a.root.setLocalScale(1.45, 1.45, 1.45); a.pos = new Vec3(KZ.boss[0], 0, KZ.boss[1]); a.face = 0;
   const aura = piece(a.root, 'sphere', fxMat('#7a2ccc', .22, 1), [0, 1.2, 0], [2.0, 2.6, 2.0]); aura.render.castShadows = false;
   const hp = Math.round(4200 * BT.f);
   const b = { boss: true, type: 'boss', c, a, root: a.root, body: a.body, h: 3.4, pos: a.pos, face: 0, hp, hpMax: hp, brk: 0, brkMax: 100, broken: 0, rage: false, atk: 22, def: 30, r: .8, active: false, dead: false, flash: 0, inv: 0, stun: 0, kb: new Vec3(), next: 2.2, cur: null, retreat: 0, aura, motes: [] };
@@ -4846,9 +4938,13 @@ function btSpawnBoss() {
 function btBossIntro() {
   BT.phase = 'intro'; BT.phaseT = 0; const b = BT.boss;
   // 門を閉じる（むらさきのかべ）
-  const w = new Entity(); w.addComponent('render', { type: 'box', material: fxMat('#9a4cff', .35, 1.2), castShadows: false });
-  w.setLocalPosition(0, 1.5, PARK.gateZ); w.setLocalScale(6.8, 3, .3); app.root.addChild(w); BT.wall = w;
-  BT.map.cols.push(BT.gateCol = { x0: -3.4, x1: 3.4, y0: -1, y1: 4, z0: PARK.gateZ - .3, z1: PARK.gateZ + .3 });
+  // 学校の門（3つ）を むらさきの かべで ふさぐ
+  const w = new Entity(); app.root.addChild(w); BT.wall = w; BT.gateCols = [];
+  for (const [gx, gz, gw] of KZ.gates) {
+    const p = new Entity(); p.addComponent('render', { type: 'box', material: fxMat('#9a4cff', .35, 1.2), castShadows: false }); p.setLocalPosition(gx, 1.5, gz); p.setLocalScale(gw, 3, gw); w.addChild(p);
+    const c = { x0: gx - gw / 2, x1: gx + gw / 2, y0: -1, y1: 4, z0: gz - gw / 2, z1: gz + gw / 2 }; BT.map.cols.push(c); BT.gateCols.push(c);
+  }
+  BT.gateCol = BT.gateCols[0];
   // CPU を中へ
   BT.party.forEach((m, i) => { if (m.cpu) { m.pos.set(BT.leader.pos.x + [-1.8, 1.8, 0][i - 1], 0, BT.leader.pos.z + 1.2); } });
   $('btBoss').innerHTML = `<div class="band"><img src="${F[b.c.img].src}"><div><small>BOSS</small><b>${esc(b.c.name)}</b><span>ブスイに取りつかれている！</span></div></div>`;
@@ -4895,7 +4991,7 @@ function btBossAI(b, dt) {
     if (nd < want - 1) { vx -= Math.sin(ang) * 3; vz -= Math.cos(ang) * 3; } else if (nd > want + 2) { vx += Math.sin(ang) * 3.5; vz += Math.cos(ang) * 3.5; }
     btMove(b, vx, vz, dt); mv = true; b.face += angleTo(b.face, ang) * Math.min(1, dt * 6);
     // 広場から出ない
-    b.pos.z = Math.min(b.pos.z, PARK.gateZ - 2);
+    b.pos.x = Math.max(KZ.arena[0][0] + 1, Math.min(KZ.arena[1][0] - 1, b.pos.x)); b.pos.z = Math.max(KZ.arena[0][1] + 1, Math.min(KZ.arena[1][1] - 1, b.pos.z));
   }
   b.a.face = b.face; animate(b.a, mv, false, dt, time); b.a.head.setLocalEulerAngles(-20, 0, 0);
   if (b.cur && !b.cur.fired && b.cur.kind !== 'dash') { b.a.arms[1].setLocalEulerAngles(-90, 0, 10); b.a.arms[0].setLocalEulerAngles(-80, 0, -10); }
@@ -4925,7 +5021,7 @@ function btArrowDrop(x, z) { const e = new Entity(); e.addComponent('render', { 
 //  キラキラ（調べると素材や朕銭が見つかる）
 // ---------------------------------------------------------------------
 function btSpawnKira() {
-  BT.kiras = [[-27, 22], [26, 24], [-23, 10], [24, 6], [-26, -18], [27, -20], [-6, -40], [9, 19]].map(([x, z]) => {
+  BT.kiras = KZ.kira.map(([x, z]) => {
     const e = new Entity(); app.root.addChild(e); e.setLocalPosition(x, 0, z);
     for (let i = 0; i < 4; i++) piece(e, 'box', fxMat('#fff4b0', 1, 2), [Math.sin(i * 1.6) * .35, .4 + i * .18, Math.cos(i * 1.6) * .35], [.14, .14, .14], [45, 45, 0]);
     return { e, x, z, done: false };
@@ -5107,7 +5203,7 @@ function btResult(win) {
   dirty(); writeSave();
   $('btResult').innerHTML = `<div class="rp ${win ? 'win' : 'lose'}">
     ${win ? `<div class="rank r${btRank(win, used)}">${btRank(win, used)}</div>` : ''}<h2>${win ? 'ミッションクリア！' : '出動失敗…'}</h2>
-    <div class="rq">${esc(q.name)}　／　${PARK.name}</div>
+    <div class="rq">${esc(q.name)}　／　${KZ.name}</div>
     <div class="rs"><span>タイム <b>${Math.floor(used / 60)}:${String(Math.floor(used % 60)).padStart(2, '0')}</b></span><span>たおしたブスイ <b>${BT.kills}</b></span><span>キラキラ <b>${BT.kira}</b></span><span>ミニミッション <b>${BT.mmDone || 0}</b></span><span>ダウン <b>${BT.downs || 0}</b></span></div>
     <div class="rr"><div class="rc"><span class="coin"></span> ${fmt(coins)} 朕銭${win && BT.kills >= 15 ? '（サブミッション ＋500 をふくむ）' : ''}</div>
       <div class="rm">${Object.entries(cnt).map(([id, n]) => `<span>${icMat(id, 34)}${esc(MATS[id].name)} ×${n}</span>`).join('') || '<span class="small">素材はなし</span>'}</div></div>
@@ -5122,6 +5218,8 @@ function battleUpdate(dt) {
   if (BT.paused || BT.phase === 'result' || BT.phase === 'fail') { btCamera(dt); btTags(0); return; }
   if (BT.freeze > 0) { BT.freeze -= dt; btCamera(dt); btTags(dt); btHud(); return; }   // 必殺技のカットイン中は止まる
   BT.t += dt; BT.phaseT += dt;
+  if (BT.map && BT.map.field) BT.map.field.update(dt);
+  if (BT.amb) BT.amb.lamps(BT.t, .8);
   if (BT.phase === 'play') BT.left -= dt;
   // 予約したこうげき
   BT.timers = BT.timers.filter(T => { T.t -= dt; if (T.t <= 0) { T.fn(); return false; } return true; });
@@ -5135,13 +5233,14 @@ function battleUpdate(dt) {
     m.act = Math.max(0, m.act - dt); m.comboT = Math.max(0, m.comboT - dt); m.inv = Math.max(0, m.inv - dt); m.swing = Math.max(0, m.swing - dt); m.hurt = Math.max(0, (m.hurt || 0) - dt);
     if (m.buf.regen > 0 && !m.down && Math.floor(BT.t * 2) !== Math.floor((BT.t - dt) * 2)) btHeal(m, m.hpMax * .04);
     let mv = false;
+    if (m.down && m.a.anim) { m.a.face = m.face; animate(m.a, false, false, dt, time); continue; }
     if (m.down) { m.a.face = m.face; animate(m.a, false, false, dt, time); m.a.root.setLocalEulerAngles(-75, m.face * 180 / Math.PI, 0); m.a.root.setLocalPosition(m.pos.x, .3, m.pos.z); continue; }
     if (m.dodge) { const k = m.dodge; k.t -= dt; btMove(m, Math.sin(k.ang) * 15, Math.cos(k.ang) * 15, dt); if (k.t <= 0) m.dodge = null; mv = true; }
     else if (m.dash) { const k = m.dash; k.t -= dt; btMove(m, Math.sin(k.ang) * k.sp, Math.cos(k.ang) * k.sp, dt); for (const e of BT.enemies) if (!e.dead && e.active && !k.hit.has(e) && d2(e.pos, m.pos) < 1.9 + e.r) { k.hit.add(e); btHitEnemy(e, m, k.mult, 'chi', { kb: .6, g: 4 }); se('blade4', .4); } if (k.t <= 0) m.dash = null; mv = true; }
     else if (m === L && !L.down && BT.phase === 'play') mv = btLeaderInput(m, dt);
     else if (m.cpu && BT.phase === 'play') mv = btCpu(m, dt);
     // 見た目
-    m.a.face = m.face; animate(m.a, mv, false, dt, time); m.a.head.setLocalEulerAngles(-25, 0, 0);
+    m.a.face = m.face; animate(m.a, mv, m === L && mv && (keys.has('ShiftLeft') || keys.has('ShiftRight')) || !!m.dash, dt, time); m.a.head.setLocalEulerAngles(-25, 0, 0);
     if (m.swing > 0) { const k = 1 - m.swing / .25; if (m.swingKind === 'shot') m.a.arms[1].setLocalEulerAngles(-90, 0, 5); else m.a.arms[1].setLocalEulerAngles(-150 + k * 190, 0, 15); }
     if (m.spin > 0) { m.spin -= dt; m.a.root.setLocalEulerAngles(0, (m.face + (1 - m.spin / .55) * Math.PI * 6) * 180 / Math.PI, 0); }
     if (m.jump > 0) { m.jump -= dt; m.a.root.setLocalPosition(m.pos.x, m.pos.y + Math.sin(m.jump / .3 * Math.PI) * 1.2, m.pos.z); }
@@ -5171,7 +5270,7 @@ function battleUpdate(dt) {
   for (const e of BT.enemies) { if (e.boss) btBossAI(e, dt); else btEnemyAI(e, dt); }
   // ---- 場面 ----
   btEncounter(); btMmTick(dt);
-  if (BT.phase === 'play' && !BT.boss.active && L.pos.z < PARK.arenaZ) btBossIntro();
+  if (BT.phase === 'play' && !BT.boss.active && kzInArena(L.pos)) btBossIntro();
   if (BT.phase === 'intro') { $('btBossBar').classList.add('on'); if (BT.phaseT > 2.6) { BT.phase = 'play'; BT.boss.active = true; BT.boss.bar.style.display = 'none'; $('btBoss').className = ''; btLog(`${BT.boss.c.name}は近づくと逃げる。予告の赤い円と線からはなれよう！`); } }
   if (BT.phase === 'clear' && BT.phaseT > 3.2) { $('btBoss').className = ''; btResult(true); }
   if (BT.phase === 'play' && (!alive().length || BT.left <= 0)) { btLog(BT.left <= 0 ? '時間切れ…' : '全員ダウン…'); btResult(false); }

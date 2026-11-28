@@ -25,7 +25,8 @@ ST = dict(x0=1.4, x1=7.8, z0=-RD, z1=-10.5, n=16)
 S2 = dict(xa=2.2, xb=8.6, z0=-10.3, z1=-8.5, n=16)
 RY = FH * 2
 POLE = (15.6, -5.6)          # すべり棒（2F → 1F）
-CEIL_LIGHTS = False          # 天井から下がる蛍光灯（上から見るゲームのカメラだと 宙にういて見えるので 出さない）
+CEIL_LIGHTS = False
+OLD_AMBULANCE = False        # 前の 箱の救急車（いまは tools/blender/ambulance_build.py の models/ambulance.glb を ゲームで置く）          # 天井から下がる蛍光灯（上から見るゲームのカメラだと 宙にういて見えるので 出さない）
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scn = bpy.context.scene
@@ -469,12 +470,14 @@ def build1F():
     # ---- 出動口：床の線・シャッター（波形）・救急車・ホースリール・パイロン・ドラム缶 ----
     box(M['hazard'], 16.8, RW, .005, .015, -11.6, -11.3, tile=.8); box(M['hazard'], 16.8, 17.1, .005, .015, -11.6, -1.0, tile=.8)
     for z in (-9.2, -3.2): box(M['yellow'], 17.6, 21.2, .005, .013, z - .05, z + .05)
+    CUR[0] = 'SHUT'                                    # シャッターの板は 別の節（ゲームで 上げ下げする）
     for k in range(int(3.6 / .12)):
         yy = k * .12; box(C('#a9adb0', .4, .5), RW - .1, RW - .03 - (.025 if k % 2 else 0), yy, yy + .12, -9.6, -2.6)
+    CUR[0] = 'F1'
     box(M['steel2'], RW - .2, RW - .02, 3.6, 3.85, -9.8, -2.4); box(M['steel2'], RW - .14, RW - .02, 0, 3.6, -9.8, -9.6); box(M['steel2'], RW - .14, RW - .02, 0, 3.6, -2.6, -2.4)
     sign('出動口', RW - .05, 4.1, -6.1, 1.8, .45, '-x', bg='#a9402f', fg='#f4ecd8')
     for z in (-9.9, -2.3): ball(M['lampR'], RW - .25, 3.95, z, .22, .22, .22); box(M['dark'], RW - .12, RW, 3.75, 3.85, z - .15, z + .15)
-    ambulance(19.3, -1.4)
+    if OLD_AMBULANCE: ambulance(19.3, -1.4)          # 救急車は models/ambulance.glb（ゲームで置く）
     # ホースリール（壁）
     cyl(M['red'], 17.2, 1.5, -RD + .2, .5, .12, 'z', 28); cyl(C('#e9e6dc', .8), 17.2, 1.5, -RD + .27, .42, .1, 'z', 28); cyl(M['red'], 17.2, 1.5, -RD + .33, .2, .04, 'z', 20)
     for (x, z) in [(17.5, -.7), (18.2, -.6)]:
@@ -732,7 +735,7 @@ def buildRoof():
 build1F(); stairs1(); build2F(); stairs2(); buildRoof()
 
 # =====================================================================
-#  まとめる：階ごと・材料ごとに 1 つのメッシュへ（軽くするため）。いちばん上の節は F1 F2 RF ST1 ST2
+#  まとめる：階ごと・材料ごとに 1 つのメッシュへ（軽くするため）。いちばん上の節は F1 F2 RF ST1 ST2 SHUT（シャッター）
 # =====================================================================
 for name, c in COLS.items():
     objs = [o for o in c.objects if o.type == 'MESH']
