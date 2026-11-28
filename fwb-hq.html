@@ -633,6 +633,7 @@ const ENEMIES = [
   { key: 'wari', name: 'ワリコミ', where: '駅前', desc: 'ひょろ長い人影。仲間の間に割りこんで、強化を消してくる。', mats: ['整理券のきれはし', '行列のロープ', '先頭の整理券'], draw: ['ticket', 'rope', 'ticket'] },
   { key: 'nebo', name: 'ネボスケ', where: '住宅街', desc: '目覚まし時計。硬くて寝ている。叩くとベルを鳴らして仲間を呼ぶ。', mats: ['こわれたベル', 'ゼンマイ', '夢見る歯車'], draw: ['bell', 'spring', 'gear'] },
   { key: 'mini', name: 'ミニバーサーカー', where: 'どこでも', desc: '群れでおそってくる小さな筋肉。つかまったら連打で脱出。', mats: ['小さなネジ', 'ビームの電池', 'ちびバッジ'], draw: ['screw', 'battery', 'badge'] },
+  { key: 'bukuro', name: '見回り袋', where: '住宅街・商店街・公園・路地', desc: 'ひとつ目の ビニール袋。決まった道を 見回り、見つけると ふくらんで 突進してくる。ふくらみきった あとの すきを ねらおう。', mats: ['破れた袋', '見回り袋の結び目', '見回りのまなざし'], draw: ['paper', 'rope', 'echo'] },
   { key: 'nin', name: 'ニンニクモ', where: '繁華街', desc: 'においの雲をまくブスイ。中にいると少しずつダメージ。', mats: ['にんにくの皮', '焼きそばソース', '黒にんにく'], draw: ['garlic', 'sauce', 'garlic'] },
 ];
 const BOSSES = [
@@ -4689,7 +4690,8 @@ function applyBattleResult() {
     mats.push('b_' + bk + 1, 'b_' + bk + 1, 'b_' + bk + 1); if (Math.random() < .6) mats.push('b_' + bk + 2); if (Math.random() < .15) mats.push('b_' + bk + 3); if (Math.random() < .3) mats.push('x_evo');
     save.seen['b_' + bk] = (save.seen['b_' + bk] || 0) + 1; save.cleared = save.cleared || {}; save.cleared[q.key] = (save.cleared[q.key] || 0) + 1; save.quest = null;
   }
-  for (const [k, n] of Object.entries(r.items || {})) { if (itemByKey[k]) { save.items[k] = (save.items[k] || 0) + n; got.push(`${itemByKey[k].name}×${n}`); } else if (k === 'medal') { coins += 300 * n; got.push(`ブスイメダル×${n}（朕銭に交換）`); } }
+  for (const [k, n] of Object.entries(r.killsBy || {})) { const ek = { mimawari: 'bukuro' }[k]; if (ek) save.seen['e_' + ek] = (save.seen['e_' + ek] || 0) + n; }
+  for (const [k, n] of Object.entries(r.items || {})) { if (MATS[k]) { save.mats[k] = have(k) + n; got.push(`${MATS[k].name}×${n}`); continue; } if (itemByKey[k]) { save.items[k] = (save.items[k] || 0) + n; got.push(`${itemByKey[k].name}×${n}`); } else if (k === 'medal') { coins += 300 * n; got.push(`ブスイメダル×${n}（朕銭に交換）`); } }
   save.coins += coins; mats.forEach(id => { if (MATS[id]) save.mats[id] = have(id) + 1; });
   writeSave();
   const t = r.t || 0, mm = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

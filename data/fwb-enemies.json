@@ -1016,6 +1016,91 @@
         "max": 9,
         "weight": 2
       }
+    },
+    "bag_slap": {
+      "name": "袋ビンタ",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 30,
+      "shape": {
+        "type": "sector",
+        "range": 1.6,
+        "angle": 90,
+        "yMin": 0,
+        "yMax": 1.6
+      },
+      "windup": 0.25,
+      "active": 0.12,
+      "recovery": 0.38,
+      "cooldown": 1.8,
+      "knockP": 0.15,
+      "react": "light",
+      "hitstop": 0.045,
+      "anim": "slap",
+      "fx": "bagSlap",
+      "sfx": "bagWhoosh",
+      "hitSfx": "bagSlapHit",
+      "hitFx": "stars",
+      "ai": {
+        "max": 1.6,
+        "start": 1.4,
+        "weight": 70
+      }
+    },
+    "bag_rocket": {
+      "name": "袋ロケット",
+      "kind": "dash",
+      "stat": "chi",
+      "power": 65,
+      "width": 1.3,
+      "dist": 5,
+      "speed": 10,
+      "windup": 0.65,
+      "lockAt": 0.77,
+      "recovery": 0.65,
+      "cooldown": 7,
+      "knockP": 0.8,
+      "react": "knockback",
+      "hitstop": 0.08,
+      "anim": "rocket",
+      "startSfx": "bagCharge",
+      "sfx": "bagRocket",
+      "hitFx": "shock",
+      "ai": {
+        "min": 2,
+        "max": 5,
+        "los": true,
+        "weight": 20
+      }
+    },
+    "bag_burst": {
+      "name": "パンパン爆風",
+      "kind": "melee",
+      "stat": "chi",
+      "power": 45,
+      "tele": true,
+      "shape": {
+        "type": "circle",
+        "range": 2.3,
+        "yMin": 0,
+        "yMax": 2
+      },
+      "windup": 1.1,
+      "active": 0.2,
+      "recovery": 0.7,
+      "cooldown": 10,
+      "knockP": 1.2,
+      "react": "knockback",
+      "hitstop": 0.07,
+      "anim": "burst",
+      "fx": "bagBurst",
+      "startSfx": "bagInhale",
+      "sfx": "bagRelease",
+      "hitShake": 0.12,
+      "ai": {
+        "max": 2.3,
+        "weight": 10
+      }
     }
   },
   "types": {
@@ -1730,6 +1815,118 @@
         ],
         "note": "ツノがおれると 十字ばくはつ を つかわなくなる"
       }
+    },
+    "mimawari": {
+      "name": "見回り袋",
+      "role": "melee",
+      "glb": "mimawari",
+      "height": 1.2,
+      "modelBase": 0.25,
+      "modelHeight": 2.69,
+      "hp": 120,
+      "chi": 25,
+      "you": 15,
+      "mam": 12,
+      "speed": 1.8,
+      "turn": 540,
+      "repath": 0.25,
+      "collider": 0.4,
+      "poise": 40,
+      "size": "small",
+      "element": "wind",
+      "weak": [
+        "fire"
+      ],
+      "resist": [],
+      "skills": [
+        "bag_slap",
+        "bag_rocket",
+        "bag_burst"
+      ],
+      "ai": "bag",
+      "orbs": [
+        5,
+        12
+      ],
+      "drops": [
+        {
+          "item": "bukuro1",
+          "p": 0.15
+        },
+        {
+          "item": "bukuro2",
+          "p": 0.03
+        }
+      ],
+      "hurtboxes": [
+        {
+          "name": "袋",
+          "p0": [
+            0,
+            0.35,
+            0
+          ],
+          "p1": [
+            0,
+            0.85,
+            0
+          ],
+          "r": 0.42
+        }
+      ],
+      "bag": {
+        "_説明": "長さ・速さは 身長1m のときの値（U 倍して使う）。時間は 秒、角度は 度",
+        "float": 0.25,
+        "bob": 0.08,
+        "patrolSpeed": 1.8,
+        "chaseSpeed": 3.8,
+        "leanPatrol": 5,
+        "leanChase": 15,
+        "stretchChase": 0.08,
+        "range": 7,
+        "angle": 120,
+        "near": 1.2,
+        "scanEvery": 0.1,
+        "confirm": 0.2,
+        "alertTime": 0.45,
+        "markTime": 0.8,
+        "stopDist": 1.0,
+        "attackStart": 1.4,
+        "leash": 20,
+        "lose": 3,
+        "searchTime": 3,
+        "points": [
+          3,
+          6
+        ],
+        "radius": [
+          5,
+          10
+        ],
+        "wait": [
+          0.5,
+          2
+        ],
+        "spawnTime": 0.7,
+        "deathTime": 1.2,
+        "hitLight": 0.15,
+        "hitHeavy": 0.3,
+        "knockHeavy": [
+          0.5,
+          0.8
+        ],
+        "flinchImmune": 0.8,
+        "stunTime": 2,
+        "blink": [
+          3,
+          6
+        ],
+        "blinkTime": 0.12,
+        "afterAttack": [
+          0.3,
+          0.6
+        ]
+      }
     }
   },
   "variants": {
@@ -1831,6 +2028,25 @@
         0.3
       ],
       "rare": true
+    },
+    "bukuro1": {
+      "name": "破れた袋",
+      "color": [
+        0.95,
+        0.95,
+        0.9
+      ],
+      "mat": true
+    },
+    "bukuro2": {
+      "name": "見回り袋の結び目",
+      "color": [
+        1,
+        0.9,
+        0.6
+      ],
+      "rare": true,
+      "mat": true
     }
   },
   "missions": {
@@ -1863,7 +2079,7 @@
           ],
           "list": [
             "melee",
-            "fast",
+            "mimawari",
             "ranged"
           ],
           "placed": true
@@ -1888,8 +2104,8 @@
             612
           ],
           "list": [
-            "fast",
-            "fast",
+            "mimawari",
+            "mimawari",
             "ranged_wind"
           ],
           "placed": true
@@ -1927,7 +2143,7 @@
           ],
           "list": [
             "elite",
-            "fast"
+            "mimawari"
           ],
           "placed": true
         },
@@ -1977,8 +2193,8 @@
             950
           ],
           "list": [
-            "fast",
-            "fast",
+            "mimawari",
+            "mimawari",
             "ranged_earth"
           ],
           "placed": true
@@ -1991,10 +2207,68 @@
           ],
           "list": [
             "melee",
-            "fast"
+            "mimawari"
           ],
           "placed": false,
           "when": "kills>=10"
+        },
+        {
+          "area": "夕凪坂の住宅",
+          "at": [
+            282,
+            505
+          ],
+          "list": [
+            "mimawari",
+            "mimawari"
+          ],
+          "placed": true
+        },
+        {
+          "area": "みつば公園の奥",
+          "at": [
+            600,
+            575
+          ],
+          "list": [
+            "mimawari"
+          ],
+          "placed": true
+        },
+        {
+          "area": "まる福マートの通り",
+          "at": [
+            470,
+            700
+          ],
+          "list": [
+            "mimawari",
+            "mimawari"
+          ],
+          "placed": true
+        },
+        {
+          "area": "西の路地（奥）",
+          "at": [
+            235,
+            720
+          ],
+          "list": [
+            "mimawari"
+          ],
+          "placed": true
+        },
+        {
+          "area": "南の商店街（東）",
+          "at": [
+            700,
+            1030
+          ],
+          "list": [
+            "mimawari",
+            "mimawari"
+          ],
+          "placed": true
         }
       ],
       "boss": {

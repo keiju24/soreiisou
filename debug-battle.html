@@ -177,7 +177,7 @@ const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261128b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128d';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261128e';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
@@ -199,11 +199,12 @@ app.root.addChild(camE);
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
 const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261128c';   // モデルを直したら かえる（古いキャッシュを 使わない）
-const [skillsJson, colJson, mapRes, heroRes, enemyJson] = await Promise.all([
+const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),
   loadAsset(`models/${MAP}.glb?v=${AV}`), loadAsset(`models/${CHAR}.glb?v=${AV}`),
   fetch('data/fwb-enemies.json', { cache: 'no-cache' }).then(r => r.json()),
+  loadAsset(`models/mimawari_bukuro.glb?v=${AV}`).catch(() => null),          // 見回り袋（tools/blender/mimawari_build.py）
 ]);
 D = skillsJson; Object.assign(COL, colJson);
 const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
@@ -781,9 +782,9 @@ function hurtPlayer(dmg, kind, from, o = {}) {
   if (hp > 0 && kind === 'light' && (P.state === 'SpecialAttack')) return true;      // 必殺技の とちゅうは スーパーアーマー
   interrupt();
   const away = new Vec3(P.pos.x - from.x, 0, P.pos.z - from.z).normalize();
-  if (hp <= 0 || kind === 'knockback') { P.face = Math.atan2(-away.x, -away.z); P.kbv = away.mulScalar(G.damage.knockback.speed); setState('Knockback', 'knockback', .05); cam.shake = .2; cam.shakeT = .15; return; }
-  if (kind === 'heavy') { P.stun = G.damage.heavy.stun; P.kbv = away.mulScalar(2.2); setState('DamageHeavy', 'dmg_heavy', .05, clipSpeed('dmg_heavy', P.stun)); }
-  else { P.stun = G.damage.light.stun; P.kbv = away.mulScalar(1.0); setState('Damage', 'dmg_light', .05, clipSpeed('dmg_light', P.stun)); }
+  if (hp <= 0 || kind === 'knockback') { P.face = Math.atan2(-away.x, -away.z); P.kbv = away.mulScalar(o.knock != null ? o.knock / .275 : G.damage.knockback.speed); setState('Knockback', 'knockback', .05); cam.shake = .2; cam.shakeT = .15; return; }
+  if (kind === 'heavy') { P.stun = G.damage.heavy.stun; P.kbv = away.mulScalar(o.knock != null ? o.knock / P.stun : 2.2); setState('DamageHeavy', 'dmg_heavy', .05, clipSpeed('dmg_heavy', P.stun)); }
+  else { P.stun = G.damage.light.stun; P.kbv = away.mulScalar(o.knock != null ? o.knock / P.stun : 1.0); setState('Damage', 'dmg_light', .05, clipSpeed('dmg_light', P.stun)); }
   return true;
 }
 // 被ダメージで 一瞬 白く（元の色は おぼえておいて もどす）
@@ -1173,6 +1174,15 @@ function runCombatTests() {
     // 経路探索：かべを よけて 進む
     { ES.clearNav(); EXTRA.push([O.x - 3, O.x + 3, O.z + 2, O.z + 2.6]); ES.clearNav(); const path = ES.findPath(O, O.clone().add(new Vec3(0, 0, 5)));
       const crosses = path && [O, ...path].some((p, i, a) => i && !ES.lineFree(a[i - 1], p)); ok('かべを よけて 追跡の 経路を つくる（A*）', path && path.length >= 2 && !crosses, path ? `${path.length}点` : 'なし'); EXTRA.pop(); ES.clearNav(); }
+    // 見回り袋
+    { const b = mk('mimawari', 0, 2.5); b.state = 'Spawn'; b.spawnT = 0; ok('見回り袋：出現中は ターゲットに ならない', !ES.targetable(b));
+      b.state = 'Chase'; ES.passive = false; const cand = (d) => { b.cds = {}; const r = new Set(); for (let k = 0; k < 200; k++) { const id = ES.bagChoose(b, d * U); if (id) r.add(id); } return [...r].sort().join(','); };
+      const c1 = cand(1.2), c2 = cand(3.5); ok('見回り袋：近いと ビンタ・爆風、2〜5m は ロケット', c1 === 'bag_burst,bag_slap' && c2 === 'bag_rocket', `1.2m:${c1} 3.5m:${c2}`);
+      b.cds.bag_slap = 1; b.cds.bag_burst = 5; let none = true; for (let k = 0; k < 50; k++) if (ES.bagChoose(b, 1.2 * U)) none = false; ok('見回り袋：クールタイム中の技は えらばない', none);
+      b.hp = 1; ES.onPlayerHit(b, 50, { stop: 'normal', knock: 0, hitstopT: 0 }); let orbAt = 0, goneAt = 0; const o0 = ES.orbList.length;
+      for (let k = 1; k <= 45; k++) { ES.update(1 / 30); if (!orbAt && ES.orbList.length > o0) orbAt = k / 30; if (!goneAt && !enemies.includes(b)) goneAt = k / 30; }
+      ok('見回り袋：しぼんで 0.9秒で 鬼玉・1.2秒で きえる', Math.abs(orbAt - .9) < .07 && Math.abs(goneAt - 1.2) < .07 && b.attack == null, `鬼玉 ${orbAt.toFixed(2)}s 消滅 ${goneAt.toFixed(2)}s`);
+      clear(); }
     ok('プレイヤーの 技データ・モデル・マップが ある', SK.triple && SK.special && hero && mapE && Object.keys(SK).length >= 6);
   } catch (e) { ok('テスト中に エラー', false, e.message); console.error(e); }
   clear(); enemies.push(...save0.list); P.pos.copy(save0.pos); P.face = save0.face; hp = save0.hp; P.lock = save0.lock; P.comboTarget = null; P.inv = false; enemyAttacks = save0.atk; ES.testMode = false; setState('Idle', 'idle', .1);
@@ -1287,6 +1297,7 @@ function shakeAt(amount, time, at) {        // 画面のゆれ：攻撃の場所
   cam.shake = Math.min(enemyJson.global.shakeMax, Math.max(cam.shake, amount * k)); cam.shakeT = Math.max(cam.shakeT, time);
 }
 ES = createEnemySystem({
+  models: { mimawari: bagRes },
   app, U, data: enemyJson, P, enemies, camE, TEX, canvasTex, fx, burst, popNum, toast, screenFlash, numLayer,
   toScreen: (p) => camE.camera.worldToScreen(p),
   collide: (p, r) => { collide(p, r); extraCollide(p, r); }, blocked: (a, b) => blocked(a, b),
@@ -1387,7 +1398,7 @@ function finishMission(win, why = '') {
 function saveResult(win) {
   // 報酬は 本部（fwb-hq.html）が うけとって セーブに入れる（クエスト報酬・素材も そちらで）
   try {
-    const r = { win, q: QUEST, orbs: ES.orbs, kills: ES.kills, items: ES.items, t: MSTATE.t, rank: $('rRank').textContent, at: Date.now() };
+    const r = { win, q: QUEST, orbs: ES.orbs, kills: ES.kills, killsBy: ES.killsBy, items: ES.items, t: MSTATE.t, rank: $('rRank').textContent, at: Date.now() };
     localStorage.setItem('fwb.pendingBattle.slot' + SLOT, JSON.stringify(r));
     sessionStorage.setItem('fwb.lastBattle', JSON.stringify(r));
   } catch (e) { console.warn(e); }
@@ -1403,7 +1414,7 @@ $('pBack').onclick = () => togglePause(false);
 $('pShake').onclick = () => { shakeOn = !shakeOn; try { localStorage.setItem('fwb2.shake', shakeOn ? '1' : '0'); } catch (e) { } $('pShake').textContent = `画面のゆれ：${shakeOn ? 'ON' : 'OFF'}`; $('bShake').classList.toggle('on', shakeOn); };
 $('pRetire').onclick = () => { togglePause(false); finishMission(false, 'リタイア'); };
 $('bShake').classList.toggle('on', shakeOn); $('bShake').onclick = () => $('pShake').onclick();
-const SPAWN_SETS = [['melee', 'melee', 'ranged'], ['fast', 'fast'], ['tank', 'healer'], ['ranger', 'melee'], ['elite'], ['mid'], ['ranged_thunder', 'ranged_ice', 'ranged_earth']];
+const SPAWN_SETS = [['mimawari', 'mimawari'], ['melee', 'melee', 'ranged'], ['fast', 'fast'], ['tank', 'healer'], ['ranger', 'melee'], ['elite'], ['mid'], ['ranged_thunder', 'ranged_ice', 'ranged_earth']];
 let spawnI = 0;
 $('bSpawn').onclick = () => { const a = P.face, p = new Vec3(P.pos.x + Math.sin(a) * 7, 0, P.pos.z + Math.cos(a) * 7); ES.spawnGroup({ list: SPAWN_SETS[spawnI++ % SPAWN_SETS.length] }, p); };
 $('bBoss').onclick = () => { if (ES.boss && !ES.boss.boss.dead) { ES.startBoss(ES.boss); return; } const a = P.face, b = ES.spawn('boss', P.pos.x + Math.sin(a) * 12, P.pos.z + Math.cos(a) * 12, { face: a + Math.PI }); ES.startBoss(b); };
