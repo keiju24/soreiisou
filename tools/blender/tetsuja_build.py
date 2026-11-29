@@ -1,8 +1,8 @@
 # 新キャラ「テツジャ」（仮の名前）：とぐろを巻くヘビの胴体の、鉄の鎧のタンク。オリジナルのデザイン。
 #   使い方：python tools/blender/tetsuja_build.py models/tetsuja.glb   （pip の bpy でも、Blender の Python でもよい）
-# ・足のかわりに 2重にとぐろを巻いた太い胴、上半身は鉄の胸当て・とげつきの大きな肩よろい・鉄のこて
-# ・頭は丸い鉄のかぶと＋うしろに広がる扇の形のフード。顔は もらった写真（models/src/tetsuja_face_src.png）
-# ・左うでに ヘビの紋の大盾
+# ・インポニャンと同じ ちびキャラ：大きくてまるい頭・まるい体。足のかわりに 2重にとぐろを巻いたヘビの胴
+# ・顔は もらった写真（models/src/tetsuja_face_src.png）の特徴（坊主頭・大きな笑顔）を 絵にして描く
+# ・鉄の胸当て・まるい肩よろい・鉄のこて、左うでに うずまき紋の丸盾、頭のうしろに うろこの扇のえり
 # ・骨：coil（とぐろ・根っこ）body head arm.L arm.R leg.L leg.R（足の骨は形を動かさない：ゲームの決まりに合わせるため）tail1.L tail2.L（しっぽの先がゆれる）
 # ・前は Blender の −Y（ゲームの +Z）。背の高さ 約 2.3
 import bpy, bmesh, sys, os, math
@@ -33,12 +33,28 @@ def belly_img():
     W = 256; im = Image.new('RGB', (W, W), '#e8dcb4'); d = ImageDraw.Draw(im)
     for y in range(0, W, 32): d.line([(0, y), (W, y)], fill='#a8996e', width=4)
     return im
+SKIN = '#f0c9a0'
 def face_img():
-    src = Image.open(os.path.join(ROOT, 'models', 'src', 'tetsuja_face_src.png')).convert('RGB')
-    w, h = src.size; s = min(w, h); cx, cy = w * .5, h * .46
-    crop = src.crop((int(cx - s * .5), int(max(0, cy - s * .5)), int(cx + s * .5), int(max(0, cy - s * .5) + s))).resize((512, 512), Image.LANCZOS)
-    mask = Image.new('L', (512, 512), 0); ImageDraw.Draw(mask).ellipse([6, 6, 506, 506], fill=255); mask = mask.filter(ImageFilter.GaussianBlur(3))
-    o = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); o.paste(crop, (0, 0), mask); return o
+    W = 512; im = Image.new('RGB', (W, W), SKIN); d = ImageDraw.Draw(im)
+    # 頭の正面を まっすぐ前から うつした絵（まん中＝顔のまん中）。上が頭のてっぺん
+    def P2(x, y): return (W / 2 + x * W / 2, W / 2 - y * W / 2)   # x・y は −1〜1
+    def ell(cx, cy, rx, ry, **k): a, b = P2(cx - rx, cy + ry), P2(cx + rx, cy - ry); d.ellipse([a[0], a[1], b[0], b[1]], **k)
+    # ほっぺ
+    for s in (-1, 1): ell(s * .5, -.3, .14, .08, fill='#f2a090')
+    # まゆ（太くて まっすぐ）
+    for s in (-1, 1): d.line([P2(s * .14, .2), P2(s * .44, .23)], fill='#2a2420', width=22)
+    # 目（たて長の黒目に 白い光。少し笑って 下がわが ふくらむ）
+    for s_ in (-1, 1):
+        ell(s_ * .28, .0, .085, .12, fill='#2a2420')
+        ell(s_ * .28 - .025, .04, .03, .04, fill='#ffffff')
+        d.chord([*P2(s_ * .28 - .1, -.06), *P2(s_ * .28 + .1, -.2)], 180, 360, fill=SKIN) if False else None
+    # 鼻
+    d.arc([*P2(-.06, -.12), *P2(.06, -.22)], 20, 160, fill='#c98f70', width=6)
+    # 大きく笑った口（白い歯）
+    a, b = P2(-.3, -.26), P2(.3, -.62); d.chord([a[0], a[1] - (b[1] - a[1]), b[0], b[1]], 0, 180, fill='#7a2a24')
+    a2, b2 = P2(-.26, -.26), P2(.26, -.36); d.rectangle([a2[0], a2[1], b2[0], b2[1]], fill='#ffffff')
+    d.arc([a[0], a[1] - (b[1] - a[1]), b[0], b[1]], 0, 180, fill='#4a1a16', width=6); d.line([P2(-.3, -.26), P2(.3, -.26)], fill='#4a1a16', width=6)
+    return im.filter(ImageFilter.GaussianBlur(.8))
 
 # ---------------- 材質 ----------------
 MATS = {}
@@ -50,7 +66,6 @@ def mat(name, col=None, rough=.7, metal=0., img=None, emit=0.):
     if img:
         t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img
         m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
-        if img.alpha_mode != 'NONE' and name == 'face': m.node_tree.links.new(t.outputs['Alpha'], b.inputs['Alpha']); m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
     if emit: b.inputs['Emission Color'].default_value = b.inputs['Base Color'].default_value; b.inputs['Emission Strength'].default_value = emit
     MATS[name] = m; return m
 M_SCALE = mat('scale', img=to_image('scales', scales_img()), rough=.55)
@@ -59,6 +74,8 @@ M_IRON = mat('iron', '#5d636b', rough=.38, metal=.75)
 M_DARK = mat('iron_dark', '#33373d', rough=.45, metal=.7)
 M_GOLD = mat('gold', '#d8b04a', rough=.3, metal=.9)
 M_SKIN = mat('skin', '#3f8574', rough=.55)
+M_FLESH = mat('flesh', SKIN, rough=.65)
+M_HAIR = mat('hair', '#2e2a27', rough=.9)
 M_RED = mat('red', '#a9402f', rough=.5)
 M_EYE = mat('eye', '#ffd84a', rough=.3, emit=1.5)
 M_FACE = mat('face', img=to_image('face', face_img()), rough=.6)
@@ -94,79 +111,77 @@ def tube(m, bone, pts, radii, res=4):
     cu.resolution_u = res * 3
     o = link(bpy.data.objects.new('t', cu)); return add(o, m, bone)
 
-# ---------------- 体 ----------------
-# とぐろ：下から2周して、こしへ上がる。しっぽの先はうしろ右へ
+# ---------------- 体（ちびキャラ：大きな頭・まるい体・ヘビのとぐろ）----------------
+# とぐろ：下から2周して こしへ。しっぽの先はうしろ右へ
 coil = []
 for i in range(0, 25):
-    t = i / 24; a = t * math.pi * 4 + math.pi * .5; r = .62 - t * .2
-    coil.append((math.cos(a) * r, .2 + t * .55, math.sin(a) * r))
-coil += [(0.05, .95, .02), (0, 1.15, 0)]
-rad = [.26 + .06 * min(1, i / 8) for i in range(len(coil))]
+    t = i / 24; a = t * math.pi * 4 + math.pi * .5; r = .5 - t * .16
+    coil.append((math.cos(a) * r, .18 + t * .42, math.sin(a) * r))
+coil += [(0.03, .66, .01), (0, .74, 0)]
+rad = [.21 + .05 * min(1, i / 8) for i in range(len(coil))]
 tube(M_SCALE, 'coil', coil, rad)
-# おなかのじゃばら（前の帯）
-for i, y in enumerate([.98, 1.08, 1.18]): sphere(M_BELLY, 'coil', (0, y, .15), (.52, .14, .32))
-# しっぽの先（tail1 → tail2）
-tail = [(.5, .2, -.35), (.75, .16, -.62), (.95, .13, -.85), (1.1, .12, -1.05)]
-tube(M_SCALE, 'tail1.L', [coil[0], tail[0], tail[1]], [.26, .22, .17])
-tube(M_SCALE, 'tail2.L', [tail[1], tail[2], tail[3]], [.17, .11, .03])
-for i, (x, y, z) in enumerate(tail[1:]): cone(M_DARK, 'tail2.L' if i else 'tail1.L', (x, y + .12, z), (x, y + .32 - i * .05, z - .05), .07)
-# 胸と鉄の胸当て
-sphere(M_SKIN, 'body', (0, 1.42, 0), (.95, .82, .7))
-sphere(M_IRON, 'body', (0, 1.45, .14), (.86, .7, .52))
-sphere(M_DARK, 'body', (0, 1.47, .3), (.5, .36, .14))
-for x, y in [(-.3, 1.62), (.3, 1.62), (-.34, 1.3), (.34, 1.3), (0, 1.16)]: sphere(M_GOLD, 'body', (x, y, .36 - abs(x) * .25), (.07, .07, .05))
-cylinder(M_DARK, 'body', (0, 1.08, 0), (0, 1.16, 0), .5)          # 腰の帯
-cylinder(M_GOLD, 'body', (0, 1.1, .02), (0, 1.14, .02), .51)
-# 背中のとげ（せすじ）
-for i in range(6): y = 1.12 + i * .12; cone(M_DARK, 'body', (0, y, -.3 + i * .0), (0, y + .05, -.55 + i * .02), .07)
-# 肩よろい（大きな丸い板を2まい重ねて、とげ）
-for s, side in ((-1, 'R'), (1, 'L')):
-    sphere(M_IRON, 'body', (s * .55, 1.72, 0), (.62, .4, .62), rot=(0, 0, s * -18))
-    sphere(M_DARK, 'body', (s * .6, 1.62, 0), (.6, .3, .6), rot=(0, 0, s * -22))
-    for dz in (-.16, .16): cone(M_IRON, 'body', (s * .7, 1.82, dz), (s * .92, 2.05, dz * 1.2), .07)
-    sphere(M_GOLD, 'body', (s * .55, 1.9, .02), (.1, .06, .1))
-# うで（太い）と鉄のこて
+sphere(M_BELLY, 'coil', (0, .62, .2), (.42, .2, .2))
+tail = [(.42, .16, -.3), (.62, .13, -.52), (.78, .11, -.7), (.9, .1, -.86)]
+tube(M_SCALE, 'tail1.L', [coil[0], tail[0], tail[1]], [.21, .17, .13])
+tube(M_SCALE, 'tail2.L', [tail[1], tail[2], tail[3]], [.13, .08, .02])
+for i, (x, y, z) in enumerate(tail[1:]): cone(M_DARK, 'tail2.L' if i else 'tail1.L', (x, y + .08, z), (x, y + .24 - i * .04, z - .04), .05)
+# 胴：まるい体に 鉄の胸当て
+sphere(M_SKIN, 'body', (0, .98, 0), (.86, .72, .7))
+sphere(M_IRON, 'body', (0, 1.0, .1), (.8, .62, .56))
+sphere(M_DARK, 'body', (0, 1.0, .3), (.36, .3, .1))
+sphere(M_GOLD, 'body', (0, 1.0, .35), (.12, .12, .05))
+for x, y in [(-.26, 1.14), (.26, 1.14), (-.3, .88), (.3, .88)]: sphere(M_GOLD, 'body', (x, y, .3 - abs(x) * .2), (.06, .06, .04))
+cylinder(M_DARK, 'body', (0, .7, 0), (0, .78, 0), .43)
+cylinder(M_GOLD, 'body', (0, .72, .01), (0, .76, .01), .44)
+# 肩よろい（まるくて大きい・とげ1本ずつ）
+for s in (-1, 1):
+    sphere(M_IRON, 'body', (s * .44, 1.2, 0), (.42, .3, .44), rot=(0, 0, s * -20))
+    sphere(M_GOLD, 'body', (s * .5, 1.3, .0), (.08, .05, .08))
+    cone(M_IRON, 'body', (s * .52, 1.28, 0), (s * .7, 1.46, 0), .06)
+# うで（みじかくて太い）と 鉄のこて・大きな手
 for s, side in ((-1, 'R'), (1, 'L')):
     b = 'arm.' + side
-    cylinder(M_SKIN, b, (s * .62, 1.55, 0), (s * .72, 1.12, .05), .17, .15)
-    cylinder(M_IRON, b, (s * .72, 1.18, .05), (s * .78, .85, .1), .19, .17)
-    for y in (1.08, .95): cylinder(M_GOLD, b, (s * .735, y, .07), (s * .74, y - .03, .07), .195)
-    sphere(M_DARK, b, (s * .8, .76, .12), (.32, .3, .32))
-# 左うでの大盾（ヘビの紋）
-cylinder(M_IRON, 'arm.L', (1.02, 1.0, .32), (1.02, 1.0, .44), .58, .5, seg=32) if False else None
-sh_c = (1.05, 1.0, .3)
-o = cylinder(M_IRON, 'arm.L', (sh_c[0] + .06, sh_c[1], sh_c[2] - .06), (sh_c[0] + .02, sh_c[1], sh_c[2] + .04), .48, .45, seg=32)
-cylinder(M_GOLD, 'arm.L', (sh_c[0] + .02, sh_c[1], sh_c[2] + .02), (sh_c[0] + .01, sh_c[1], sh_c[2] + .06), .48, .48, seg=32)
-for k in range(14):                     # 紋：まるくとぐろを巻くヘビ（うろこの玉を うずまきに並べる）
-    a = k / 14 * math.pi * 3.2; r = .38 - k * .022
-    sphere(M_SCALE, 'arm.L', (sh_c[0] + .01 + math.cos(a) * 0, sh_c[1] + math.sin(a) * r, sh_c[2] + .08 + math.cos(a) * r * 0) if False else (sh_c[0] - .0 + 0, sh_c[1] + math.sin(a) * r, sh_c[2] + .09), (.1, .1, .06)) if False else None
-for k in range(16):
-    a = k / 16 * math.pi * 3.4; r = .32 - k * .017
-    sphere(M_SCALE, 'arm.L', (sh_c[0] + math.cos(a) * r, sh_c[1] + math.sin(a) * r, sh_c[2] + .08), (.09 - k * .0025, .09 - k * .0025, .05))
-for k in range(16):    # 盾の面に そって 左右にもひろげる（x 方向）
-    pass
-# ---------------- 頭 ----------------
-HY = 2.22
-sphere(M_DARK, 'head', (0, HY + .02, -.22), (.8, .84, .56))                   # かぶと
-cylinder(M_IRON, 'head', (0, HY - .02, .0), (0, HY - .02, .2), .5, .47, seg=48)   # 顔のふち
-cylinder(M_GOLD, 'head', (0, HY - .02, .17), (0, HY - .02, .22), .5, .5, seg=48)
-# 顔（写真）：丸い板
-bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=48, radius=.44)
-uv = bm.loops.layers.uv.new('UVMap')
-for f in bm.faces:
-    for l in f.loops: l[uv].uv = (l.vert.co.x / .88 + .5, l.vert.co.y / .88 + .5)
-me = bpy.data.meshes.new('face'); bm.to_mesh(me); bm.free(); fo = link(bpy.data.objects.new('face', me))
-fo.rotation_euler = (D(90), 0, 0); fo.location = P(0, HY - .02, .228)
-bpy.context.view_layer.objects.active = fo; fo.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); fo.select_set(False)
-add(fo, M_FACE, 'head')
-# 扇のフード（ヘビが首を広げた形）：うしろに板を並べる
-for k in range(9):
-    a = D(-80 + k * 20); x, y = math.sin(a) * .62, HY + .1 + math.cos(a) * .62
-    sphere(M_SCALE, 'head', (x, y, -.3), (.38, .62, .1), rot=(0, 0, -math.degrees(a)))
-    sphere(M_EYE if k in (2, 6) else M_DARK, 'head', (x * 1.02, y + .02, -.24), (.09, .09, .05)) if k in (2, 6) else None
-# かぶとの角（短い2本）と 赤いふさ
-for s in (-1, 1): cone(M_GOLD, 'head', (s * .25, HY + .38, .02), (s * .38, HY + .66, .08), .06)
-sphere(M_RED, 'head', (0, HY + .42, -.02), (.16, .18, .16))
+    cylinder(M_SKIN, b, (s * .47, 1.12, 0), (s * .56, .9, .04), .12, .11)
+    cylinder(M_IRON, b, (s * .56, .94, .04), (s * .6, .76, .07), .14, .13)
+    cylinder(M_GOLD, b, (s * .57, .86, .05), (s * .575, .83, .05), .145)
+    sphere(M_FLESH, b, (s * .61, .68, .09), (.22, .21, .22))
+# 左うでの 小さな丸盾（うずまきの紋）
+sh_c = (.78, .86, .2)
+cylinder(M_IRON, 'arm.L', (sh_c[0] + .05, sh_c[1], sh_c[2] - .04), (sh_c[0] + .02, sh_c[1], sh_c[2] + .03), .32, .3, seg=32)
+cylinder(M_GOLD, 'arm.L', (sh_c[0] + .02, sh_c[1], sh_c[2] + .02), (sh_c[0] + .01, sh_c[1], sh_c[2] + .045), .32, .32, seg=32)
+for k in range(12):
+    a = k / 12 * math.pi * 3.2; r = .22 - k * .016
+    sphere(M_SCALE, 'arm.L', (sh_c[0] + math.cos(a) * r, sh_c[1] + math.sin(a) * r, sh_c[2] + .05), (.07 - k * .003, .07 - k * .003, .04))
+# ---------------- 頭（大きくてまるい。顔は描いた絵）----------------
+HY, HR = 1.66, .56
+def head_sphere():
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=HR)
+    uv = bm.loops.layers.uv.new('UVMap')
+    for f in bm.faces:
+        for l in f.loops:
+            x, y, z = l.vert.co
+            l[uv].uv = (x / (2 * HR) + .5, z / (2 * HR) + .5) if y < .12 * HR else (.02, .02)   # 前の半分だけに 顔の絵（Blender の −Y が前）
+    me = bpy.data.meshes.new('head'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('head', me))
+    o.scale = (1.0, .94, .96); o.location = P(0, HY, 0)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    return add(o, M_FACE, 'head')
+head_sphere()
+# 坊主頭（短いかみ：頭のてっぺん側だけ 少し大きい球）
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=72, v_segments=40, radius=HR * 1.035)
+def hairline(v):   # かみの生えぎわ：おでこは高く、横は耳の上、うしろは首まで
+    t = min(1, max(0, -v.co.y / HR * 1.5 + .35)); t = t * t * (3 - 2 * t)
+    return HR * (-.55 + .97 * t)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hairline(v)], context='VERTS')
+me = bpy.data.meshes.new('hair'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('hair', me))
+o.scale = (1.0, .94, .96); o.location = P(0, HY, 0)
+bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+o.modifiers.new('s', 'SOLIDIFY').thickness = .015; add(o, M_HAIR, 'head')
+# 耳
+for s in (-1, 1): sphere(M_FLESH, 'head', (s * HR * .98, HY - .04, 0), (.12, .18, .1))
+# ヘビのしるし：頭のうしろに 小さな扇のえり（うろこ）
+for k in range(7):
+    a = D(-75 + k * 25); x, y = math.sin(a) * .46, HY - .2 + math.cos(a) * .46
+    sphere(M_SCALE, 'head', (x, y, -.36), (.26, .42, .08), rot=(0, 0, -math.degrees(a)))
 
 # ---------------- まとめて、骨を入れる ----------------
 bpy.ops.object.select_all(action='DESELECT')
@@ -177,13 +192,13 @@ bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'
 def bone(n, h, t, parent=None):
     b = arm.edit_bones.new(n); b.head = P(*h); b.tail = P(*t); b.roll = 0
     if parent: b.parent = arm.edit_bones[parent]
-bone('coil', (0, 0, 0), (0, 1.0, 0))
-bone('body', (0, 1.02, 0), (0, 1.9, 0), 'coil')
-bone('head', (0, 1.95, 0), (0, 2.7, 0), 'body')
+bone('coil', (0, 0, 0), (0, .72, 0))
+bone('body', (0, .74, 0), (0, 1.3, 0), 'coil')
+bone('head', (0, 1.3, 0), (0, 2.2, 0), 'body')
 for s, side in ((-1, 'R'), (1, 'L')):
-    bone('arm.' + side, (s * .62, 1.6, 0), (s * .8, .76, .1), 'body')
-    bone('leg.' + side, (s * .3, .5, 0), (s * .3, .1, 0), 'coil')     # 形は動かさない（ゲームの決まり用）
-    bone('fist.' + side, (s * .8, .76, .12), (s * .8, .56, .12), 'arm.' + side)   # こぶしの位置（戦闘のエフェクト用。形は動かさない）
+    bone('arm.' + side, (s * .46, 1.14, 0), (s * .61, .7, .08), 'body')
+    bone('leg.' + side, (s * .25, .4, 0), (s * .25, .08, 0), 'coil')     # 形は動かさない（ゲームの決まり用）
+    bone('fist.' + side, (s * .61, .68, .09), (s * .61, .5, .09), 'arm.' + side)   # こぶしの位置（戦闘のエフェクト用）
 bone('tail1.L', coil[0], tail[1], 'coil')
 bone('tail2.L', tail[1], tail[3], 'tail1.L')
 bpy.ops.object.mode_set(mode='OBJECT')
@@ -259,7 +274,7 @@ action('fire_charge', [(0, dict(rot={**ARMS(-70)})), (6, dict(rot={**ARMS(-80), 
 action('knockback', [(0, dict()), (4, dict(rot={'coil': (-20, 0, 0), 'body': (-30, 0, 0), 'head': (-20, 0, 0), **ARMS(40)}, loc={'coil': (0, .2, -.3)})), (14, dict(rot={'body': (-10, 0, 0)})), (20, dict())])
 action('power', [(0, dict()), (6, dict(rot={'arm.R': (-120, 0, -20), 'arm.L': (-120, 0, 20), 'head': (-12, 0, 0)})), (20, dict())])
 rig.animation_data.action = bpy.data.actions['idle']
-rig.scale = (.7, .7, .7)            # ほかの隊員（約1.8）より ひとまわり大きい 約2.3 に
+rig.scale = (.95, .95, .95)          # 高さ 約2.1（ほかの隊員 約1.8 より ひとまわり大きい）
 
 n = len(mesh.data.vertices)
 bpy.ops.object.select_all(action='SELECT')
