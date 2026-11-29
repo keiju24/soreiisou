@@ -3,7 +3,7 @@
 # ・足のかわりに 2重にとぐろを巻いた太い胴、上半身は鉄の胸当て・とげつきの大きな肩よろい・鉄のこて
 # ・頭は丸い鉄のかぶと＋うしろに広がる扇の形のフード。顔は もらった写真（models/src/tetsuja_face_src.png）
 # ・左うでに ヘビの紋の大盾
-# ・骨：body head arm.L arm.R leg.L leg.R（足の骨は形を動かさない：ゲームの決まりに合わせるため）tail1.L tail2.L（しっぽの先がゆれる）
+# ・骨：coil（とぐろ・根っこ）body head arm.L arm.R leg.L leg.R（足の骨は形を動かさない：ゲームの決まりに合わせるため）tail1.L tail2.L（しっぽの先がゆれる）
 # ・前は Blender の −Y（ゲームの +Z）。背の高さ 約 2.3
 import bpy, bmesh, sys, os, math
 import numpy as np
@@ -102,9 +102,9 @@ for i in range(0, 25):
     coil.append((math.cos(a) * r, .2 + t * .55, math.sin(a) * r))
 coil += [(0.05, .95, .02), (0, 1.15, 0)]
 rad = [.26 + .06 * min(1, i / 8) for i in range(len(coil))]
-tube(M_SCALE, 'body', coil, rad)
+tube(M_SCALE, 'coil', coil, rad)
 # おなかのじゃばら（前の帯）
-for i, y in enumerate([.98, 1.08, 1.18]): sphere(M_BELLY, 'body', (0, y, .15), (.52, .14, .32))
+for i, y in enumerate([.98, 1.08, 1.18]): sphere(M_BELLY, 'coil', (0, y, .15), (.52, .14, .32))
 # しっぽの先（tail1 → tail2）
 tail = [(.5, .2, -.35), (.75, .16, -.62), (.95, .13, -.85), (1.1, .12, -1.05)]
 tube(M_SCALE, 'tail1.L', [coil[0], tail[0], tail[1]], [.26, .22, .17])
@@ -177,18 +177,93 @@ bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'
 def bone(n, h, t, parent=None):
     b = arm.edit_bones.new(n); b.head = P(*h); b.tail = P(*t); b.roll = 0
     if parent: b.parent = arm.edit_bones[parent]
-bone('body', (0, .2, 0), (0, 1.9, 0))
+bone('coil', (0, 0, 0), (0, 1.0, 0))
+bone('body', (0, 1.02, 0), (0, 1.9, 0), 'coil')
 bone('head', (0, 1.95, 0), (0, 2.7, 0), 'body')
 for s, side in ((-1, 'R'), (1, 'L')):
     bone('arm.' + side, (s * .62, 1.6, 0), (s * .8, .76, .1), 'body')
-    bone('leg.' + side, (s * .3, .5, 0), (s * .3, .1, 0), 'body')     # 形は動かさない（ゲームの決まり用）
-bone('tail1.L', coil[0], tail[1], 'body')
+    bone('leg.' + side, (s * .3, .5, 0), (s * .3, .1, 0), 'coil')     # 形は動かさない（ゲームの決まり用）
+    bone('fist.' + side, (s * .8, .76, .12), (s * .8, .56, .12), 'arm.' + side)   # こぶしの位置（戦闘のエフェクト用。形は動かさない）
+bone('tail1.L', coil[0], tail[1], 'coil')
 bone('tail2.L', tail[1], tail[3], 'tail1.L')
 bpy.ops.object.mode_set(mode='OBJECT')
 mesh.parent = rig; mesh.modifiers.new('rig', 'ARMATURE').object = rig
-for p in rig.pose.bones: p.rotation_mode = 'XYZ'
+# ---------------- 動き ----------------
+#  骨の向き（shima と同じ）：体・とぐろは X＋で前にかたむく・Y でひねる・Z で横にかたむく。うでは X−で前へ ふる
+PB = rig.pose.bones
+for p in PB: p.rotation_mode = 'XYZ'
+def pose(frame, rot=None, loc=None):
+    for p in PB: p.rotation_euler = (0, 0, 0); p.location = (0, 0, 0)
+    for n, r in (rot or {}).items(): PB[n].rotation_euler = tuple(D(v) for v in r)
+    for n, l in (loc or {}).items(): PB[n].location = l
+    for p in PB: p.keyframe_insert('rotation_euler', frame=frame); p.keyframe_insert('location', frame=frame)
+def action(name, keys):
+    rig.animation_data_create(); act = bpy.data.actions.new(name); rig.animation_data.action = act
+    for f, kw in keys: pose(f, **kw)
+    act.use_fake_user = True
+def cyc(n, f, k=4): return [(round(i * n / k), f(i % k)) for i in range(k + 1)]
+SIN = [0, 1, 0, -1]; COS = [1, 0, -1, 0]
+ARMS = lambda a: {'arm.R': (a, 0, 0), 'arm.L': (a, 0, 0)}
+# 待機：ゆっくり息をする・しっぽの先がゆれる
+action('idle', cyc(56, lambda i: dict(rot={'body': (2 * COS[i], 0, 0), 'head': (-2 * COS[i], 3 * SIN[i], 0), 'arm.R': (0, 0, 3 * COS[i]), 'arm.L': (0, 0, -3 * COS[i]),
+                                           'tail1.L': (0, 0, 8 * SIN[i]), 'tail2.L': (0, 0, 14 * SIN[i])},
+                                      loc={'body': (0, .025 * COS[i], 0)})))
+# 歩き・走り：体を左右にくねらせて すべるように進む
+def slither(i, a=18, lean=0, sway=5, bob=.03):
+    s = SIN[i]
+    return dict(rot={'coil': (lean * .3, 0, sway * s), 'body': (lean, 8 * s, -sway * 1.4 * s), 'head': (-lean * .6, -6 * s, sway * s),
+                     'arm.R': (-a * s, 0, 0), 'arm.L': (a * s, 0, 0), 'tail1.L': (0, 0, 16 * s), 'tail2.L': (0, 0, 24 * COS[i])},
+                loc={'coil': (0, abs(COS[i]) * bob, 0)})
+action('walk', cyc(28, lambda i: slither(i)))
+action('run', cyc(18, lambda i: slither(i, 30, 14, 7, .06)))
+action('dash', cyc(14, lambda i: slither(i, 10, 24, 6, .05)))
+# 攻撃1：右の鉄のこてで まっすぐ ぶんなぐる
+action('atk1', [(0, dict()), (4, dict(rot={'body': (-6, -18, 0), 'arm.R': (30, 0, 0)})),
+                (8, dict(rot={'body': (14, 22, 0), 'arm.R': (-88, 0, 10), 'arm.L': (10, 0, 0)}, loc={'coil': (0, 0, .06)})),
+                (18, dict())])
+# 攻撃2：左の大盾で たたきつける
+action('atk2', [(0, dict()), (4, dict(rot={'body': (-4, 20, 0), 'arm.L': (20, 0, -20)})),
+                (9, dict(rot={'body': (12, -24, 0), 'arm.L': (-75, 0, 20)}, loc={'coil': (0, 0, .05)})),
+                (19, dict())])
+# 攻撃3：両うでを ふりかぶって 地面に どーん
+action('atk3', [(0, dict()), (7, dict(rot={'body': (-16, 0, 0), 'head': (-8, 0, 0), **ARMS(-160)}, loc={'coil': (0, .12, 0)})),
+                (11, dict(rot={'body': (26, 0, 0), 'head': (6, 0, 0), **ARMS(-55)}, loc={'coil': (0, -.06, 0)})),
+                (14, dict(rot={'body': (24, 0, 0), **ARMS(-50)}, loc={'coil': (0, -.06, 0)})), (26, dict())])
+action('attack', [(f, k) for f, k in [(0, dict()), (5, dict(rot={'body': (-10, 0, 0), **ARMS(-120)})), (10, dict(rot={'body': (18, 0, 0), **ARMS(-40)})), (20, dict())]])
+# スキル2：とぐろで とびあがって ずしん
+action('attack2', [(0, dict()), (4, dict(rot={'coil': (0, 0, 0), 'body': (10, 0, 0), **ARMS(10)}, loc={'coil': (0, -.12, 0)})),
+                   (9, dict(rot={'body': (-12, 0, 0), **ARMS(-140), 'tail1.L': (0, 0, -20)}, loc={'coil': (0, .7, 0)})),
+                   (13, dict(rot={'body': (20, 0, 0), **ARMS(-60)}, loc={'coil': (0, -.1, 0)})),
+                   (16, dict(rot={'body': (16, 0, 0), **ARMS(-50)}, loc={'coil': (0, -.08, 0)})), (28, dict())])
+action('charge_atk', [(0, dict(rot={'body': (24, 0, 0), 'arm.L': (-70, 0, 20), 'arm.R': (20, 0, 0)})), (10, dict(rot={'body': (24, 0, 0), 'arm.L': (-70, 0, 20)})), (16, dict())])
+action('fire', [(0, dict()), (5, dict(rot={'arm.R': (-80, 0, 0)})), (12, dict())])
+# 必殺：両うでを大きく広げて 力をためて、ずしん（まわりに結界）
+action('special', [(0, dict()), (8, dict(rot={'body': (-14, 0, 0), 'head': (-14, 0, 0), 'arm.R': (-40, 0, -50), 'arm.L': (-40, 0, 50), 'tail1.L': (0, 0, 25), 'tail2.L': (0, 0, 30)}, loc={'coil': (0, .15, 0)})),
+                   (16, dict(rot={'body': (-16, 0, 0), 'head': (-16, 0, 0), 'arm.R': (-45, 0, -55), 'arm.L': (-45, 0, 55)}, loc={'coil': (0, .2, 0)})),
+                   (21, dict(rot={'body': (24, 0, 0), **ARMS(-60)}, loc={'coil': (0, -.08, 0)})),
+                   (26, dict(rot={'body': (22, 0, 0), **ARMS(-55)}, loc={'coil': (0, -.08, 0)})), (36, dict())])
+action('dodge_f', [(0, dict()), (4, dict(rot={'coil': (20, 0, 0), 'body': (20, 0, 0), **ARMS(25)}, loc={'coil': (0, -.05, .2)})), (12, dict())])
+action('dodge_b', [(0, dict()), (4, dict(rot={'coil': (-14, 0, 0), 'body': (-10, 0, 0)}, loc={'coil': (0, 0, -.2)})), (12, dict())])
+action('dmg_light', [(0, dict()), (3, dict(rot={'body': (-16, 6, 0), 'head': (-14, 0, 0), **ARMS(20)})), (10, dict())])
+action('dmg_heavy', [(0, dict()), (4, dict(rot={'coil': (-10, 0, 0), 'body': (-26, 0, 0), 'head': (-18, 0, 0), **ARMS(35)})), (16, dict())])
+DOWN = dict(rot={'coil': (0, 0, 0), 'body': (-70, 0, 0), 'head': (-20, 0, 0), 'arm.R': (40, 0, -40), 'arm.L': (40, 0, 40), 'tail2.L': (0, 0, -10)}, loc={'body': (0, -.15, -.1)})
+action('down', [(0, dict()), (8, DOWN), (16, DOWN)])
+action('dead', [(0, DOWN), (16, DOWN)])
+action('getup', [(0, DOWN), (10, dict(rot={'body': (-20, 0, 0)})), (18, dict())])
+action('jump', [(0, dict(loc={'coil': (0, -.1, 0)})), (6, dict(rot={**ARMS(-60)}, loc={'coil': (0, .5, 0)})), (14, dict())])
+action('fall', [(0, dict(rot={**ARMS(-60)})), (10, dict(rot={**ARMS(-70)})), (20, dict(rot={**ARMS(-60)}))])
+action('charge_start', [(0, dict()), (6, dict(rot={'body': (-8, -20, 0), 'arm.R': (40, 0, -10), 'arm.L': (-50, 0, 20)}, loc={'coil': (0, -.06, 0)}))])
+CH = lambda k: dict(rot={'body': (-8, -20 + k, 0), 'arm.R': (40, 0, -10), 'arm.L': (-50, 0, 20), 'tail2.L': (0, 0, 10 * k)}, loc={'coil': (0, -.06 + .02 * k, 0)})
+action('charge_loop', [(0, CH(0)), (5, CH(1)), (10, CH(0))])
+action('fire_charge', [(0, dict(rot={**ARMS(-70)})), (6, dict(rot={**ARMS(-80), 'head': (-6, 0, 0)})), (12, dict(rot={**ARMS(-70)}))])
+action('knockback', [(0, dict()), (4, dict(rot={'coil': (-20, 0, 0), 'body': (-30, 0, 0), 'head': (-20, 0, 0), **ARMS(40)}, loc={'coil': (0, .2, -.3)})), (14, dict(rot={'body': (-10, 0, 0)})), (20, dict())])
+action('power', [(0, dict()), (6, dict(rot={'arm.R': (-120, 0, -20), 'arm.L': (-120, 0, 20), 'head': (-12, 0, 0)})), (20, dict())])
+rig.animation_data.action = bpy.data.actions['idle']
+rig.scale = (.7, .7, .7)            # ほかの隊員（約1.8）より ひとまわり大きい 約2.3 に
+
 n = len(mesh.data.vertices)
 bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_apply=True, export_yup=True, export_skins=True, export_def_bones=False, export_animations=False)
+bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_animation_mode='ACTIONS', export_force_sampling=True,
+                          export_apply=True, export_yup=True, export_skins=True, export_def_bones=False)
 bpy.ops.wm.save_as_mainfile(filepath=out.replace('.glb', '.blend'))
 print('wrote', out, n, 'verts')

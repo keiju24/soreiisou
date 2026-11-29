@@ -179,7 +179,10 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
+// 操作するキャラ：?char= か、本部のセーブの 編成の先頭（リーダー）。本部の隊員の名前 → 戦闘データの名前
+const CREW2CHAR = { kuroneko: 'imponyan', tetsuja: 'tetsuja' };
+const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
+const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';
 import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129d';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
@@ -213,8 +216,9 @@ const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes] = awa
 ]);
 D = skillsJson; Object.assign(COL, colJson);
 const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
+$('who').textContent = CH.name || $('who').textContent;
 // 本部の レベル（にっきの セーブ）を 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
-const PLV = (() => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars.kuroneko && sv.chars.kuroneko.lv) || 1)); } catch (e) { return 1; } })();
+const PLV = (() => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars[LEADER] && sv.chars[LEADER].lv) || 1)); } catch (e) { return 1; } })();
 { const k = 1 + (PLV - 1) * .03, k2 = 1 + (PLV - 1) * .02, st0 = CH.stats || { chi: 90, you: 80, mam: 40 }; CH.stats = { ...st0, chi: Math.round(st0.chi * k), you: Math.round(st0.you * k), mam: Math.round(st0.mam * k2) }; CH.hp = Math.round(CH.hp * k2); }
 const mapE = mapRes.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); app.root.addChild(mapE);
 const IS_FIELD = !!COL.field;

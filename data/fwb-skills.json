@@ -325,6 +325,32 @@
         "mam": 40,
         "_説明": "ちから（物理）・ようりょく（妖術）・まもり。ダメージ ＝ 攻撃×威力÷100 × 100÷(100＋まもり) × 属性 × 乱数 × クリティカル"
       }
+    },
+    "tetsuja": {
+      "name": "テツジャ",
+      "model": "models/tetsuja.glb",
+      "hp": 1700,
+      "fixed": {
+        "A": "triple",
+        "special": "special",
+        "skill": "super_dodge"
+      },
+      "selectable": [
+        "charge",
+        "fire",
+        "dodge",
+        "power"
+      ],
+      "defaultSet": {
+        "X": "power",
+        "Y": "dodge"
+      },
+      "stats": {
+        "chi": 75,
+        "you": 45,
+        "mam": 95,
+        "_説明": "とぐろの鉄よろいタンク：HP と まもりが とても高い。かわりに ようりょく（妖術）は低め"
+      }
     }
   },
   "effects": {
