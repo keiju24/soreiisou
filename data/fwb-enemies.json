@@ -515,22 +515,22 @@
       "height": 4.5,
       "modelBase": 0.0,
       "modelHeight": 4.93,
-      "hp": 8000,
+      "hp": 3000,
       "chi": 180,
       "you": 220,
-      "mam": 150,
+      "mam": 40,
       "speed": 1.5,
       "chaseSpeed": 2.5,
       "turn": 120,
       "collider": 1.2,
-      "poise": 160,
+      "poise": 120,
       "size": "boss",
       "element": "dark",
       "weak": [
         "light"
       ],
       "resist": [],
-      "dmgMul": 0.4,
+      "dmgMul": 0.25,
       "orbs": [
         250,
         400
@@ -731,10 +731,10 @@
       "height": 2.6,
       "modelBase": 0.0,
       "modelHeight": 4.93,
-      "hp": 250,
+      "hp": 120,
       "chi": 80,
       "you": 120,
-      "mam": 40,
+      "mam": 20,
       "speed": 2.4,
       "turn": 240,
       "collider": 0.7,
@@ -745,7 +745,7 @@
         "light"
       ],
       "resist": [],
-      "dmgMul": 0.45,
+      "dmgMul": 0.25,
       "orbs": [
         0,
         0

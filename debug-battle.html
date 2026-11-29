@@ -181,7 +181,7 @@ const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129b';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129c';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
@@ -213,6 +213,9 @@ const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes] = awa
 ]);
 D = skillsJson; Object.assign(COL, colJson);
 const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
+// 本部の レベル（にっきの セーブ）を 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
+const PLV = (() => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars.kuroneko && sv.chars.kuroneko.lv) || 1)); } catch (e) { return 1; } })();
+{ const k = 1 + (PLV - 1) * .03, k2 = 1 + (PLV - 1) * .02, st0 = CH.stats || { chi: 90, you: 80, mam: 40 }; CH.stats = { ...st0, chi: Math.round(st0.chi * k), you: Math.round(st0.you * k), mam: Math.round(st0.mam * k2) }; CH.hp = Math.round(CH.hp * k2); }
 const mapE = mapRes.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); app.root.addChild(mapE);
 const IS_FIELD = !!COL.field;
 
@@ -1337,9 +1340,9 @@ function mapEnemies(g, T, scale, big) {
     if (e.hp <= 0 || e.state === 'Dead' || e.state === 'Despawn' || e.state === 'Spawn') continue;
     const [px, py] = T(e.pos.x, e.pos.z);
     if (e.sen && !e.T.clone) {
-      if (['patrol', 'search', 'wait'].includes(e.sen.mode) || e.sen.mode === 'escape') continue;   // 見つけるまで・逃走中は べつの 目印
-      g.beginPath(); g.arc(px, py, 11 * scale, 0, 7); g.fillStyle = '#8a30e8'; g.fill(); g.lineWidth = 2.5 * scale; g.strokeStyle = '#fff'; g.stroke();
-      g.fillStyle = '#fff'; g.font = `${Math.round(12 * scale)}px FWB, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('仙', px, py + .5);
+      if (e.sen.mode === 'wait' || !e.root.enabled) continue;                                    // 学校で かくれている あいだは 出さない
+      g.beginPath(); g.arc(px, py, 12 * scale, 0, 7); g.fillStyle = '#ffb81c'; g.fill(); g.lineWidth = 3 * scale; g.strokeStyle = '#5a1a8a'; g.stroke();
+      g.fillStyle = '#5a1a8a'; g.font = `${Math.round(12 * scale)}px FWB, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('仙', px, py + .5);
       continue;
     }
     const chase = ['Alert', 'Chase', 'Positioning', 'AttackWindup', 'AttackActive', 'AttackRecovery'].includes(e.state);
@@ -1416,7 +1419,7 @@ function senseiMissionInit() {
   b.hpFloor = Math.round(b.hpMax * enemyJson.types.sensei.sensei.floor);
   MSTATE.sm = 'SearchBoss'; MSTATE.obj = '街を見回っている シンメトリ仙生を探そう！'; MSTATE.searchT = 0;
   // ボスバー：第一戦目の おわり（60%）と 完全対称（30%）
-  const bs = $('bossBar').querySelectorAll('.bb s'); if (bs[0]) bs[0].style.left = '60%'; if (bs[1]) bs[1].style.left = '30%';
+  const bs = $('bossBar').querySelectorAll('.bb s'); bs.forEach(e => e.style.display = 'none');   // 第一戦目は しるしなし
   ES.on('sensei', senseiEvent);
 }
 function senseiEvent(en, ev, arg) {
@@ -1434,7 +1437,8 @@ function senseiEvent(en, ev, arg) {
     case 'school': MSTATE.obj = '小学校で シンメトリ仙生を 倒そう！'; MSTATE.toSchool = true; MSTATE.sm = 'ChaseToSchool'; break;
     case 'hidden': MSTATE.ready2 = true; MSTATE.obj = '小学校で シンメトリ仙生を 倒そう！'; $('bossBar').classList.remove('on'); ES.setBgm('explore'); break;
     case 'intro2': MSTATE.sm = 'SchoolIntro'; MSTATE.obj = '小学校で シンメトリ仙生を 倒そう！'; break;
-    case 'battle2': MSTATE.sm = 'SecondBattle'; MSTATE.obj = 'シンメトリ仙生を 倒そう！'; $('bossPhase').textContent = '怒りの補習'; ES.setBgm('boss'); break;
+    case 'battle2': { const bs = $('bossBar').querySelectorAll('.bb s'); if (bs[0]) { bs[0].style.display = ''; bs[0].style.left = '50%'; } }   // 第二戦目：まん中で 完全対称
+      MSTATE.sm = 'SecondBattle'; MSTATE.obj = 'シンメトリ仙生を 倒そう！'; $('bossPhase').textContent = '怒りの補習'; ES.setBgm('boss'); break;
     case 'phase': if (arg === 2) { MSTATE.sm = 'FinalPhase'; $('bossPhase').textContent = '完全対称'; $('bossBar').classList.add('rage'); bigBanner('完全対称形態'); sayLine('シンメトリ仙生', 'すべてを 左右対称に してやろう！'); } break;
     case 'ult': bigBanner('究極奥義・完全シンメトリー', true); break;
     case 'ultStart': ES.sfx('chime', null, .8); break;
@@ -1463,11 +1467,10 @@ function senseiMissionUpdate(dt) {
 function senseiMinimap(g, T, scale) {
   const b = SENSEI; if (!b || MSTATE.done) return;
   const circle = (x, z, r, col, fill) => { const [px, py] = T(x, z), [qx] = T(x + r, z); g.beginPath(); g.arc(px, py, Math.abs(qx - px), 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = 3 * scale; g.strokeStyle = col; g.stroke(); };
-  if (MSTATE.sm === 'SearchBoss' && MSTATE.searchT > MS.sensei.hintAfter) {
+  if (false && MSTATE.sm === 'SearchBoss' && MSTATE.searchT > MS.sensei.hintAfter) {   // ボスの アイコンを いつも 出すので おおよその 場所は つかわない
     if (!MSTATE.hint || MSTATE.hint.t < MSTATE.t - 15) MSTATE.hint = { t: MSTATE.t, x: b.pos.x + (Math.random() - .5) * 20, z: b.pos.z + (Math.random() - .5) * 20 };
     circle(MSTATE.hint.x, MSTATE.hint.z, 26, 'rgba(150,70,255,.9)', 'rgba(150,70,255,.22)');
   }
-  if (['BossEscape', 'ChaseToSchool'].includes(MSTATE.sm) && !MSTATE.ready2) { const [px, py] = T(b.pos.x, b.pos.z); g.beginPath(); g.arc(px, py, 9 * scale, 0, 7); g.fillStyle = '#9a40ff'; g.fill(); g.lineWidth = 2 * scale; g.strokeStyle = '#fff'; g.stroke(); }
   if (MSTATE.toSchool && MSTATE.sm === 'ChaseToSchool') for (const gp of ES.sensei.gates) { const [px, py] = T(gp.x, gp.z); g.font = `${Math.round(18 * scale)}px FWB, sans-serif`; g.textAlign = 'center'; g.fillStyle = '#ffde3a'; g.strokeStyle = '#2a1a00'; g.lineWidth = 4 * scale; g.strokeText('★', px, py); g.fillText('★', px, py); }
 }
 function missionUpdate(dt) {
@@ -1486,7 +1489,8 @@ function missionUpdate(dt) {
     if (P.pos.x > a[0] && P.pos.x < b[0] && P.pos.z > a[1] && P.pos.z < b[1]) { closeGates(); ES.startBoss(B); }
   }
   if (B && $('bossBar').classList.contains('on')) {
-    const r = B.hp / B.hpMax; B.ghost = Math.max(r, (B.ghost ?? 1) - dt * .35);
+    const fl = B.sen && !B.T.clone ? Math.round(B.hpMax * enemyJson.types.sensei.sensei.floor) : 0, st2 = B.sen && ES.sensei.stage === 2;
+    const r = !B.sen ? B.hp / B.hpMax : st2 ? B.hp / fl : clamp((B.hp - fl) / (B.hpMax - fl), 0, 1); if (B.barStage !== ES.sensei.stage) { B.barStage = ES.sensei.stage; B.ghost = 1; } B.ghost = Math.max(r, (B.ghost ?? 1) - dt * .35);
     $('bossBar').querySelector('.bb i').style.width = (r * 100) + '%'; $('bossBar').querySelector('.bb u').style.width = (B.ghost * 100) + '%';
     $('bossBar').querySelector('.dg i').style.width = (B.state === 'Down' ? B.downT / B.T.down.time * 100 : B.boss.downGauge / B.T.poise * 100) + '%';
     $('bossBar').classList.toggle('down', B.state === 'Down');
@@ -1564,7 +1568,8 @@ app.on('update', (rdt) => {
     const f = fwd(); camE.setPosition(P.pos.x + f.x * 3.4 + f.z * 1.2, 1.3, P.pos.z + f.z * 3.4 - f.x * 1.2); camE.lookAt(P.pos.x + f.z * 1.0, .9, P.pos.z - f.x * 1.0);   // キャラが画面の左がわ（パネルにかくれない）
   } else {
     const zoomTarget = cam.zoomT > 0 ? .5 : 1; cam.zoomT = Math.max(0, (cam.zoomT || 0) - dt); cam.zoom += (zoomTarget - cam.zoom) * Math.min(1, dt * 6);
-    const bossCam = ES.boss && (ES.boss.boss.intro > 0 || (ES.boss.boss.dead && ES.boss.deadT < 4.5)), bossFight = ES.boss && ES.boss.boss.active;
+    const escCam = ES.boss && ES.boss.sen && ES.boss.sen.mode === 'escape' && ES.boss.sen.t < 1.8;
+    const bossCam = ES.boss && ES.boss.root.enabled && (ES.boss.boss.intro > 0 || escCam || (ES.boss.boss.dead && ES.boss.deadT < 4.5)), bossFight = ES.boss && ES.boss.boss.active && ES.boss.root.enabled;
     cam.bossK = (cam.bossK || 0) + ((bossCam ? 2.3 : bossFight ? 1.9 : 1) - (cam.bossK || 1)) * Math.min(1, dt * 2);   // ボス戦は 引いた視点（なめらかに）
     const ya = cam.yaw * Math.PI / 180, pp = cam.pitch * Math.PI / 180, dist = cam.dist * cam.zoom * Math.max(1, cam.bossK);
     let sx = 0, sy = 0; if (cam.shakeT > 0) { cam.shakeT -= dt; if (shakeOn) { const a = Math.min(cam.shake, enemyJson.global.shakeMax); sx = (Math.random() - .5) * a; sy = (Math.random() - .5) * a; } } else cam.shake = 0;
@@ -1585,7 +1590,7 @@ app.on('update', (rdt) => {
   drawDebug();
 });
 app.on('postupdate', (dt) => secondary(hitstop > 0 ? 0 : Math.min(dt, 1 / 20)));
-window.__dbg = { get FIELD() { return FIELD; }, ES, MSTATE, get hp() { return hp; }, set hp(v) { hp = v; }, get hitstop() { return hitstop; }, cam, app, P, SK, G, U, cd, shapes, overlap, hurtboxes, worldEvents, runTests, findTarget, get yokai() { return yokai; }, set yokai(v) { yokai = v; }, get hp() { return hp; }, enemies, techset, trySlot, keys, pressed, released, hurtPlayer, clipLen };
+window.__dbg = { get FIELD() { return FIELD; }, ES, MSTATE, PLV, CH, get hp() { return hp; }, set hp(v) { hp = v; }, get hitstop() { return hitstop; }, cam, app, P, SK, G, U, cd, shapes, overlap, hurtboxes, worldEvents, runTests, findTarget, get yokai() { return yokai; }, set yokai(v) { yokai = v; }, get hp() { return hp; }, enemies, techset, trySlot, keys, pressed, released, hurtPlayer, clipLen };
 </script>
 </body>
 </html>
