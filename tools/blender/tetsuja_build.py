@@ -175,15 +175,30 @@ for k in range(12):
     sphere(M_SCALE, 'arm.L', (sh_c[0] + math.cos(a) * r, sh_c[1] + math.sin(a) * r, sh_c[2] + .05), (.07 - k * .003, .07 - k * .003, .04))
 # ---------------- 頭（大きくてまるい。顔は描いた絵）----------------
 HY, HR = 1.66, .56
+# 頭の形：写真の本人に合わせて 球を変形する（座標は 頭のまん中が原点・Blender の −Y が前・Z が上）
+def sstep(t): t = min(1, max(0, t)); return t * t * (3 - 2 * t)
+def head_shape(co, R):
+    X, Y, Z = co.x / R, co.y / R, co.z / R
+    w = .82 * (1 - .4 * sstep((-.1 - Z) / .9))           # 横はば：顔のはばに。ほお から あご へ 細く
+    x = X * w
+    y = Y * (.9 - .12 * sstep((-.2 - Z) / .8) * (Y > 0))  # おくゆき（うしろ下は 首へ むけて 少し しぼる）
+    z = Z * (1.1 if Z > 0 else 1.0)                       # 頭のてっぺんを 少し高く
+    if Y < 0:                                             # 前：鼻・まゆ・あご
+        f = min(1, -Y * 1.4)
+        y -= f * (.07 * math.exp(-((X / .13) ** 2 + ((Z + .2) / .16) ** 2))   # 鼻
+                  + .035 * math.exp(-((Z - .17) / .07) ** 2) * math.exp(-(X / .45) ** 2)   # まゆ
+                  + .03 * math.exp(-((X / .25) ** 2 + ((Z + .72) / .14) ** 2)))   # あご
+    return Vector((x * R, y * R, z * R))
 def head_sphere():
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=HR)
+    for v in bm.verts: v.co = head_shape(v.co, HR)
     uv = bm.loops.layers.uv.new('UVMap')
     for f in bm.faces:
         for l in f.loops:
             x, y, z = l.vert.co
             l[uv].uv = (x / (2 * HR) + .5, z / (2 * HR) + .5) if y < .12 * HR else (.02, .02)   # 前の半分だけに 顔の絵（Blender の −Y が前）
     me = bpy.data.meshes.new('head'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('head', me))
-    o.scale = (1.0, .94, .96); o.location = P(0, HY, 0)
+    o.location = P(0, HY, 0)
     bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
     o = add(o, M_FACE, 'head'); o.data.materials.append(M_FLESH)
     for pl in o.data.polygons:                 # 前を向いた面だけ 写真、ほかは 肌の色（つなぎめで 写真が のびないように）
@@ -204,12 +219,13 @@ for v in bm.verts:
         for _ in range(4):
             z = max(-R1 * .98, min(R1 * .98, hairline(v))); rr = math.sqrt(max(0, R1 * R1 - z * z))
             v.co = Vector((math.cos(az) * rr, math.sin(az) * rr, z))
+for v in bm.verts: v.co = head_shape(v.co, R1) * 1.0
 me = bpy.data.meshes.new('hair'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('hair', me))
-o.scale = (1.0, .94, .96); o.location = P(0, HY, 0)
+o.location = P(0, HY, 0)
 bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
 o.modifiers.new('s', 'SOLIDIFY').thickness = .015; add(o, M_HAIR, 'head')
 # 耳
-for s in (-1, 1): sphere(M_FLESH, 'head', (s * HR * .98, HY - .04, 0), (.12, .18, .1))
+for s in (-1, 1): sphere(M_FLESH, 'head', (s * HR * .8, HY - .05, -.02), (.11, .19, .1))
 # ヘビのしるし：頭のうしろに 小さな扇のえり（うろこ）
 for k in range(7):
     a = D(-75 + k * 25); x, y = math.sin(a) * .46, HY - .2 + math.cos(a) * .46
