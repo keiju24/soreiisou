@@ -1046,7 +1046,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261129f';
+const ASSET_V = '20261129g';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1562,7 +1562,7 @@ const LOOK = {
   ichigo:    { h: .98, w: .95, top: '#f4f1ea', bot: '#c23a3a', skin: '#f1c8a0', shoe: '#5a3f25', glove: '#f1c8a0', acc: '#3f8a3a', parts: ['hakama', 'leaf', 'sash'] },
   unko:      { h: .9, w: 1.08, top: '#7a5432', bot: '#5a3f25', skin: '#f1c8a0', shoe: '#3a2a1e', glove: '#7a5432', acc: '#f08ab0', parts: ['robe', 'swirlhat', 'dots'] },
   shima:     { h: .98, w: 1.15, top: '#ece4d6', bot: '#ece4d6', skin: '#d08c5c', shoe: '#ece4d6', glove: '#ece4d6', acc: '#4d6b1c', parts: ['belly', 'pack'] },   // glb が読めないときの代わり
-  tetsuja:   { h: 1.15, w: 1.45, top: '#5d636b', bot: '#3f8574', skin: '#e9c4a0', shoe: '#3f8574', glove: '#33373d', acc: '#d8b04a', parts: ['belly', 'helmet', 'spikes'] },   // glb が読めないときの代わり
+  tetsuja:   { h: 1.15, w: 1.45, top: '#3b3d42', bot: '#9a3a22', skin: '#e9c4a0', shoe: '#222326', glove: '#222326', acc: '#d8b04a', parts: ['belly', 'helmet', 'spikes'] },   // glb が読めないときの代わり
   kenshin:   { h: 1.02, w: 1.0, top: '#e07a35', bot: '#e07a35', skin: '#e9c4a0', shoe: '#2b2421', glove: '#4a4f47', acc: '#8b9188', parts: ['toolbelt', 'goggles', 'pack'] },
 };
 // ---- 進化：進化すると名前・必殺技の名前・見た目（光る輪と胸のしるし）が変わり、能力が 1.2 倍 ----

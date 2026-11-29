@@ -21,13 +21,13 @@ def to_image(name, pil):
     a = np.asarray(pil, dtype=np.float32)[::-1] / 255.0
     img = bpy.data.images.new(name, w, h, alpha=True); img.pixels.foreach_set(a.ravel()); img.file_format = 'PNG'; img.pack(); return img
 def scales_img():
-    W = 256; im = Image.new('RGB', (W, W), '#2f6b5e'); d = ImageDraw.Draw(im)
+    W = 256; im = Image.new('RGB', (W, W), '#6a2818'); d = ImageDraw.Draw(im)
     R = 32
     for row in range(-1, W // (R // 2) + 2):
         for col in range(-1, W // R + 2):
             cx = col * R + (row % 2) * R / 2; cy = row * R / 2
-            d.ellipse([cx - R * .62, cy - R * .2, cx + R * .62, cy + R * .95], fill='#3f8574', outline='#1d4a40', width=3)
-            d.arc([cx - R * .45, cy, cx + R * .45, cy + R * .7], 200, 340, fill='#6fb09a', width=2)
+            d.ellipse([cx - R * .62, cy - R * .2, cx + R * .62, cy + R * .95], fill='#8a3a22', outline='#3e140a', width=3)
+            d.arc([cx - R * .45, cy, cx + R * .45, cy + R * .7], 200, 340, fill='#c0704a', width=2)
     return im.filter(ImageFilter.GaussianBlur(.6))
 def belly_img():
     W = 256; im = Image.new('RGB', (W, W), '#e8dcb4'); d = ImageDraw.Draw(im)
@@ -82,7 +82,7 @@ def mat(name, col=None, rough=.7, metal=0., img=None, emit=0.):
     if name in MATS: return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
-    if col: b.inputs['Base Color'].default_value = (*[int(col[i:i + 2], 16) / 255 for i in (1, 3, 5)], 1)
+    if col: b.inputs['Base Color'].default_value = (*[(int(col[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)], 1)   # 色を 見たとおりに（リニアに なおす）
     if img:
         t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img
         m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
@@ -90,10 +90,10 @@ def mat(name, col=None, rough=.7, metal=0., img=None, emit=0.):
     MATS[name] = m; return m
 M_SCALE = mat('scale', img=to_image('scales', scales_img()), rough=.55)
 M_BELLY = mat('belly', img=to_image('belly', belly_img()), rough=.7)
-M_IRON = mat('iron', '#5d636b', rough=.38, metal=.75)
-M_DARK = mat('iron_dark', '#33373d', rough=.45, metal=.7)
+M_IRON = mat('iron', '#4a4c52', rough=.4, metal=.75)       # 黒鉄
+M_DARK = mat('iron_dark', '#222326', rough=.45, metal=.7)
 M_GOLD = mat('gold', '#d8b04a', rough=.3, metal=.9)
-M_SKIN = mat('skin', '#3f8574', rough=.55)
+M_SKIN = mat('skin', '#9a3a22', rough=.55)                 # 赤銅の服
 M_FLESH = mat('flesh', SKIN, rough=.65)
 M_FLESH.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[(int(SKIN[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)], 1)   # 写真の肌と 同じ色に（リニアに なおす）
 M_HAIR = mat('hair', HAIR, rough=.9)
