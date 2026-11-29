@@ -289,10 +289,34 @@ bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.tr
 add(o, M_HAIR, 'head')   # うすく（ふちの厚みが 帽子のように 見えないように）
 # 耳
 for s in (-1, 1): sphere(M_FLESH, 'head', (s * (HR * .7 + .015), HY + .01, -.03), (.09, .2, .11), rot=(0, s * 15, 0))
-# ヘビのしるし：頭のうしろに 小さな扇のえり（うろこ）
-for k in range(7):
-    a = D(-75 + k * 25); x, y = math.sin(a) * .46, HY - .26 + math.cos(a) * .46
-    sphere(M_SCALE, 'head', (x, y, -.36), (.26, .42, .08), rot=(0, 0, -math.degrees(a)))
+# 頭の左右の 刃のつばさ（もとの 耳のような えり）：黒鉄の 鋭い刃。内がわの すじは 深紅に光る
+def blade(m, bone, base, tip, w, th, bend=0.):
+    """平たい 刃（根もとの はば w・あつさ th）。base → tip。bend で 先を 少し そらす"""
+    b, t = P(*base), P(*tip); d = (t - b); L = d.length; d.normalize()
+    side = d.cross(Vector((0, 1, 0))); side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0))
+    fwd = side.cross(d).normalized()
+    mid = b + d * L * .45 + side * w * .15 + fwd * bend
+    pts = [b - side * w / 2, mid + side * w * .42, t, mid - side * w * .2]          # かたほうに ふくらんだ 刃の形
+    bm = bmesh.new(); vs = [bm.verts.new(p + fwd * th / 2) for p in pts] + [bm.verts.new(p - fwd * th / 2) for p in pts]
+    for i in range(4):
+        j = (i + 1) % 4; bm.faces.new((vs[i], vs[j], vs[j + 4], vs[i + 4]))
+    bm.faces.new(vs[:4]); bm.faces.new(vs[4:][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('blade'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('blade', me))
+    o = add(o, m, bone)
+    for pl in o.data.polygons: pl.use_smooth = False
+    return o
+CX, CY, CZ = 0, HY - .08, -.3
+for k in range(8):                     # 左右に 4まいずつ：つばさのように 外へ・少し上へ 広がる
+    sd = -1 if k < 4 else 1; j = k % 4
+    a = D(sd * (48 + j * 20)); ln = .7 - j * .1
+    base = (CX + sd * .3 + math.sin(a) * .05, CY + .05 + math.cos(a) * .05, CZ)
+    tip = (base[0] + math.sin(a) * ln, base[1] + math.cos(a) * ln, CZ - .14)
+    blade(M_DARK, 'head', base, tip, .2, .035, -.04)
+    tip2 = (base[0] + math.sin(a) * ln * .78, base[1] + math.cos(a) * ln * .78, CZ - .1)
+    blade(M_WISP, 'head', (base[0], base[1], CZ + .02), tip2, .07, .02, -.03)        # 深紅の 光るすじ
+for sd in (-1, 1):
+    sphere(M_IRON, 'head', (CX + sd * .3, CY + .05, CZ + .02), (.2, .2, .1))      # 刃の 根もとの 鉄の金具
+    sphere(M_GOLD, 'head', (CX + sd * .32, CY + .05, CZ - .03), (.08, .08, .05))
 
 # ---------------- まとめて、骨を入れる ----------------
 bpy.ops.object.select_all(action='DESELECT')
