@@ -41,7 +41,8 @@ _src = ImageEnhance.Brightness(_src).enhance(1.3)
 def _avg(b): return tuple(int(v) for v in ImageStat.Stat(_src.crop(b)).mean)
 _sk = [_avg(b) for b in ((88, 112, 100, 128), (150, 112, 162, 128), (105, 60, 140, 72), (110, 160, 140, 168))]   # ほっぺ・おでこ・あご
 SKIN = '#%02x%02x%02x' % tuple(sum(c[i] for c in _sk) // len(_sk) for i in range(3))
-HAIR = '#%02x%02x%02x' % tuple(int(v * .55) for v in _avg((100, 15, 150, 35)))   # 坊主頭（少し暗く）
+_h = _avg((100, 15, 150, 35))
+HAIR = '#%02x%02x%02x' % tuple(int(h * .78) for h in _h)   # 坊主頭：写真の かみの色（少し暗く）
 def face_img():
     # 写真の 目の高さ（y≈100）を 絵のまん中、口（y≈150）を まん中から 0.4 下に合わせる
     W = 512; k = 3.2; ex, ey = 124, 100
@@ -174,20 +175,28 @@ for k in range(12):
     a = k / 12 * math.pi * 3.2; r = .22 - k * .016
     sphere(M_SCALE, 'arm.L', (sh_c[0] + math.cos(a) * r, sh_c[1] + math.sin(a) * r, sh_c[2] + .05), (.07 - k * .003, .07 - k * .003, .04))
 # ---------------- 頭（大きくてまるい。顔は描いた絵）----------------
-HY, HR = 1.66, .56
+HY, HR = 1.74, .56
 # 頭の形：写真の本人に合わせて 球を変形する（座標は 頭のまん中が原点・Blender の −Y が前・Z が上）
 def sstep(t): t = min(1, max(0, t)); return t * t * (3 - 2 * t)
+# 写真から はかった 顔のはば（頭の高さ Z ごと。目の高さ＝0.12・口＝−0.5・あご先＝−0.7・おでこの生えぎわ＝0.6 あたり）
+W_TAB = [(-1.0, .22), (-.86, .3), (-.7, .46), (-.5, .63), (-.25, .69), (.12, .71), (.4, .8), (.65, .93), (.85, 1.0), (1.0, 1.0)]
+def lerp_tab(tab, z):
+    for (z0, a), (z1, b) in zip(tab, tab[1:]):
+        if z <= z1: t = (z - z0) / (z1 - z0); t = t * t * (3 - 2 * t); return a + (b - a) * t
+    return tab[-1][1]
 def head_shape(co, R):
     X, Y, Z = co.x / R, co.y / R, co.z / R
-    w = .82 * (1 - .4 * sstep((-.1 - Z) / .9))           # 横はば：顔のはばに。ほお から あご へ 細く
-    x = X * w
-    y = Y * (.9 - .12 * sstep((-.2 - Z) / .8) * (Y > 0))  # おくゆき（うしろ下は 首へ むけて 少し しぼる）
-    z = Z * (1.1 if Z > 0 else 1.0)                       # 頭のてっぺんを 少し高く
-    if Y < 0:                                             # 前：鼻・まゆ・あご
+    x = X * lerp_tab(W_TAB, Z)
+    y = Y * (.92 - .2 * sstep((-.45 - Z) / .5))            # 下のほうは 首へむけて 前後も しぼる
+    z = Z * (1.15 if Z > 0 else 1.0)                      # 坊主頭の てっぺんは 少し高い
+    if Y > 0: y *= 1 + .08 * math.exp(-((Z - .3) / .35) ** 2)   # 後頭部の ふくらみ
+    if Y < 0:                                             # 前：鼻・まゆ・ほお骨・あご
         f = min(1, -Y * 1.4)
-        y -= f * (.07 * math.exp(-((X / .13) ** 2 + ((Z + .2) / .16) ** 2))   # 鼻
-                  + .035 * math.exp(-((Z - .17) / .07) ** 2) * math.exp(-(X / .45) ** 2)   # まゆ
-                  + .03 * math.exp(-((X / .25) ** 2 + ((Z + .72) / .14) ** 2)))   # あご
+        y -= f * (.08 * math.exp(-((X / .12) ** 2 + ((Z + .19) / .15) ** 2))   # 鼻
+                  + .04 * math.exp(-((Z - .2) / .07) ** 2) * math.exp(-(X / .4) ** 2)   # まゆ
+                  + .03 * math.exp(-(((abs(X) - .38) / .14) ** 2 + ((Z + .12) / .16) ** 2))   # ほお骨
+                  + .05 * math.exp(-((X / .24) ** 2 + ((Z + .68) / .12) ** 2)))   # あご
+        y += f * .03 * math.exp(-(((abs(X) - .28) / .1) ** 2 + ((Z - .1) / .07) ** 2))   # 目のくぼみ
     return Vector((x * R, y * R, z * R))
 def head_sphere():
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=HR)
@@ -206,13 +215,13 @@ def head_sphere():
     return o
 head_sphere()
 # 坊主頭（短いかみ：頭のてっぺん側だけ 少し大きい球）
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=160, v_segments=80, radius=HR * 1.035)
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=160, v_segments=80, radius=HR * 1.012)
 def hairline(v):   # かみの生えぎわ：おでこは高く、横は耳の上、うしろは首まで
     t = min(1, max(0, -v.co.y / HR * 1.5 + .35)); t = t * t * (3 - 2 * t)
-    return HR * (-.55 + 1.1 * t)
+    return HR * (-.55 + .92 * t + .06 * (1 - (v.co.x / HR) ** 2) * t)
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hairline(v)], context='VERTS')
 # ふちの点を 生えぎわの線の上に のせて、ガタガタを なくす
-R1 = HR * 1.035
+R1 = HR * 1.012
 for v in bm.verts:
     if v.is_boundary:
         az = math.atan2(v.co.y, v.co.x)
@@ -223,12 +232,12 @@ for v in bm.verts: v.co = head_shape(v.co, R1) * 1.0
 me = bpy.data.meshes.new('hair'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('hair', me))
 o.location = P(0, HY, 0)
 bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
-o.modifiers.new('s', 'SOLIDIFY').thickness = .015; add(o, M_HAIR, 'head')
+add(o, M_HAIR, 'head')   # うすく（ふちの厚みが 帽子のように 見えないように）
 # 耳
-for s in (-1, 1): sphere(M_FLESH, 'head', (s * HR * .8, HY - .05, -.02), (.11, .19, .1))
+for s in (-1, 1): sphere(M_FLESH, 'head', (s * (HR * .7 + .015), HY + .01, -.03), (.09, .2, .11), rot=(0, s * 15, 0))
 # ヘビのしるし：頭のうしろに 小さな扇のえり（うろこ）
 for k in range(7):
-    a = D(-75 + k * 25); x, y = math.sin(a) * .46, HY - .2 + math.cos(a) * .46
+    a = D(-75 + k * 25); x, y = math.sin(a) * .46, HY - .26 + math.cos(a) * .46
     sphere(M_SCALE, 'head', (x, y, -.36), (.26, .42, .08), rot=(0, 0, -math.degrees(a)))
 
 # ---------------- まとめて、骨を入れる ----------------
