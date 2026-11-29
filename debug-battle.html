@@ -180,7 +180,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
-import { setupField } from './lib/fwb-field.mjs?v=20261128c';
+import { setupField } from './lib/fwb-field.mjs?v=20261129a';
 import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129a';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
@@ -1330,6 +1330,23 @@ function spawnMission() {
 }
 spawnMission();
 if (MS.type === 'sensei') senseiMissionInit();
+// 地図（ミニマップ・M の 大きい地図）に 敵の 位置（動きに あわせて 毎回 描く）。仙生は 見つけるまで 出さない
+function mapEnemies(g, T, scale, big) {
+  if (big) scale *= 2.2;                                   // 大きい 地図は 縮めて 見せるので 大きめに
+  for (const e of enemies) {
+    if (e.hp <= 0 || e.state === 'Dead' || e.state === 'Despawn' || e.state === 'Spawn') continue;
+    const [px, py] = T(e.pos.x, e.pos.z);
+    if (e.sen && !e.T.clone) {
+      if (['patrol', 'search', 'wait'].includes(e.sen.mode) || e.sen.mode === 'escape') continue;   // 見つけるまで・逃走中は べつの 目印
+      g.beginPath(); g.arc(px, py, 11 * scale, 0, 7); g.fillStyle = '#8a30e8'; g.fill(); g.lineWidth = 2.5 * scale; g.strokeStyle = '#fff'; g.stroke();
+      g.fillStyle = '#fff'; g.font = `${Math.round(12 * scale)}px FWB, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('仙', px, py + .5);
+      continue;
+    }
+    const chase = ['Alert', 'Chase', 'Positioning', 'AttackWindup', 'AttackActive', 'AttackRecovery'].includes(e.state);
+    g.beginPath(); g.arc(px, py, (e.T.clone ? 5 : 4.5) * scale, 0, 7); g.fillStyle = e.T.clone ? '#b070ff' : chase ? '#ff2a3a' : '#e8604a'; g.fill(); g.lineWidth = 1.5 * scale; g.strokeStyle = '#fff'; g.stroke();
+  }
+}
+if (FIELD) FIELD.drawExtra = (g, T, scale, labels) => { mapEnemies(g, T, scale, labels); if (MS.type === 'sensei') senseiMinimap(g, T, scale, labels); };
 // ---- 読みこみ中に 描き方（シェーダー）を ぜんぶ 先に作っておく ----
 // はじめて 見える敵・エフェクト・予告・残像で その場で作ると、そのたびに 一瞬 フリーズするため
 async function prewarm() {
@@ -1400,7 +1417,6 @@ function senseiMissionInit() {
   MSTATE.sm = 'SearchBoss'; MSTATE.obj = '街を見回っている シンメトリ仙生を探そう！'; MSTATE.searchT = 0;
   // ボスバー：第一戦目の おわり（60%）と 完全対称（30%）
   const bs = $('bossBar').querySelectorAll('.bb s'); if (bs[0]) bs[0].style.left = '60%'; if (bs[1]) bs[1].style.left = '30%';
-  FIELD && (FIELD.drawExtra = senseiMinimap);
   ES.on('sensei', senseiEvent);
 }
 function senseiEvent(en, ev, arg) {
