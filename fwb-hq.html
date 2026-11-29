@@ -618,7 +618,7 @@ const ALL_CREW = [
   { key: 'kenshin', name: 'Kenshin', img: 'KENSHIN', role: 'R', prop: 'wrench', moves: ['レンチ打ち', '砲台設置', 'バリア展開', '試作機起動'] },
   { key: 'kuroneko', name: 'インポニャン', img: 'KURO', role: 'A', prop: 'none', tw: { sub: 5 }, moves: ['ねこパンチ', 'しっぽ回転', '鬼火とばし', 'ふたまた鬼火'] },
   { key: 'shima', name: 'シマさん', img: 'SHIMA', role: 'R', prop: 'none', moves: ['うずまき投げ', '青火のにらみ', 'ふろしき花火', '風情うずまき大砲'] },
-  // 新キャラ：とぐろを巻く鉄よろいのタンク（ウネウネ族）。たいりょく・まもりが いちばん高い
+  // 新キャラ：太い足でどっしり立つ 鉄よろいのタンク（ウネウネ族）。たいりょく・まもりが いちばん高い
   { key: 'tetsuja', name: 'テツジャ', img: 'TETSU', role: 'T', prop: 'none', tw: { hp: 1.5, mam: 1.4, sub: -6 }, moves: ['しめつけ', 'とぐろの構え', '大蛇の尾撃', '八重とぐろ大結界'] },
 ];
 const crewByKey = Object.fromEntries(ALL_CREW.map(c => [c.key, c]));
@@ -1046,7 +1046,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261129e';
+const ASSET_V = '20261129f';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2765,7 +2765,7 @@ const MEDAL = {
   unko: { t: 'misty', e: 'earth', desc: 'うずまき帽子の魔法使い。運がいいのか悪いのか、だれにもわからない。' },
   kenshin: { t: 'tekno', e: 'thunder', desc: '工具を手ばなさない発明家。背中のアンテナで電波をひろう。' },
   kuroneko: { t: 'misty', e: 'fire', desc: '鬼火をあやつる黒ねこ、インポニャン。しっぽは二また。気まぐれだが、ねこパンチは本気。' },
-  tetsuja: { t: 'unewne', e: 'water', desc: 'とぐろを巻いた鉄よろいの大きな隊員。どんな攻撃も受けとめるので、仲間からは「動く城」とよばれている。' },
+  tetsuja: { t: 'unewne', e: 'water', desc: '太い足でどっしり立つ、鉄よろいの大きな隊員。どんな攻撃も受けとめるので、仲間からは「動く城」とよばれている。' },
   shima: { t: 'misty', e: 'water', desc: '額に青い火をともす、ふしぎな隊員。背中の風呂敷の中身は、だれも見たことがない。' },
 };
 const MEDAL_CACHE = {};

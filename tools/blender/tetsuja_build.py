@@ -1,6 +1,6 @@
 # 新キャラ「テツジャ」（仮の名前）：とぐろを巻くヘビの胴体の、鉄の鎧のタンク。オリジナルのデザイン。
 #   使い方：python tools/blender/tetsuja_build.py models/tetsuja.glb   （pip の bpy でも、Blender の Python でもよい）
-# ・インポニャンと同じ ちびキャラ：大きくてまるい頭・まるい体。足のかわりに 2重にとぐろを巻いたヘビの胴
+# ・インポニャンと同じ ちびキャラ：大きくてまるい頭・まるい体・みじかくて太い足（鉄のすね当てと まるいブーツ）
 # ・顔は もらった写真（models/src/tetsuja_face_src.png）の特徴（坊主頭・大きな笑顔）を 絵にして描く
 # ・鉄の胸当て・まるい肩よろい・鉄のこて、左うでに うずまき紋の丸盾、頭のうしろに うろこの扇のえり
 # ・骨：coil（とぐろ・根っこ）body head arm.L arm.R leg.L leg.R（足の骨は形を動かさない：ゲームの決まりに合わせるため）tail1.L tail2.L（しっぽの先がゆれる）
@@ -134,26 +134,32 @@ def tube(m, bone, pts, radii, res=4):
     o = link(bpy.data.objects.new('t', cu)); return add(o, m, bone)
 
 # ---------------- 体（ちびキャラ：大きな頭・まるい体・ヘビのとぐろ）----------------
-# とぐろ：下から2周して こしへ。しっぽの先はうしろ右へ
-coil = []
-for i in range(0, 25):
-    t = i / 24; a = t * math.pi * 4 + math.pi * .5; r = .5 - t * .16
-    coil.append((math.cos(a) * r, .18 + t * .42, math.sin(a) * r))
-coil += [(0.03, .66, .01), (0, .74, 0)]
-rad = [.21 + .05 * min(1, i / 8) for i in range(len(coil))]
-tube(M_SCALE, 'coil', coil, rad)
-sphere(M_BELLY, 'coil', (0, .62, .2), (.42, .2, .2))
-tail = [(.42, .16, -.3), (.62, .13, -.52), (.78, .11, -.7), (.9, .1, -.86)]
-tube(M_SCALE, 'tail1.L', [coil[0], tail[0], tail[1]], [.21, .17, .13])
-tube(M_SCALE, 'tail2.L', [tail[1], tail[2], tail[3]], [.13, .08, .02])
-for i, (x, y, z) in enumerate(tail[1:]): cone(M_DARK, 'tail2.L' if i else 'tail1.L', (x, y + .08, z), (x, y + .24 - i * .04, z - .04), .05)
+# 足：みじかくて太い2本の足。鉄のすね当てと まるい鉄のブーツ（足の骨で動く）
+HIP = .62
+for s_, side in ((-1, 'R'), (1, 'L')):
+    b = 'leg.' + side; x0 = s_ * .27
+    cylinder(M_SKIN, b, (x0, HIP + .04, 0), (x0 + s_ * .02, .34, .01), .23, .21)          # もも
+    sphere(M_IRON, b, (x0 + s_ * .02, .36, .08), (.3, .22, .2))                             # ひざ当て
+    sphere(M_GOLD, b, (x0 + s_ * .02, .37, .19), (.07, .07, .04))
+    cylinder(M_IRON, b, (x0 + s_ * .02, .34, .02), (x0 + s_ * .03, .16, .03), .21, .22)    # すね当て
+    cylinder(M_GOLD, b, (x0 + s_ * .025, .25, .03), (x0 + s_ * .025, .22, .03), .215)
+    sphere(M_DARK, b, (x0 + s_ * .03, .1, .07), (.42, .22, .54))                           # 鉄のブーツ
+    sphere(M_IRON, b, (x0 + s_ * .03, .14, .24), (.28, .13, .22))
+# 腰まわり：短い鉄の草ずりを ぐるりと
+sphere(M_SKIN, 'coil', (0, HIP + .04, 0), (.8, .34, .6))
+for k in range(10):
+    a = k / 10 * math.pi * 2
+    sphere(M_DARK, 'coil', (math.sin(a) * .34, HIP - .02, math.cos(a) * .28), (.26, .2, .07), rot=(0, math.degrees(a), 0))
+# しっぽの骨の位置（形はない。ゲームの決まり用）
+coil = [(0, .5, -.3)]
+tail = [(0, .5, -.3), (0, .45, -.5), (0, .4, -.6), (0, .35, -.7)]
 # 胴：まるい体に 鉄の胸当て
 sphere(M_SKIN, 'body', (0, .98, 0), (.86, .72, .7))
 sphere(M_IRON, 'body', (0, 1.0, .1), (.8, .62, .56))
 sphere(M_DARK, 'body', (0, 1.0, .3), (.36, .3, .1))
 sphere(M_GOLD, 'body', (0, 1.0, .35), (.12, .12, .05))
 for x, y in [(-.26, 1.14), (.26, 1.14), (-.3, .88), (.3, .88)]: sphere(M_GOLD, 'body', (x, y, .3 - abs(x) * .2), (.06, .06, .04))
-cylinder(M_DARK, 'body', (0, .7, 0), (0, .78, 0), .43)
+cylinder(M_DARK, 'body', (0, .7, 0), (0, .8, 0), .44)
 cylinder(M_GOLD, 'body', (0, .72, .01), (0, .76, .01), .44)
 # 肩よろい（まるくて大きい・とげ1本ずつ）
 for s in (-1, 1):
@@ -213,12 +219,12 @@ def head_sphere():
     for pl in o.data.polygons:                 # 前を向いた面だけ 写真、ほかは 肌の色（つなぎめで 写真が のびないように）
         if pl.center.y > P(0, HY, 0).y - HR * .3: pl.material_index = 1
     return o
-head_sphere()
+HEAD_OBJ = head_sphere()
 # 坊主頭（短いかみ：頭のてっぺん側だけ 少し大きい球）
 bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=160, v_segments=80, radius=HR * 1.012)
 def hairline(v):   # かみの生えぎわ：おでこは高く、横は耳の上、うしろは首まで
     t = min(1, max(0, -v.co.y / HR * 1.5 + .35)); t = t * t * (3 - 2 * t)
-    return HR * (-.55 + .92 * t + .06 * (1 - (v.co.x / HR) ** 2) * t)
+    return HR * (-.3 + .67 * t + .06 * (1 - (v.co.x / HR) ** 2) * t)
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hairline(v)], context='VERTS')
 # ふちの点を 生えぎわの線の上に のせて、ガタガタを なくす
 R1 = HR * 1.012
@@ -243,18 +249,18 @@ for k in range(7):
 # ---------------- まとめて、骨を入れる ----------------
 bpy.ops.object.select_all(action='DESELECT')
 for o in PARTS: o.select_set(True)
-bpy.context.view_layer.objects.active = PARTS[0]; bpy.ops.object.join(); mesh = bpy.context.active_object; mesh.name = 'tetsuja'
+bpy.context.view_layer.objects.active = HEAD_OBJ; bpy.ops.object.join(); mesh = bpy.context.active_object; mesh.name = 'tetsuja'   # 頭を基準に（顔の写真の UV を のこす）
 arm = bpy.data.armatures.new('tetsuja_rig'); rig = bpy.data.objects.new('rig', arm); bpy.context.scene.collection.objects.link(rig)
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
 def bone(n, h, t, parent=None):
     b = arm.edit_bones.new(n); b.head = P(*h); b.tail = P(*t); b.roll = 0
     if parent: b.parent = arm.edit_bones[parent]
-bone('coil', (0, 0, 0), (0, .72, 0))
+bone('coil', (0, .4, 0), (0, .72, 0))   # 腰（根っこ）
 bone('body', (0, .74, 0), (0, 1.3, 0), 'coil')
 bone('head', (0, 1.3, 0), (0, 2.2, 0), 'body')
 for s, side in ((-1, 'R'), (1, 'L')):
     bone('arm.' + side, (s * .46, 1.14, 0), (s * .61, .7, .08), 'body')
-    bone('leg.' + side, (s * .25, .4, 0), (s * .25, .08, 0), 'coil')     # 形は動かさない（ゲームの決まり用）
+    bone('leg.' + side, (s * .27, HIP, 0), (s * .3, .08, .02), 'coil')
     bone('fist.' + side, (s * .61, .68, .09), (s * .61, .5, .09), 'arm.' + side)   # こぶしの位置（戦闘のエフェクト用）
 bone('tail1.L', coil[0], tail[1], 'coil')
 bone('tail2.L', tail[1], tail[3], 'tail1.L')
@@ -280,11 +286,12 @@ ARMS = lambda a: {'arm.R': (a, 0, 0), 'arm.L': (a, 0, 0)}
 action('idle', cyc(56, lambda i: dict(rot={'body': (2 * COS[i], 0, 0), 'head': (-2 * COS[i], 3 * SIN[i], 0), 'arm.R': (0, 0, 3 * COS[i]), 'arm.L': (0, 0, -3 * COS[i]),
                                            'tail1.L': (0, 0, 8 * SIN[i]), 'tail2.L': (0, 0, 14 * SIN[i])},
                                       loc={'body': (0, .025 * COS[i], 0)})))
-# 歩き・走り：体を左右にくねらせて すべるように進む
+# 歩き・走り：太い足で ずしずし。体を左右に ゆらす
 def slither(i, a=18, lean=0, sway=5, bob=.03):
     s = SIN[i]
-    return dict(rot={'coil': (lean * .3, 0, sway * s), 'body': (lean, 8 * s, -sway * 1.4 * s), 'head': (-lean * .6, -6 * s, sway * s),
-                     'arm.R': (-a * s, 0, 0), 'arm.L': (a * s, 0, 0), 'tail1.L': (0, 0, 16 * s), 'tail2.L': (0, 0, 24 * COS[i])},
+    return dict(rot={'coil': (lean * .3, 6 * s, sway * .4 * s), 'body': (lean, 8 * s, -sway * 1.2 * s), 'head': (-lean * .6, -6 * s, sway * s),
+                     'leg.L': (-a * 1.5 * s, 0, 0), 'leg.R': (a * 1.5 * s, 0, 0),           # 足を ふって ずしずし歩く
+                     'arm.R': (-a * s, 0, 0), 'arm.L': (a * s, 0, 0)},
                 loc={'coil': (0, abs(COS[i]) * bob, 0)})
 action('walk', cyc(28, lambda i: slither(i)))
 action('run', cyc(18, lambda i: slither(i, 30, 14, 7, .06)))
