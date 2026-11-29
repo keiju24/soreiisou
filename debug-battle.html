@@ -181,7 +181,7 @@ const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129c';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129d';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
