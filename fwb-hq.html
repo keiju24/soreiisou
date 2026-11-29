@@ -4681,7 +4681,7 @@ function startSortie(q) {
   if (NET.on) { showTalk('救急車', 'オンラインでの出動は、次のアップデートで遊べるようになる。いまは、ひとりで出動しよう（マルチ募集をとじてから乗ってね）。'); return; }
   save.quest = q.key; writeSave(); saveTimer = 1e9;
   $('sortieLoad').classList.add('on'); try { bgm.pause(); } catch (e) { }
-  setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}`; }, 30);
+  setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}&t=${Date.now()}`; }, 30);   // t：毎回 ちがう アドレスに して 古い 戦闘画面（キャッシュ）を 使わない
 }
 // 出動から もどったとき：報酬（朕銭・素材・アイテム）を セーブに入れて、結果を見せる
 function applyBattleResult() {

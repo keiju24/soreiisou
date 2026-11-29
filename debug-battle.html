@@ -180,8 +180,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
-import { setupField } from './lib/fwb-field.mjs?v=20261129a';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129a';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { setupField } from './lib/fwb-field.mjs?v=20261129b';
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129b';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
@@ -1518,7 +1518,7 @@ function saveResult(win) {
     sessionStorage.setItem('fwb.lastBattle', JSON.stringify(r));
   } catch (e) { console.warn(e); }
 }
-$('rBack').onclick = () => { location.href = `fwb-hq.html?slot=${SLOT}&from=battle`; };
+$('rBack').onclick = () => { location.href = `fwb-hq.html?slot=${SLOT}&from=battle&t=${Date.now()}`; };   // t：古い 本部（キャッシュ）を 使わない
 $('rRetry').onclick = () => location.reload();
 // ---- ポーズ（Esc）：つづける・画面のゆれ・リタイア ----
 function togglePause(on) {
