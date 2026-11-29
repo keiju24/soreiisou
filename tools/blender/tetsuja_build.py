@@ -2,7 +2,8 @@
 #   使い方：python tools/blender/tetsuja_build.py models/tetsuja.glb   （pip の bpy でも、Blender の Python でもよい）
 # ・インポニャンと同じ ちびキャラ：大きくてまるい頭・まるい体・みじかくて太い足（鉄のすね当てと まるいブーツ）
 # ・顔は もらった写真（models/src/tetsuja_face_src.png）の特徴（坊主頭・大きな笑顔）を 絵にして描く
-# ・鉄の胸当て・まるい肩よろい・鉄のこて、左うでに うずまき紋の丸盾、頭のうしろに うろこの扇のえり
+# ・鉄の胸当て（金の三つ巴）・まるい肩よろい・鉄のこて、左うでに お札をはった丸盾、頭のうしろに うろこの扇のえり
+# ・妖怪らしく：腰に 紙垂つきの しめ縄、首に 大きな数珠、まわりに 青白い鬼火が 2つ
 # ・骨：coil（とぐろ・根っこ）body head arm.L arm.R leg.L leg.R（足の骨は形を動かさない：ゲームの決まりに合わせるため）tail1.L tail2.L（しっぽの先がゆれる）
 # ・前は Blender の −Y（ゲームの +Z）。背の高さ 約 2.3
 import bpy, bmesh, sys, os, math
@@ -100,6 +101,11 @@ M_HAIR = mat('hair', HAIR, rough=.9)
 M_HAIR.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[(int(HAIR[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)], 1)   # 写真の色に合わせて 暗く（リニアに なおす）
 M_RED = mat('red', '#a9402f', rough=.5)
 M_EYE = mat('eye', '#ffd84a', rough=.3, emit=1.5)
+M_ROPE = mat('rope', '#d6c08a', rough=.9)
+M_PAPER = mat('paper', '#f4f1e6', rough=.85)
+M_RED2 = mat('red2', '#b8302a', rough=.6)
+M_WOOD = mat('wood', '#3a2216', rough=.5)
+M_WISP = mat('wisp', '#8fe8ff', rough=.3, emit=4.0)
 M_FACE = mat('face', img=to_image('face', face_img()), rough=.6)
 
 # ---------------- 形を作る道具（部品ごとに 骨の名前をつけておき、あとで 1 つにまとめる）----------------
@@ -160,7 +166,38 @@ sphere(M_DARK, 'body', (0, 1.0, .3), (.36, .3, .1))
 sphere(M_GOLD, 'body', (0, 1.0, .35), (.12, .12, .05))
 for x, y in [(-.26, 1.14), (.26, 1.14), (-.3, .88), (.3, .88)]: sphere(M_GOLD, 'body', (x, y, .3 - abs(x) * .2), (.06, .06, .04))
 cylinder(M_DARK, 'body', (0, .7, 0), (0, .8, 0), .44)
-cylinder(M_GOLD, 'body', (0, .72, .01), (0, .76, .01), .44)
+def box(m, bone, c, size, rot=(0, 0, 0)):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('b', me))
+    o.location = P(*c); o.scale = (size[0], size[2], size[1]); o.rotation_euler = (D(rot[0]), D(rot[2]), D(rot[1]))
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    o = add(o, m, bone)
+    for pl in o.data.polygons: pl.use_smooth = False
+    return o
+# ---- 妖怪らしい かざり ----
+# しめ縄の帯：2本の縄を ねじって 腰に巻く。前に 紙垂（しで）
+for ph in (0, math.pi):
+    pts = [(math.sin(a) * .47, .75 + .03 * math.sin(a * 6 + ph), math.cos(a) * .4) for a in [i / 40 * math.pi * 2 for i in range(41)]]
+    tube(M_ROPE, 'body', pts, [.045] * len(pts), res=1)
+for k, x in enumerate((-.22, 0, .22)):
+    for j in range(3):            # ジグザグに 3だん
+        box(M_PAPER, 'body', (x + (.025 if j % 2 else -.025), .67 - j * .065, .43 - j * .01), (.07, .065, .01))
+# 首の 大きな数珠（前に ひときわ大きな玉）
+for k in range(18):
+    a = k / 18 * math.pi * 2
+    big = k == 0
+    sphere(M_WOOD if not big else M_RED2, 'body', (math.sin(a) * .34, 1.3 - .06 * math.cos(a) + (-.04 if big else 0), math.cos(a) * .28 + .02), (.1, .1, .1) if not big else (.15, .15, .13))
+# 胸当ての まん中に 金の三つ巴（みっつどもえ）
+for k in range(3):
+    a0 = k / 3 * math.pi * 2
+    pts = [(math.cos(a0 + t * 2.2) * (.04 + t * .06), 1.0 + math.sin(a0 + t * 2.2) * (.04 + t * .06), .37) for t in [i / 8 for i in range(9)]]
+    tube(M_GOLD, 'body', pts, [.035 - .004 * i for i in range(9)], res=2)
+    sphere(M_GOLD, 'body', (math.cos(a0) * .045, 1.0 + math.sin(a0) * .045, .37), (.07, .07, .04))
+# まわりに浮かぶ 青白い鬼火（2つ）
+for s_, h in ((-1, 1.55), (1, 1.42)):
+    c = (s_ * .82, h, -.18)
+    sphere(M_WISP, 'body', c, (.16, .16, .16))
+    sphere(M_WISP, 'body', (c[0] - s_ * .03, c[1] + .14, c[2] - .03), (.12, .3, .12), rot=(0, 0, s_ * 12))   # ゆらめく ほのお
+    sphere(M_WISP, 'body', (c[0] - s_ * .06, c[1] + .3, c[2] - .05), (.06, .16, .06), rot=(0, 0, s_ * 20))
 # 肩よろい（まるくて大きい・とげ1本ずつ）
 for s in (-1, 1):
     sphere(M_IRON, 'body', (s * .44, 1.2, 0), (.42, .3, .44), rot=(0, 0, s * -20))
@@ -177,9 +214,8 @@ for s, side in ((-1, 'R'), (1, 'L')):
 sh_c = (.78, .86, .2)
 cylinder(M_IRON, 'arm.L', (sh_c[0] + .05, sh_c[1], sh_c[2] - .04), (sh_c[0] + .02, sh_c[1], sh_c[2] + .03), .32, .3, seg=32)
 cylinder(M_GOLD, 'arm.L', (sh_c[0] + .02, sh_c[1], sh_c[2] + .02), (sh_c[0] + .01, sh_c[1], sh_c[2] + .045), .32, .32, seg=32)
-for k in range(12):
-    a = k / 12 * math.pi * 3.2; r = .22 - k * .016
-    sphere(M_SCALE, 'arm.L', (sh_c[0] + math.cos(a) * r, sh_c[1] + math.sin(a) * r, sh_c[2] + .05), (.07 - k * .003, .07 - k * .003, .04))
+box(M_PAPER, 'arm.L', (sh_c[0], sh_c[1], sh_c[2] + .06), (.13, .4, .012), rot=(0, 0, 6))      # 盾に はった お札
+for y, h in ((.12, .05), (-.02, .14), (-.15, .04)): box(M_RED2, 'arm.L', (sh_c[0] + y * -.1, sh_c[1] + y, sh_c[2] + .068), (.07, h, .006), rot=(0, 0, 6))
 # ---------------- 頭（大きくてまるい。顔は描いた絵）----------------
 HY, HR = 1.74, .56
 # 頭の形：写真の本人に合わせて 球を変形する（座標は 頭のまん中が原点・Blender の −Y が前・Z が上）
