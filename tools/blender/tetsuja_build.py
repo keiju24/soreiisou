@@ -33,8 +33,27 @@ def belly_img():
     W = 256; im = Image.new('RGB', (W, W), '#e8dcb4'); d = ImageDraw.Draw(im)
     for y in range(0, W, 32): d.line([(0, y), (W, y)], fill='#a8996e', width=4)
     return im
-SKIN = '#f0c9a0'
+# 顔：もらった写真の顔を 頭の正面に なじませて はる（肌の色も 写真から とる）
+FACE_SRC = os.path.join(ROOT, 'models', 'src', 'tetsuja_face_src.png')
+_src = Image.open(FACE_SRC).convert('RGB')
+from PIL import ImageEnhance, ImageStat
+_src = ImageEnhance.Brightness(_src).enhance(1.3)
+def _avg(b): return tuple(int(v) for v in ImageStat.Stat(_src.crop(b)).mean)
+_sk = [_avg(b) for b in ((88, 112, 100, 128), (150, 112, 162, 128), (105, 60, 140, 72), (110, 160, 140, 168))]   # ほっぺ・おでこ・あご
+SKIN = '#%02x%02x%02x' % tuple(sum(c[i] for c in _sk) // len(_sk) for i in range(3))
+HAIR = '#%02x%02x%02x' % tuple(int(v * .55) for v in _avg((100, 15, 150, 35)))   # 坊主頭（少し暗く）
 def face_img():
+    # 写真の 目の高さ（y≈100）を 絵のまん中、口（y≈150）を まん中から 0.4 下に合わせる
+    W = 512; k = 3.2; ex, ey = 124, 100
+    big = _src.resize((int(_src.width * k), int(_src.height * k)), Image.LANCZOS)
+    im = Image.new('RGB', (W, W), SKIN)
+    ox, oy = int(W / 2 - ex * k), int(W / 2 - ey * k - W * .06)   # 目を まん中より 少し上に
+    m = Image.new('L', big.size, 0)
+    ImageDraw.Draw(m).ellipse([80 * k, 40 * k, 164 * k, 170 * k], fill=255)   # おでこ〜あご・耳の手前まで
+    m = m.filter(ImageFilter.GaussianBlur(9 * k))
+    im.paste(big, (ox, oy), m)
+    return im
+def face_draw():
     W = 512; im = Image.new('RGB', (W, W), SKIN); d = ImageDraw.Draw(im)
     # 頭の正面を まっすぐ前から うつした絵（まん中＝顔のまん中）。上が頭のてっぺん
     def P2(x, y): return (W / 2 + x * W / 2, W / 2 - y * W / 2)   # x・y は −1〜1
@@ -75,7 +94,9 @@ M_DARK = mat('iron_dark', '#33373d', rough=.45, metal=.7)
 M_GOLD = mat('gold', '#d8b04a', rough=.3, metal=.9)
 M_SKIN = mat('skin', '#3f8574', rough=.55)
 M_FLESH = mat('flesh', SKIN, rough=.65)
-M_HAIR = mat('hair', '#2e2a27', rough=.9)
+M_FLESH.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[(int(SKIN[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)], 1)   # 写真の肌と 同じ色に（リニアに なおす）
+M_HAIR = mat('hair', HAIR, rough=.9)
+M_HAIR.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[(int(HAIR[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)], 1)   # 写真の色に合わせて 暗く（リニアに なおす）
 M_RED = mat('red', '#a9402f', rough=.5)
 M_EYE = mat('eye', '#ffd84a', rough=.3, emit=1.5)
 M_FACE = mat('face', img=to_image('face', face_img()), rough=.6)
@@ -155,7 +176,7 @@ for k in range(12):
 # ---------------- 頭（大きくてまるい。顔は描いた絵）----------------
 HY, HR = 1.66, .56
 def head_sphere():
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=HR)
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=HR)
     uv = bm.loops.layers.uv.new('UVMap')
     for f in bm.faces:
         for l in f.loops:
@@ -164,14 +185,25 @@ def head_sphere():
     me = bpy.data.meshes.new('head'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('head', me))
     o.scale = (1.0, .94, .96); o.location = P(0, HY, 0)
     bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
-    return add(o, M_FACE, 'head')
+    o = add(o, M_FACE, 'head'); o.data.materials.append(M_FLESH)
+    for pl in o.data.polygons:                 # 前を向いた面だけ 写真、ほかは 肌の色（つなぎめで 写真が のびないように）
+        if pl.center.y > P(0, HY, 0).y - HR * .3: pl.material_index = 1
+    return o
 head_sphere()
 # 坊主頭（短いかみ：頭のてっぺん側だけ 少し大きい球）
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=72, v_segments=40, radius=HR * 1.035)
+bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=160, v_segments=80, radius=HR * 1.035)
 def hairline(v):   # かみの生えぎわ：おでこは高く、横は耳の上、うしろは首まで
     t = min(1, max(0, -v.co.y / HR * 1.5 + .35)); t = t * t * (3 - 2 * t)
-    return HR * (-.55 + .97 * t)
+    return HR * (-.55 + 1.1 * t)
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hairline(v)], context='VERTS')
+# ふちの点を 生えぎわの線の上に のせて、ガタガタを なくす
+R1 = HR * 1.035
+for v in bm.verts:
+    if v.is_boundary:
+        az = math.atan2(v.co.y, v.co.x)
+        for _ in range(4):
+            z = max(-R1 * .98, min(R1 * .98, hairline(v))); rr = math.sqrt(max(0, R1 * R1 - z * z))
+            v.co = Vector((math.cos(az) * rr, math.sin(az) * rr, z))
 me = bpy.data.meshes.new('hair'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('hair', me))
 o.scale = (1.0, .94, .96); o.location = P(0, HY, 0)
 bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
