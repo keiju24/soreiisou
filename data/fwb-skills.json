@@ -4,7 +4,7 @@
     "fps": 30,
     "move": {
       "walk": 2.0,
-      "run": 4.2,
+      "run": 6.3,
       "dashMul": 1.5,
       "turn": 14
     },
@@ -246,7 +246,7 @@
       "type": "dodge",
       "attr": "なし",
       "icon": "dodge",
-      "cooldown": 2,
+      "cooldown": 1.5,
       "desc": "入力した方向へ すばやく よける。方向を入れないと うしろへ。とちゅうは 無敵。",
       "anim": {
         "f": "dodge_f",
