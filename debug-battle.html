@@ -356,6 +356,7 @@ const TEX = {
   ring: canvasTex(256, (g, s) => { g.beginPath(); g.arc(128, 128, 108, 0, 7); g.lineWidth = 16; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.arc(128, 128, 92, 0, 7); g.lineWidth = 6; g.strokeStyle = 'rgba(255,230,120,.9)'; g.stroke(); }),
   shock: canvasTex(256, (g, s) => { const gr = g.createRadialGradient(128, 128, 60, 128, 128, 124); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,190,60,.9)'); gr.addColorStop(.8, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }),
   dust: canvasTex(128, (g, s) => { for (const [x, y, r] of [[64, 70, 38], [36, 78, 26], [92, 78, 26], [52, 50, 26], [78, 50, 24]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = 'rgba(250,246,236,.95)'; g.fill(); } g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(200,190,170,.5)'; g.fillRect(0, 84, 128, 44); }),
+  dark: canvasTex(128, (g, s) => { for (const [x, y, r] of [[64, 74, 40], [42, 82, 28], [86, 82, 28], [54, 52, 30], [76, 50, 26]]) { const gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }),   // 闇のオーラの もや（色は fx の color で つける）
   flame: canvasTex(128, (g, s) => { const f = (sc, c) => { g.beginPath(); g.moveTo(64, 8 + (1 - sc) * 50); g.bezierCurveTo(64 + 40 * sc, 40, 64 + 46 * sc, 96, 64, 120 - (1 - sc) * 10); g.bezierCurveTo(64 - 46 * sc, 96, 64 - 40 * sc, 40, 64, 8 + (1 - sc) * 50); g.fillStyle = c; g.fill(); }; f(1, '#e83a1a'); outline(g, 5); f(.72, '#ff9a1a'); f(.42, '#ffe44a'); }),
   glow: canvasTex(128, (g, s) => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(.35, 'rgba(255,230,120,.7)'); gr.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }),
   lines: canvasTex(256, (g, s) => { g.translate(128, 128); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + Math.random() * .1, r0 = 50 + Math.random() * 20; g.beginPath(); g.moveTo(Math.cos(a - .02) * 126, Math.sin(a - .02) * 126); g.lineTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + .02) * 126, Math.sin(a + .02) * 126); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); } }),
@@ -383,6 +384,16 @@ function fx(tex, pos, o = {}) {
     pos: pos.clone(), vel: o.vel ? o.vel.clone() : null, follow: o.follow || null, spin: o.spin || 0, rot: o.rot ?? Math.random() * 6.28, grav: o.grav || 0, tag: o.tag || '', ease: o.ease || 'out' });
   const c = o.color || [1, 1, 1]; f.m.emissive.set(c[0], c[1], c[2]); f.m.update();
   active.push(f); return f;
+}
+// 闇のオーラ（data/fwb-skills.json の characters.*.aura が 'dark' のキャラ）：黒いもやが 足もとから 立ちのぼり、ときどき 深紅の火の粉
+let auraT = 0;
+function auraTick(dt) {
+  if (CH.aura !== 'dark' || P.state === 'Dead') return;
+  auraT -= dt; if (auraT > 0) return; auraT = .03;
+  const a = Math.random() * 6.28, r = .3 + Math.random() * .55, y = .05 + Math.random() * 1.4;
+  const p = new Vec3(P.pos.x + Math.cos(a) * r, y, P.pos.z + Math.sin(a) * r);
+  fx('dark', p, { life: 1 + Math.random() * .5, s0: .7, s1: 1.5, a0: .8, a1: 0, color: [.02, .0, .03], vel: new Vec3(Math.cos(a) * .25, .9 + Math.random() * .6, Math.sin(a) * .25), spin: (Math.random() - .5) * 2, ease: 'lin' });
+  if (Math.random() < .5) fx('dark', p, { life: .8, s0: .4, s1: .08, a0: 1, a1: 0, add: true, color: [1, .08, .15], vel: new Vec3(0, 1.4 + Math.random(), 0), ease: 'lin' });
 }
 function fxKill(tag) { for (const f of active) if (f.tag === tag) f.t = f.life; }
 const _q = new Quat(), _q2 = new Quat(), _v = new Vec3();
@@ -1584,6 +1595,7 @@ app.on('update', (rdt) => {
     camE.setPosition(cam.t.x + Math.sin(ya) * Math.cos(pp) * dist + sx, ty + Math.sin(pp) * dist + sy, cam.t.z + Math.cos(ya) * Math.cos(pp) * dist);
     camE.lookAt(cam.t.x + sx * .5, ty + sy * .5, cam.t.z);
   }
+  auraTick(dt);
   fxUpdate(dt); numsUpdate(dt); iconsUpdate();
   $('vState').textContent = P.state; $('vClip').textContent = `${curClip} ×${animSpeed.toFixed(2)}`;
   $('vCombo').textContent = P.state.startsWith('Attack') ? `${P.step + 1}段目 ${P.t.toFixed(2)}s ${P.buffered ? '（次へ）' : ''}` : (cd.triple > 0 ? `CT ${cd.triple.toFixed(1)}s` : '-');

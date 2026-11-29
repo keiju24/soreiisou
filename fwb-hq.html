@@ -1046,7 +1046,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261129h';
+const ASSET_V = '20261129i';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1686,7 +1686,7 @@ function makeChar(c, evo = isEvo(c.key)) {
 const GLB = {
   kuroneko: { url: 'models/imponyan.glb?v=' + ASSET_V, scale: 1.0, clips: true, arms: ['shoulder.R', 'shoulder.L'], tails: ['tail1.L', 'tail1.R', 'tail2.L', 'tail2.R'] },
   shima: { url: 'models/shima.glb', scale: 1.0, tails: ['tail'] },
-  tetsuja: { url: 'models/tetsuja.glb?v=' + ASSET_V, scale: 1.0, clips: true, tails: ['tail1.L', 'tail2.L'] },   // tools/blender/shima_build.py で作り直せる
+  tetsuja: { url: 'models/tetsuja.glb?v=' + ASSET_V, scale: 1.0, clips: true, tails: ['tail1.L', 'tail2.L'], aura: 'dark' },   // tools/blender/shima_build.py で作り直せる
 };
 const glbRes = {};
 function loadGlbModels() {
@@ -1735,8 +1735,29 @@ function makeGlbChar(c, evo) {
   }
   // 立ちポーズの腕の角度（animate が使う ±10° と同じだけ、休みの向きからはずしておく）
   arms.forEach((a, i) => a.setLocalEulerAngles(0, 0, i ? 10 : -10));
+  if (G.aura === 'dark') ch.aura = makeDarkAura(body);
   glbChars.add(ch);
   return ch;
+}
+// 闇のオーラ（本部）：黒いもやが 足もとから 立ちのぼり、深紅の火の粉が まじる
+function makeDarkAura(body) {
+  const list = [];
+  for (let i = 0; i < 26; i++) {
+    const spark = i % 4 === 3, m = mat(spark ? '#ff2030' : '#0a050c', spark ? { emissive: '#ff2030', ei: 2, opacity: .9 } : { opacity: .5, spec: 0 });
+    const e = new Entity('aura'); e.addComponent('render', { type: 'sphere', material: m, castShadows: false, receiveShadows: false }); body.addChild(e);
+    list.push({ e, m, spark, t: Math.random(), a: Math.random() * 6.28, r: .3 + Math.random() * .5, sp: .6 + Math.random() * .5 });
+  }
+  return list;
+}
+// 毎フレーム（このエンジンでは 'postupdate' は来ないので 'update' で）
+app.on('update', (dt) => { for (const ch of glbChars) if (ch.aura && ch.body.parent) darkAuraStep(ch.aura, Math.min(dt, .05)); });
+function darkAuraStep(list, dt) {
+  for (const p of list) {
+    p.t += dt * p.sp * (p.spark ? 1.1 : .75); if (p.t >= 1) { p.t = 0; p.a = Math.random() * 6.28; p.r = .3 + Math.random() * .5; }
+    const t = p.t, s = p.spark ? .07 * (1 - t) + .02 : .28 + .5 * t;
+    p.e.setLocalPosition(Math.cos(p.a) * p.r * (1 + t * .4), .05 + t * (p.spark ? 2.2 : 1.7), Math.sin(p.a) * p.r * (1 + t * .4)); p.e.setLocalScale(s, s, s);
+    p.m.opacity = (p.spark ? .95 : .8) * (1 - t) * Math.min(1, t * 6); p.m.update();
+  }
 }
 const _q = new Quat(), _q2 = new Quat();
 // ---- モーションの切りかえ ----

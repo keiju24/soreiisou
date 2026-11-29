@@ -105,7 +105,9 @@ M_ROPE = mat('rope', '#d6c08a', rough=.9)
 M_PAPER = mat('paper', '#f4f1e6', rough=.85)
 M_RED2 = mat('red2', '#b8302a', rough=.6)
 M_WOOD = mat('wood', '#3a2216', rough=.5)
-M_WISP = mat('wisp', '#8fe8ff', rough=.3, emit=4.0)
+M_WISP = mat('wisp', '#e8203a', rough=.3, emit=4.0)          # 闇の炎（深紅に光る）
+M_CAPE = mat('cape', '#16111a', rough=.8)
+M_CAPE2 = mat('cape2', '#5a0f18', rough=.8)
 M_FACE = mat('face', img=to_image('face', face_img()), rough=.6)
 
 # ---------------- 形を作る道具（部品ごとに 骨の名前をつけておき、あとで 1 つにまとめる）----------------
@@ -160,8 +162,9 @@ for k in range(10):
 coil = [(0, .5, -.3)]
 tail = [(0, .5, -.3), (0, .45, -.5), (0, .4, -.6), (0, .35, -.7)]
 # 胴：まるい体に 鉄の胸当て
-sphere(M_SKIN, 'body', (0, .98, 0), (.86, .72, .7))
-sphere(M_IRON, 'body', (0, 1.0, .1), (.8, .62, .56))
+sphere(M_SKIN, 'body', (0, .98, 0), (.98, .76, .76))
+sphere(M_IRON, 'body', (0, 1.0, .1), (.92, .68, .6))
+for s_ in (-1, 1): sphere(M_DARK, 'body', (s_ * .2, 1.12, .3), (.36, .2, .12), rot=(0, 0, s_ * 12))   # 胸の 厚い板（左右）
 sphere(M_DARK, 'body', (0, 1.0, .3), (.36, .3, .1))
 sphere(M_GOLD, 'body', (0, 1.0, .35), (.12, .12, .05))
 for x, y in [(-.26, 1.14), (.26, 1.14), (-.3, .88), (.3, .88)]: sphere(M_GOLD, 'body', (x, y, .3 - abs(x) * .2), (.06, .06, .04))
@@ -192,26 +195,35 @@ for k in range(3):
     pts = [(math.cos(a0 + t * 2.2) * (.04 + t * .06), 1.0 + math.sin(a0 + t * 2.2) * (.04 + t * .06), .37) for t in [i / 8 for i in range(9)]]
     tube(M_GOLD, 'body', pts, [.035 - .004 * i for i in range(9)], res=2)
     sphere(M_GOLD, 'body', (math.cos(a0) * .045, 1.0 + math.sin(a0) * .045, .37), (.07, .07, .04))
-# まわりに浮かぶ 青白い鬼火（2つ）
+# まわりに浮かぶ 深紅の 闇の炎（2つ）
 for s_, h in ((-1, 1.55), (1, 1.42)):
     c = (s_ * .82, h, -.18)
     sphere(M_WISP, 'body', c, (.16, .16, .16))
     sphere(M_WISP, 'body', (c[0] - s_ * .03, c[1] + .14, c[2] - .03), (.12, .3, .12), rot=(0, 0, s_ * 12))   # ゆらめく ほのお
     sphere(M_WISP, 'body', (c[0] - s_ * .06, c[1] + .3, c[2] - .05), (.06, .16, .06), rot=(0, 0, s_ * 20))
 # 肩よろい（まるくて大きい・とげ1本ずつ）
-for s in (-1, 1):
-    sphere(M_IRON, 'body', (s * .44, 1.2, 0), (.42, .3, .44), rot=(0, 0, s * -20))
-    sphere(M_GOLD, 'body', (s * .5, 1.3, .0), (.08, .05, .08))
-    cone(M_IRON, 'body', (s * .52, 1.28, 0), (s * .7, 1.46, 0), .06)
+for s in (-1, 1):                     # 大きな2まい重ねの肩よろいに、とげ3本
+    sphere(M_IRON, 'body', (s * .5, 1.22, 0), (.56, .38, .58), rot=(0, 0, s * -22))
+    sphere(M_DARK, 'body', (s * .56, 1.13, 0), (.52, .26, .56), rot=(0, 0, s * -28))
+    sphere(M_GOLD, 'body', (s * .56, 1.36, .0), (.09, .06, .09))
+    for dz, ln in ((-.17, .26), (0, .34), (.17, .26)): cone(M_DARK, 'body', (s * .58, 1.32, dz), (s * (.78 + ln * .3), 1.32 + ln, dz * 1.3), .065)
 # うで（みじかくて太い）と 鉄のこて・大きな手
 for s, side in ((-1, 'R'), (1, 'L')):
     b = 'arm.' + side
-    cylinder(M_SKIN, b, (s * .47, 1.12, 0), (s * .56, .9, .04), .12, .11)
-    cylinder(M_IRON, b, (s * .56, .94, .04), (s * .6, .76, .07), .14, .13)
-    cylinder(M_GOLD, b, (s * .57, .86, .05), (s * .575, .83, .05), .145)
-    sphere(M_FLESH, b, (s * .61, .68, .09), (.22, .21, .22))
+    cylinder(M_SKIN, b, (s * .5, 1.12, 0), (s * .6, .9, .04), .15, .14)               # 太い うで
+    cylinder(M_IRON, b, (s * .6, .95, .04), (s * .64, .74, .07), .19, .2)             # 大きな 鉄のこて
+    cylinder(M_GOLD, b, (s * .61, .86, .05), (s * .615, .83, .05), .2)
+    for k in range(3): cone(M_DARK, b, (s * (.64 + .14), .9 - k * .07, .05), (s * (.64 + .3), .92 - k * .07, .02), .04)   # こての とげ
+    sphere(M_FLESH, b, (s * .65, .64, .1), (.3, .28, .3))                              # 大きな こぶし
+    sphere(M_DARK, b, (s * .65, .68, .2), (.26, .14, .14))                             # こぶしの 鉄の板
+# せなかに 闇色の やぶれマント（すそが ぎざぎざ。内がわは 深紅）
+for k in range(9):
+    a = (k - 4) / 4; ln = .62 + .14 * math.cos(k * 2.1) + .05 * (k % 2)
+    x = a * .52; z = -.36 - abs(a) * -.08 - .04 * (1 - a * a)
+    box(M_CAPE, 'body', (x, 1.28 - ln / 2, z - .02), (.13, ln, .03), rot=(-6, a * 14, -a * 8))
+    box(M_CAPE2, 'body', (x, 1.28 - ln / 2 + .02, z + .01), (.12, ln - .04, .01), rot=(-6, a * 14, -a * 8))
 # 左うでの 小さな丸盾（うずまきの紋）
-sh_c = (.78, .86, .2)
+sh_c = (.86, .84, .22)
 cylinder(M_IRON, 'arm.L', (sh_c[0] + .05, sh_c[1], sh_c[2] - .04), (sh_c[0] + .02, sh_c[1], sh_c[2] + .03), .32, .3, seg=32)
 cylinder(M_GOLD, 'arm.L', (sh_c[0] + .02, sh_c[1], sh_c[2] + .02), (sh_c[0] + .01, sh_c[1], sh_c[2] + .045), .32, .32, seg=32)
 box(M_PAPER, 'arm.L', (sh_c[0], sh_c[1], sh_c[2] + .06), (.13, .4, .012), rot=(0, 0, 6))      # 盾に はった お札
@@ -295,9 +307,9 @@ bone('coil', (0, .4, 0), (0, .72, 0))   # 腰（根っこ）
 bone('body', (0, .74, 0), (0, 1.3, 0), 'coil')
 bone('head', (0, 1.3, 0), (0, 2.2, 0), 'body')
 for s, side in ((-1, 'R'), (1, 'L')):
-    bone('arm.' + side, (s * .46, 1.14, 0), (s * .61, .7, .08), 'body')
+    bone('arm.' + side, (s * .5, 1.14, 0), (s * .65, .66, .1), 'body')
     bone('leg.' + side, (s * .27, HIP, 0), (s * .3, .08, .02), 'coil')
-    bone('fist.' + side, (s * .61, .68, .09), (s * .61, .5, .09), 'arm.' + side)   # こぶしの位置（戦闘のエフェクト用）
+    bone('fist.' + side, (s * .65, .64, .1), (s * .65, .46, .1), 'arm.' + side)   # こぶしの位置（戦闘のエフェクト用）
 bone('tail1.L', coil[0], tail[1], 'coil')
 bone('tail2.L', tail[1], tail[3], 'tail1.L')
 bpy.ops.object.mode_set(mode='OBJECT')
@@ -374,7 +386,7 @@ action('fire_charge', [(0, dict(rot={**ARMS(-70)})), (6, dict(rot={**ARMS(-80), 
 action('knockback', [(0, dict()), (4, dict(rot={'coil': (-20, 0, 0), 'body': (-30, 0, 0), 'head': (-20, 0, 0), **ARMS(40)}, loc={'coil': (0, .2, -.3)})), (14, dict(rot={'body': (-10, 0, 0)})), (20, dict())])
 action('power', [(0, dict()), (6, dict(rot={'arm.R': (-120, 0, -20), 'arm.L': (-120, 0, 20), 'head': (-12, 0, 0)})), (20, dict())])
 rig.animation_data.action = bpy.data.actions['idle']
-rig.scale = (.95, .95, .95)          # 高さ 約2.1（ほかの隊員 約1.8 より ひとまわり大きい）
+rig.scale = (1.0, 1.0, 1.0)          # 高さ 約2.1（ほかの隊員 約1.8 より ひとまわり大きい）
 
 n = len(mesh.data.vertices)
 bpy.ops.object.select_all(action='SELECT')
