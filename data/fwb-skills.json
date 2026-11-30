@@ -396,6 +396,32 @@
         "mam": 55,
         "_説明": "ヒーラー：ようりょく（回復の強さ）が高い。ちからは低め"
       }
+    },
+    "okezou": {
+      "name": "オケゾウ",
+      "model": "models/okezou.glb",
+      "hp": 1600,
+      "fixed": {
+        "A": "triple",
+        "special": "special",
+        "skill": "super_dodge"
+      },
+      "selectable": [
+        "charge",
+        "fire",
+        "dodge",
+        "power"
+      ],
+      "defaultSet": {
+        "X": "power",
+        "Y": "dodge"
+      },
+      "stats": {
+        "chi": 70,
+        "you": 45,
+        "mam": 100,
+        "_説明": "タンク：HP と まもりが 高い。ようりょくは 低め"
+      }
     }
   },
   "effects": {
