@@ -180,7 +180,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 // 操作するキャラ：?char= か、本部のセーブの 編成の先頭（リーダー）。本部の隊員の名前 → 戦闘データの名前
-const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou' };
+const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou', yofukashi: 'yofukashi' };
 const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';

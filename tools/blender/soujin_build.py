@@ -61,7 +61,7 @@ M_ARMOR = mat('armor', '#6e3a4c', rough=.6); M_ARMOR2 = mat('armor2', '#55283a',
 M_BELT = mat('belt', '#2c2a2e', rough=.6)
 M_SKIN = mat('skin', '#f2c8a6', rough=.7)
 M_SOLE = mat('sole', '#8c6a46', rough=.8); M_STRAP = mat('strap', '#2a2628', rough=.7)
-M_STEEL = mat('steel', '#dfe3ea', rough=.22, metal=.85); M_STEEL2 = mat('steel2', '#7c8088', rough=.25, metal=1.0)
+M_STEEL = mat('steel', '#c4cad4', rough=.2, metal=.9); M_STEEL2 = mat('steel2', '#7c8088', rough=.25, metal=1.0)
 M_TSUBA = mat('tsuba', '#9a6a36', rough=.4, metal=.5)
 M_WRAP = mat('wrap', '#f0e8d8', rough=.8); M_WRAP2 = mat('wrap2', '#262224', rough=.7)
 # ---------------- 形を作る道具（部品ごとに 骨の名前をつけておき、あとで 1 つにまとめる）----------------
@@ -111,7 +111,7 @@ def mask_body():
     rings = []
     for py in pys:
         hw = mask_hw(py) * S; y = Y(py)
-        df = hw * .62 + (.04 if 0 < hw else 0); db = hw * .95
+        df = hw * .86 + (.05 if 0 < hw else 0); db = hw * 1.2           # おくゆき（前・うしろ）：平べったく 見えないように
         ring = []
         for k in range(NS):
             a = k / NS * math.pi * 2           # a=0 が 前
@@ -133,7 +133,7 @@ def mask_body():
         if pl.normal.y > -.25: pl.material_index = 1
     return o
 BODY_OBJ = mask_body()
-MASK_FRONT = lambda py: mask_hw(py) * S * .62 + .02
+MASK_FRONT = lambda py: mask_hw(py) * S * .86 + .03
 
 # 毛皮：お面の まわり・肩・せなかを おおう ふさふさ（ベージュの とがった房を たくさん）
 FURS = (M_FUR, M_FUR, M_FUR2)
@@ -154,20 +154,20 @@ for k in range(9):                       # てっぺん（角の あいだ）
     tuft((a * .12, Y(128) - .02, -.1), (a * .6, 1, -.3), .16 + .08 * random.random(), .06)
 # (2) 肩と 上半身：大きな 毛のかたまり（ぼんやり 体積）＋ 外に とがる 房
 for sd in (-1, 1):
-    sphere(M_FUR, 'body', (sd * .42, 1.25, -.2), (.7, .66, .66))
-sphere(M_FUR, 'body', (0, 1.4, -.3), (1.1, .6, .6))
-sphere(M_FUR, 'body', (0, 1.0, -.3), (1.25, .9, .62))
+    sphere(M_FUR, 'body', (sd * .42, 1.25, -.22), (.7, .66, .82))
+sphere(M_FUR, 'body', (0, 1.4, -.36), (1.1, .6, .78))
+sphere(M_FUR, 'body', (0, 1.0, -.36), (1.25, .9, .8))
 for k in range(95):
     a = random.uniform(-math.pi * .95, math.pi * .95)          # 0 が うしろ
     h = random.uniform(0, 1)
     y = 1.62 - h * 1.05; rx = .55 + .2 * math.sin(h * math.pi) + .1 * h; rz = .42 + .12 * h
-    x = math.sin(a) * rx; z = -.18 - math.cos(a) * rz
+    x = math.sin(a) * rx; z = -.22 - math.cos(a) * rz * 1.2
     if z > -.02 and abs(x) < .45: continue                      # お面の 前には 出さない
     d = Vector((math.sin(a) * .9, .2 - h * .9, -math.cos(a) * .9))
     tuft((x, y, z), d, .1 + .09 * random.random(), .09 + .04 * random.random())
 # (3) せなかの マント状の 毛皮：肩から ふくらはぎまで、すそは ぎざぎざ
 for k in range(9):
-    sphere(random.choice(FURS), 'body', ((k - 4) * .13, .9, -.42 - .04 * (1 - abs(k - 4) / 4)), (.34, 1.3, .3))
+    sphere(random.choice(FURS), 'body', ((k - 4) * .13, .9, -.52 - .04 * (1 - abs(k - 4) / 4)), (.34, 1.3, .34))
 for k in range(26):
     a = (k / 25 - .5) * 2.6
     x = math.sin(a) * .62; z = -.3 - math.cos(a) * .3
@@ -194,16 +194,16 @@ for sd, side in ((-1, 'R'), (1, 'L')):
     for i in range(4): sphere(M_SKIN, b, (sd * (.76 - .015 * i), .89 - i * .045, .35), (.07, .06, .07))
     SH[side] = hand
 # よろいの 草ずり（えんじの 板を 3だん）と 黒い帯
-tube(M_BELT, 'coil', [(math.sin(a) * .5, .69, math.cos(a) * .41 - .02) for a in [i / 32 * math.pi * 2 for i in range(33)]], [.035] * 33, res=1)   # 黒い帯（輪）
+tube(M_BELT, 'coil', [(math.sin(a) * .5, .69, math.cos(a) * .48 - .02) for a in [i / 32 * math.pi * 2 for i in range(33)]], [.035] * 33, res=1)   # 黒い帯（輪）
 for row in range(3):
     y = .64 - row * .085; rr = .5 + row * .025
     for k in range(18):
         a = k / 18 * math.pi * 2
-        x, z = math.sin(a) * rr, math.cos(a) * rr * .8 - .02
+        x, z = math.sin(a) * rr, math.cos(a) * rr * .95 - .02
         box(M_ARMOR if (k + row) % 2 else M_ARMOR2, 'coil', (x, y, z), (.18, .1, .03), rot=(-12, math.degrees(a), 0))
-sphere(M_ARMOR2, 'coil', (0, .56, -.02), (.9, .26, .72))
+sphere(M_ARMOR2, 'coil', (0, .56, -.02), (.9, .26, .88))
 # はかま（緑・ふっくら）
-for sd in (-1, 1): sphere(M_KIMONO, 'leg.' + ('R' if sd < 0 else 'L'), (sd * .22, .32, 0), (.44, .34, .42))
+for sd in (-1, 1): sphere(M_KIMONO, 'leg.' + ('R' if sd < 0 else 'L'), (sd * .22, .32, 0), (.44, .34, .5))
 # すねあて（えんじ）と ぞうり
 for sd, side in ((-1, 'R'), (1, 'L')):
     b = 'leg.' + side; x0 = sd * .26
@@ -236,10 +236,10 @@ def katana(side, sd):
     bm = bmesh.new(); top = []; bot = []
     for i in range(N + 1):
         t = i / N; c = base + d * (L * t) + side_v * (.16 * math.sin(t * math.pi * .8))
-        w = .1 * (1 - t ** 3) + .006
+        w = .13 * (1 - t ** 3) + .008
         e1 = c + side_v * (w * .5); e2 = c - side_v * (w * .5)
-        top.append((bm.verts.new(P(*e1) + P(0, 0, .012) - P(0, 0, 0)), bm.verts.new(P(*e2) + P(0, 0, .012) - P(0, 0, 0))))
-        bot.append((bm.verts.new(P(*e1) - P(0, 0, .012) + P(0, 0, 0)), bm.verts.new(P(*e2) - P(0, 0, .012) + P(0, 0, 0))))
+        top.append((bm.verts.new(P(*e1) + P(0, 0, .018) - P(0, 0, 0)), bm.verts.new(P(*e2) + P(0, 0, .018) - P(0, 0, 0))))
+        bot.append((bm.verts.new(P(*e1) - P(0, 0, .018) + P(0, 0, 0)), bm.verts.new(P(*e2) - P(0, 0, .018) + P(0, 0, 0))))
     for i in range(N):
         bm.faces.new((top[i][0], top[i][1], top[i + 1][1], top[i + 1][0]))
         bm.faces.new((bot[i][0], bot[i + 1][0], bot[i + 1][1], bot[i][1]))

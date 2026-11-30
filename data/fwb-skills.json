@@ -422,6 +422,32 @@
         "mam": 100,
         "_説明": "タンク：HP と まもりが 高い。ようりょくは 低め"
       }
+    },
+    "yofukashi": {
+      "name": "ヨフカシ",
+      "model": "models/yofukashi.glb",
+      "hp": 900,
+      "fixed": {
+        "A": "triple",
+        "special": "special",
+        "skill": "super_dodge"
+      },
+      "selectable": [
+        "fire",
+        "charge",
+        "dodge",
+        "power"
+      ],
+      "defaultSet": {
+        "X": "fire",
+        "Y": "dodge"
+      },
+      "stats": {
+        "chi": 85,
+        "you": 90,
+        "mam": 45,
+        "_説明": "遠距離（レンジャー）：はなれて 撃つ 技が 得意。まもりは 低め"
+      }
     }
   },
   "effects": {
