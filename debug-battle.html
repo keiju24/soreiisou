@@ -180,7 +180,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 // 操作するキャラ：?char= か、本部のセーブの 編成の先頭（リーダー）。本部の隊員の名前 → 戦闘データの名前
-const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin' };
+const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru' };
 const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';
@@ -653,6 +653,7 @@ function trySlot(slot) {
   if (S.type === 'charge') { startCooldown(id); P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('ChargeStart', S.anim.start, .08, clipSpeed(S.anim.start, S.startTime)); fistGlow(true); return; }
   if (S.type === 'chargeShot') { startCooldown(id); P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('FireCharge', S.anim.loop, .1); return; }
   if (S.type === 'single') return startPower(id);
+  if (S.type === 'heal') return startHeal(id);
 }
 const mkEvent = (o) => Object.assign({ set: new Set(), started: false, lead: .03 }, o);
 function startStep(i) {
@@ -689,6 +690,15 @@ function startPower(id) {
       fx('shock', fp.clone().add(f.clone().mulScalar(R * .35)), { life: .3, s0: .4, s1: R * 1.15, a0: 1, add: true, color: [1, .85, .35] });
       fx('arc', P.pos.clone().add(f.clone().mulScalar(R * .45)).add(new Vec3(0, .6, 0)), { life: FX.trailStrong.time, s0: R * .8, s1: R * 1.05, mode: 'yaw', yaw: P.face, tilt: -18, color: [1, .8, .4] });
     } })];
+}
+function startHeal(id) {   // 回復（ヒーラー）：体から やさしい光を出して 自分の HP を もどす
+  const S = SK[id]; P.skill = id; startCooldown(id); setState('PowerAttack', S.anim, .08, clipSpeed(S.anim, S.time));
+  P.events = [mkEvent({ at: S.hitAt, dur: 0, power: 0, shape: () => shapes.sector(P.pos, P.face, .001, 1, 0, 0), onStart: () => {
+    const amt = Math.round(CH.hp * S.heal * (1 + ((CH.stats && CH.stats.you) || 80) / 400)); hp = Math.min(CH.hp, hp + amt);
+    popNum('+' + amt, P.pos.clone().add(new Vec3(0, 2, 0)), 'heal');
+    fx('glow', P.pos.clone().add(new Vec3(0, .9, 0)), { life: .6, s0: .6, s1: 2.4, a0: .9, add: true, color: [.5, 1, .55] });
+    fx('shock', P.pos.clone().add(new Vec3(0, .05, 0)), { life: .5, s0: .4, s1: 2.2, a0: .9, add: true, color: [.5, 1, .6] });
+  } })];
 }
 function startSpecial() {
   const S = SK.special; yokai -= S.gaugeCost; P.skill = 'special';
@@ -1226,6 +1236,7 @@ const ICON = {
   flame: '<svg viewBox="0 0 64 64"><path d="M32 4c4 12 18 18 18 34a18 18 0 0 1-36 0c0-10 6-14 8-22 3 6 4 9 7 10-1-10 1-16 3-22z" fill="#e83a1a" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M32 26c3 8 10 11 10 19a10 10 0 0 1-20 0c0-6 4-8 5-13 2 4 3 5 4 6 0-5 0-8 1-12z" fill="#ffb02a"/><circle cx="32" cy="47" r="5" fill="#ffe44a"/></svg>',
   dodge: '<svg viewBox="0 0 64 64"><g stroke="#4f6f86" stroke-width="4" stroke-linecap="round"><path d="M4 24h14M2 34h16M6 44h12"/></g><circle cx="40" cy="16" r="8" fill="#2a2b31" stroke="#111" stroke-width="3"/><path d="M38 26l-8 12 8 6-4 14M38 26l10 10 8-4M30 38l-10 4" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   powerFist: '<svg viewBox="0 0 64 64"><g fill="none" stroke="#f08a1a" stroke-width="4" stroke-linecap="round"><path d="M50 10a28 28 0 0 1 0 44"/><path d="M56 18a20 20 0 0 1 0 28"/></g><path d="M8 30c0-8 6-13 13-13h13c6 0 9 4 9 9v9c0 9-7 15-15 15h-6c-8 0-14-7-14-15z" fill="#ffd8a8" stroke="#111" stroke-width="4"/><path d="M17 17v13M26 17v13M34 18v12" stroke="#111" stroke-width="3" fill="none"/></svg>',
+  heal: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#d9ffd0" stroke="#3fb52a" stroke-width="4"/><path d="M26 16h12v10h10v12H38v10H26V38H16V26h10z" fill="#3fb52a"/></svg>',
   paw: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="15" ry="13" fill="#ffb0c0" stroke="#111" stroke-width="4"/><g fill="#ffb0c0" stroke="#111" stroke-width="3.5"><ellipse cx="14" cy="24" rx="6" ry="8"/><ellipse cx="25" cy="15" rx="6" ry="8"/><ellipse cx="39" cy="15" rx="6" ry="8"/><ellipse cx="50" cy="24" rx="6" ry="8"/></g></svg>',
 };
 const SLOTS = [['A', 'skA', 'J'], ['X', 'skX', 'K'], ['Y', 'skY', 'L'], ['SP', 'skSP', 'U']];

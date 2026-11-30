@@ -297,6 +297,25 @@
       "icon": "dodge",
       "desc": "回避の 無敵時間が のびる（＋0.15秒）。",
       "invExtend": 0.15
+    },
+    "heal": {
+      "name": "いやしのひかり",
+      "type": "heal",
+      "attr": "回復",
+      "icon": "heal",
+      "cooldown": 12,
+      "desc": "体の中から やさしい光を出して、自分の HP を 回復する。ようりょくが 高いほど よく回復する。",
+      "anim": "power",
+      "time": 1.0,
+      "hitAt": 0.45,
+      "heal": 0.25,
+      "advance": 0,
+      "moveFrom": 0,
+      "moveTo": 0,
+      "learn": {
+        "level": 1,
+        "text": "はじめから"
+      }
     }
   },
   "characters": {
@@ -350,6 +369,32 @@
         "you": 55,
         "mam": 60,
         "_説明": "二刀流の剣士：ちから（攻撃）が高い。まもりは ふつう"
+      }
+    },
+    "nikomaru": {
+      "name": "ニコまる",
+      "model": "models/nikomaru.glb",
+      "hp": 950,
+      "fixed": {
+        "A": "triple",
+        "special": "special",
+        "skill": "super_dodge"
+      },
+      "selectable": [
+        "heal",
+        "charge",
+        "dodge",
+        "power"
+      ],
+      "defaultSet": {
+        "X": "heal",
+        "Y": "dodge"
+      },
+      "stats": {
+        "chi": 60,
+        "you": 105,
+        "mam": 55,
+        "_説明": "ヒーラー：ようりょく（回復の強さ）が高い。ちからは低め"
       }
     }
   },
