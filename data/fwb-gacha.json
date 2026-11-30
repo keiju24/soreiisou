@@ -85,6 +85,11 @@
       "pool": [
         {
           "type": "char",
+          "id": "soujin",
+          "weight": 10
+        },
+        {
+          "type": "char",
           "id": "henry",
           "weight": 10
         },

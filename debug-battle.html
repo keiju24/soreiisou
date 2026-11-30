@@ -179,7 +179,10 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = 'imponyan';   // ?map=kazami で 風見ニュータウン（敵はおかない）
+// 操作するキャラ：?char= か、本部のセーブの 編成の先頭（リーダー）。本部の隊員の名前 → 戦闘データの名前
+const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou', yofukashi: 'yofukashi' };
+const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
+const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';
 import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129d';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
@@ -213,8 +216,9 @@ const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes] = awa
 ]);
 D = skillsJson; Object.assign(COL, colJson);
 const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
+$('who').textContent = CH.name || $('who').textContent;
 // 本部の レベル（にっきの セーブ）を 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
-const PLV = (() => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars.kuroneko && sv.chars.kuroneko.lv) || 1)); } catch (e) { return 1; } })();
+const PLV = (() => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars[LEADER] && sv.chars[LEADER].lv) || 1)); } catch (e) { return 1; } })();
 { const k = 1 + (PLV - 1) * .03, k2 = 1 + (PLV - 1) * .02, st0 = CH.stats || { chi: 90, you: 80, mam: 40 }; CH.stats = { ...st0, chi: Math.round(st0.chi * k), you: Math.round(st0.you * k), mam: Math.round(st0.mam * k2) }; CH.hp = Math.round(CH.hp * k2); }
 const mapE = mapRes.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); app.root.addChild(mapE);
 const IS_FIELD = !!COL.field;
@@ -352,6 +356,7 @@ const TEX = {
   ring: canvasTex(256, (g, s) => { g.beginPath(); g.arc(128, 128, 108, 0, 7); g.lineWidth = 16; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.arc(128, 128, 92, 0, 7); g.lineWidth = 6; g.strokeStyle = 'rgba(255,230,120,.9)'; g.stroke(); }),
   shock: canvasTex(256, (g, s) => { const gr = g.createRadialGradient(128, 128, 60, 128, 128, 124); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,190,60,.9)'); gr.addColorStop(.8, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }),
   dust: canvasTex(128, (g, s) => { for (const [x, y, r] of [[64, 70, 38], [36, 78, 26], [92, 78, 26], [52, 50, 26], [78, 50, 24]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = 'rgba(250,246,236,.95)'; g.fill(); } g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(200,190,170,.5)'; g.fillRect(0, 84, 128, 44); }),
+  dark: canvasTex(128, (g, s) => { for (const [x, y, r] of [[64, 74, 40], [42, 82, 28], [86, 82, 28], [54, 52, 30], [76, 50, 26]]) { const gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }),   // 闇のオーラの もや（色は fx の color で つける）
   flame: canvasTex(128, (g, s) => { const f = (sc, c) => { g.beginPath(); g.moveTo(64, 8 + (1 - sc) * 50); g.bezierCurveTo(64 + 40 * sc, 40, 64 + 46 * sc, 96, 64, 120 - (1 - sc) * 10); g.bezierCurveTo(64 - 46 * sc, 96, 64 - 40 * sc, 40, 64, 8 + (1 - sc) * 50); g.fillStyle = c; g.fill(); }; f(1, '#e83a1a'); outline(g, 5); f(.72, '#ff9a1a'); f(.42, '#ffe44a'); }),
   glow: canvasTex(128, (g, s) => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(.35, 'rgba(255,230,120,.7)'); gr.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }),
   lines: canvasTex(256, (g, s) => { g.translate(128, 128); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + Math.random() * .1, r0 = 50 + Math.random() * 20; g.beginPath(); g.moveTo(Math.cos(a - .02) * 126, Math.sin(a - .02) * 126); g.lineTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + .02) * 126, Math.sin(a + .02) * 126); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); } }),
@@ -379,6 +384,16 @@ function fx(tex, pos, o = {}) {
     pos: pos.clone(), vel: o.vel ? o.vel.clone() : null, follow: o.follow || null, spin: o.spin || 0, rot: o.rot ?? Math.random() * 6.28, grav: o.grav || 0, tag: o.tag || '', ease: o.ease || 'out' });
   const c = o.color || [1, 1, 1]; f.m.emissive.set(c[0], c[1], c[2]); f.m.update();
   active.push(f); return f;
+}
+// 闇のオーラ（data/fwb-skills.json の characters.*.aura が 'dark' のキャラ）：黒いもやが 足もとから 立ちのぼり、ときどき 深紅の火の粉
+let auraT = 0;
+function auraTick(dt) {
+  if (CH.aura !== 'dark' || P.state === 'Dead') return;
+  auraT -= dt; if (auraT > 0) return; auraT = .03;
+  const a = Math.random() * 6.28, r = .3 + Math.random() * .55, y = .05 + Math.random() * 1.4;
+  const p = new Vec3(P.pos.x + Math.cos(a) * r, y, P.pos.z + Math.sin(a) * r);
+  fx('dark', p, { life: 1 + Math.random() * .5, s0: .7, s1: 1.5, a0: .8, a1: 0, color: [.02, .0, .03], vel: new Vec3(Math.cos(a) * .25, .9 + Math.random() * .6, Math.sin(a) * .25), spin: (Math.random() - .5) * 2, ease: 'lin' });
+  if (Math.random() < .5) fx('dark', p, { life: .8, s0: .4, s1: .08, a0: 1, a1: 0, add: true, color: [1, .08, .15], vel: new Vec3(0, 1.4 + Math.random(), 0), ease: 'lin' });
 }
 function fxKill(tag) { for (const f of active) if (f.tag === tag) f.t = f.life; }
 const _q = new Quat(), _q2 = new Quat(), _v = new Vec3();
@@ -638,6 +653,7 @@ function trySlot(slot) {
   if (S.type === 'charge') { startCooldown(id); P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('ChargeStart', S.anim.start, .08, clipSpeed(S.anim.start, S.startTime)); fistGlow(true); return; }
   if (S.type === 'chargeShot') { startCooldown(id); P.skill = id; P.charge = 0; P.chargeMaxed = false; P.slot = slot; setState('FireCharge', S.anim.loop, .1); return; }
   if (S.type === 'single') return startPower(id);
+  if (S.type === 'heal') return startHeal(id);
 }
 const mkEvent = (o) => Object.assign({ set: new Set(), started: false, lead: .03 }, o);
 function startStep(i) {
@@ -674,6 +690,15 @@ function startPower(id) {
       fx('shock', fp.clone().add(f.clone().mulScalar(R * .35)), { life: .3, s0: .4, s1: R * 1.15, a0: 1, add: true, color: [1, .85, .35] });
       fx('arc', P.pos.clone().add(f.clone().mulScalar(R * .45)).add(new Vec3(0, .6, 0)), { life: FX.trailStrong.time, s0: R * .8, s1: R * 1.05, mode: 'yaw', yaw: P.face, tilt: -18, color: [1, .8, .4] });
     } })];
+}
+function startHeal(id) {   // 回復（ヒーラー）：体から やさしい光を出して 自分の HP を もどす
+  const S = SK[id]; P.skill = id; startCooldown(id); setState('PowerAttack', S.anim, .08, clipSpeed(S.anim, S.time));
+  P.events = [mkEvent({ at: S.hitAt, dur: 0, power: 0, shape: () => shapes.sector(P.pos, P.face, .001, 1, 0, 0), onStart: () => {
+    const amt = Math.round(CH.hp * S.heal * (1 + ((CH.stats && CH.stats.you) || 80) / 400)); hp = Math.min(CH.hp, hp + amt);
+    popNum('+' + amt, P.pos.clone().add(new Vec3(0, 2, 0)), 'heal');
+    fx('glow', P.pos.clone().add(new Vec3(0, .9, 0)), { life: .6, s0: .6, s1: 2.4, a0: .9, add: true, color: [.5, 1, .55] });
+    fx('shock', P.pos.clone().add(new Vec3(0, .05, 0)), { life: .5, s0: .4, s1: 2.2, a0: .9, add: true, color: [.5, 1, .6] });
+  } })];
 }
 function startSpecial() {
   const S = SK.special; yokai -= S.gaugeCost; P.skill = 'special';
@@ -1211,6 +1236,7 @@ const ICON = {
   flame: '<svg viewBox="0 0 64 64"><path d="M32 4c4 12 18 18 18 34a18 18 0 0 1-36 0c0-10 6-14 8-22 3 6 4 9 7 10-1-10 1-16 3-22z" fill="#e83a1a" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M32 26c3 8 10 11 10 19a10 10 0 0 1-20 0c0-6 4-8 5-13 2 4 3 5 4 6 0-5 0-8 1-12z" fill="#ffb02a"/><circle cx="32" cy="47" r="5" fill="#ffe44a"/></svg>',
   dodge: '<svg viewBox="0 0 64 64"><g stroke="#4f6f86" stroke-width="4" stroke-linecap="round"><path d="M4 24h14M2 34h16M6 44h12"/></g><circle cx="40" cy="16" r="8" fill="#2a2b31" stroke="#111" stroke-width="3"/><path d="M38 26l-8 12 8 6-4 14M38 26l10 10 8-4M30 38l-10 4" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
   powerFist: '<svg viewBox="0 0 64 64"><g fill="none" stroke="#f08a1a" stroke-width="4" stroke-linecap="round"><path d="M50 10a28 28 0 0 1 0 44"/><path d="M56 18a20 20 0 0 1 0 28"/></g><path d="M8 30c0-8 6-13 13-13h13c6 0 9 4 9 9v9c0 9-7 15-15 15h-6c-8 0-14-7-14-15z" fill="#ffd8a8" stroke="#111" stroke-width="4"/><path d="M17 17v13M26 17v13M34 18v12" stroke="#111" stroke-width="3" fill="none"/></svg>',
+  heal: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#d9ffd0" stroke="#3fb52a" stroke-width="4"/><path d="M26 16h12v10h10v12H38v10H26V38H16V26h10z" fill="#3fb52a"/></svg>',
   paw: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="15" ry="13" fill="#ffb0c0" stroke="#111" stroke-width="4"/><g fill="#ffb0c0" stroke="#111" stroke-width="3.5"><ellipse cx="14" cy="24" rx="6" ry="8"/><ellipse cx="25" cy="15" rx="6" ry="8"/><ellipse cx="39" cy="15" rx="6" ry="8"/><ellipse cx="50" cy="24" rx="6" ry="8"/></g></svg>',
 };
 const SLOTS = [['A', 'skA', 'J'], ['X', 'skX', 'K'], ['Y', 'skY', 'L'], ['SP', 'skSP', 'U']];
@@ -1580,6 +1606,7 @@ app.on('update', (rdt) => {
     camE.setPosition(cam.t.x + Math.sin(ya) * Math.cos(pp) * dist + sx, ty + Math.sin(pp) * dist + sy, cam.t.z + Math.cos(ya) * Math.cos(pp) * dist);
     camE.lookAt(cam.t.x + sx * .5, ty + sy * .5, cam.t.z);
   }
+  auraTick(dt);
   fxUpdate(dt); numsUpdate(dt); iconsUpdate();
   $('vState').textContent = P.state; $('vClip').textContent = `${curClip} ×${animSpeed.toFixed(2)}`;
   $('vCombo').textContent = P.state.startsWith('Attack') ? `${P.step + 1}段目 ${P.t.toFixed(2)}s ${P.buffered ? '（次へ）' : ''}` : (cd.triple > 0 ? `CT ${cd.triple.toFixed(1)}s` : '-');
