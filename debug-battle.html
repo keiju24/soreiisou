@@ -93,6 +93,13 @@
   #banner span { display: inline-block; padding: 8px 40px; font: 52px 'FWB', sans-serif; color: #ffe04a; -webkit-text-stroke: 8px #2a1a00; paint-order: stroke fill; background: linear-gradient(90deg, transparent, rgba(255, 120, 20, .7) 20%, rgba(255, 120, 20, .7) 80%, transparent); transform: skewX(-8deg); }
   #banner.on { animation: banner 1.4s ease-out forwards; }
   #banner.long.on { animation: banner 2.6s ease-out forwards; }
+  #party { position: fixed; left: 14px; bottom: 126px; display: flex; flex-direction: column; gap: 4px; font: 13px 'FWB', sans-serif; color: #fff; pointer-events: none; z-index: 7; }
+  #party .pm { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 9px; background: rgba(20, 20, 40, .55); border: 2px solid transparent; width: 200px; }
+  #party .pm.on { border-color: #ffd84a; background: rgba(60, 50, 10, .7); } #party .pm.down { opacity: .5; }
+  #party .pm .k { width: 18px; height: 18px; border-radius: 5px; background: #fff; color: #234; text-align: center; line-height: 18px; font-size: 12px; }
+  #party .pm b { flex: 0 0 74px; overflow: hidden; white-space: nowrap; -webkit-text-stroke: 3px #111; paint-order: stroke fill; }
+  #party .pm i { flex: 1; height: 8px; border: 2px solid #111; border-radius: 5px; background: #333; overflow: hidden; } #party .pm u { display: block; height: 100%; background: linear-gradient(#8f8, #2a2); }
+  #party small { color: #fff; -webkit-text-stroke: 3px #111; paint-order: stroke fill; margin-left: 4px; }
   #line { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); max-width: min(760px, 90vw); padding: 10px 22px 12px; border-radius: 14px; background: rgba(30, 10, 50, .82); border: 3px solid #b48cff; color: #fff; font: 20px/1.5 'FWB', sans-serif; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 9; }
   #line.on { opacity: 1; } #line b { display: block; font-size: 14px; color: #d8b8ff; }
   @keyframes banner { 0% { opacity: 0; transform: translateX(-60px) scale(1.4); } 12% { opacity: 1; transform: translateX(0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(40px); } }
@@ -152,6 +159,7 @@
 <div class="ov" id="pause"><div class="card"><h2>ポーズ</h2><button id="pBack">つづける</button><br><button id="pShake">画面のゆれ：ON</button><br><button id="pRetire">リタイア</button></div></div>
 <div class="ov" id="result"><div class="card"><h2 id="rTitle">ミッション クリア！</h2><div class="rank" id="rRank">A</div><div id="rRows"></div><button id="rBack">本部に もどる</button><button id="rRetry">もう一度</button></div></div>
 <div id="banner"><span id="bannerTxt"></span></div>
+<div id="party"></div>
 <div id="line"><b id="lineWho"></b><span id="lineTxt"></span></div>
 <div id="flash"></div>
 <div id="toast"></div>
@@ -183,8 +191,18 @@ const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; w
 const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou', yofukashi: 'yofukashi' };
 const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
+// パーティ：本部の 編成（?team=imponyan,nikomaru,... でも）。戦えるのは 戦闘データの ある 隊員だけ。先頭が リーダー（はじめに 操作）
+const TEAM = (() => {
+  let t = [];
+  try { const q = new URLSearchParams(location.search);
+    if (q.get('team')) t = q.get('team').split(',').map(c => Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === c) || c);
+    else if (q.has('slot')) { const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); t = (sv && sv.team) || []; }
+  } catch (e) { }
+  t = t.filter((k, i, a) => k && CREW2CHAR[k] && a.indexOf(k) === i && k !== LEADER).slice(0, 3);
+  return [LEADER, ...t];
+})();
 import { setupField } from './lib/fwb-field.mjs?v=20261129b';
-import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261129d';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
+import { createEnemySystem } from './lib/fwb-enemies.mjs?v=20261130a';   // 敵・ボス・鬼玉・予告・状態異常・BGM（data/fwb-enemies.json）
 
 const canvas = $('c');
 const app = new Application(canvas, { graphicsDeviceOptions: { antialias: true } });
@@ -206,67 +224,81 @@ app.root.addChild(camE);
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
 const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261128c';   // モデルを直したら かえる（古いキャッシュを 使わない）
-const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes] = await Promise.all([
+const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes, ...memberRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),
   loadAsset(`models/${MAP}.glb?v=${AV}`), loadAsset(`models/${CHAR}.glb?v=${AV}`),
   fetch('data/fwb-enemies.json', { cache: 'no-cache' }).then(r => r.json()),
   loadAsset(`models/mimawari_bukuro.glb?v=${AV}`).catch(() => null),          // 見回り袋（tools/blender/mimawari_build.py）
-  loadAsset(`models/shinmetori_sensei.glb?v=${AV}`).catch(() => null),   // シンメトリ仙生（tools/blender/shinmetori_build.py）
+  loadAsset(`models/shinmetori_sensei.glb?v=${AV}`).catch(() => null),
+  ...TEAM.slice(1).map(k => loadAsset(`models/${CREW2CHAR[k]}.glb?v=${AV}`).catch(() => null)),   // なかまの モデル   // シンメトリ仙生（tools/blender/shinmetori_build.py）
 ]);
 D = skillsJson; Object.assign(COL, colJson);
-const G = D.global, SK = D.skills, CH = D.characters[CHAR], FX = D.effects;
+const G = D.global, SK = D.skills, FX = D.effects;
+let CH = D.characters[CHAR];   // 操作中の キャラの データ（交代で かわる）
 $('who').textContent = CH.name || $('who').textContent;
 // 本部の レベル（にっきの セーブ）を 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
-const PLV = (() => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars[LEADER] && sv.chars[LEADER].lv) || 1)); } catch (e) { return 1; } })();
-{ const k = 1 + (PLV - 1) * .03, k2 = 1 + (PLV - 1) * .02, st0 = CH.stats || { chi: 90, you: 80, mam: 40 }; CH.stats = { ...st0, chi: Math.round(st0.chi * k), you: Math.round(st0.you * k), mam: Math.round(st0.mam * k2) }; CH.hp = Math.round(CH.hp * k2); }
+const lvOf = (key) => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars[key] && sv.chars[key].lv) || 1)); } catch (e) { return 1; } };
+function scaleCH(src, key) {   // 本部の レベルを 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
+  const c = JSON.parse(JSON.stringify(src)), L = lvOf(key), k = 1 + (L - 1) * .03, k2 = 1 + (L - 1) * .02, st0 = c.stats || { chi: 90, you: 80, mam: 40 };
+  c.stats = { ...st0, chi: Math.round(st0.chi * k), you: Math.round(st0.you * k), mam: Math.round(st0.mam * k2) }; c.hp = Math.round(c.hp * k2); c.lv = L; return c;
+}
+const PLV = lvOf(LEADER); CH = scaleCH(CH, LEADER);
 const mapE = mapRes.instantiateRenderEntity({ castShadows: true, receiveShadows: true }); app.root.addChild(mapE);
 const IS_FIELD = !!COL.field;
 
-// ---- キャラ ----
-const hero = heroRes.instantiateRenderEntity({ castShadows: true }); app.root.addChild(hero);
+// ---- キャラ（体：モデル・アニメ・骨・残像）。パーティの メンバーごとに 1つ ----
 const matte = (e) => e.findComponents('render').forEach(r => r.meshInstances.forEach(mi => { const m = mi.material; if (m.__matte) return; m.__matte = 1; if (m.glossInvert) m.gloss = Math.max(m.gloss, .78); else m.gloss = Math.min(m.gloss, .22); m.specularityFactor = .3; m.update(); }));
-matte(hero);
 const noCull = (e) => e.findComponents('render').forEach(r => r.meshInstances.forEach(mi => mi.cull = false));   // 骨で動くメッシュの箱が 原点のままなので、見えなくならないように
-noCull(hero);
-hero.addComponent('anim', { activate: true });
-const clipLen = {};
-for (const x of heroRes.animations) {
-  const tr = x.resource, nm = tr.name.replace(/^.*\|/, ''), loop = /^(idle|walk|run|dash|charge_loop|fire_charge|down|dead)$/.test(nm);
-  hero.anim.assignAnimation(nm, tr, undefined, 1, loop); hero.anim.assignAnimation(nm + '~', tr, undefined, 1, loop);   // ~：同じアニメを はじめから もう一度
-  clipLen[nm] = tr.duration;
+function makeBody(res) {
+  const hero = res.instantiateRenderEntity({ castShadows: true }); app.root.addChild(hero);
+  matte(hero); noCull(hero); hero.addComponent('anim', { activate: true });
+  const clipLen = {};
+  for (const x of res.animations) {
+    const tr = x.resource, nm = tr.name.replace(/^.*\|/, ''), loop = /^(idle|walk|run|dash|charge_loop|fire_charge|down|dead)$/.test(nm);
+    hero.anim.assignAnimation(nm, tr, undefined, 1, loop); hero.anim.assignAnimation(nm + '~', tr, undefined, 1, loop);   // ~：同じアニメを はじめから もう一度
+    clipLen[nm] = tr.duration;
+  }
+  const bone = (n) => hero.findByName(n);
+  const B = { fistR: bone('fist.R'), fistL: bone('fist.L'), hips: bone('hips'), ears: [bone('ear.L'), bone('ear.R')], bell: bone('bell'), tails: ['L', 'R'].map(s => [1, 2, 3].map(k => bone(`tail${k}.${s}`))) };
+  const ghosts = [];                         // 残像用のコピー（ポーズを写して、すけさせて消す）
+  for (let i = 0; i < (FX.afterimage.count || 3); i++) {
+    const g = res.instantiateRenderEntity({ castShadows: false }); app.root.addChild(g); g.enabled = false;
+    const m = new StandardMaterial(); m.diffuse = new Color(.7, .85, 1); m.emissive = new Color(.45, .6, 1); m.opacity = .4; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.useLighting = false; m.update();
+    g.findComponents('render').forEach(r => r.meshInstances.forEach(mi => mi.material = m)); noCull(g);
+    const map = {}; g.forEach(n => { if (n.name) map[n.name] = n; });
+    ghosts.push({ e: g, m, map, t: 0, life: 0 });
+  }
+  const heroNodes = []; hero.forEach(n => { if (n.name && n !== hero) heroNodes.push(n); });
+  const heroMats = []; hero.findComponents('render').forEach(r => r.meshInstances.forEach(mi => { if (!heroMats.includes(mi.material)) heroMats.push(mi.material); }));
+  return { hero, clipLen, B, ghosts, heroNodes, heroMats, heroEmi: heroMats.map(m => m.emissive.clone()), curClip: '', curAlias: '', animSpeed: 1 };
 }
-const bone = (n) => hero.findByName(n);
-const B = { fistR: bone('fist.R'), fistL: bone('fist.L'), hips: bone('hips'), ears: [bone('ear.L'), bone('ear.R')], bell: bone('bell'),
-  tails: ['L', 'R'].map(s => [1, 2, 3].map(k => bone(`tail${k}.${s}`))) };
+// いま 操作している キャラの 体（交代で 入れかわる）
+let hero, clipLen, B, ghosts, heroNodes, heroMats, heroEmi;
 let curClip = '', curAlias = '', animSpeed = 1;
+function applyBody(b) { ({ hero, clipLen, B, ghosts, heroNodes, heroMats, heroEmi } = b); curClip = b.curClip; curAlias = b.curAlias; animSpeed = b.animSpeed; }
+const leaderBody = makeBody(heroRes); applyBody(leaderBody);
 function playClip(name, fade = .1, speed = 1) {
   const alias = (curClip === name) ? (curAlias === name ? name + '~' : name) : name;
   hero.anim.baseLayer.transition(alias, fade, 0); curClip = name; curAlias = alias; animSpeed = speed;
 }
-// 残像用のコピー（ポーズを写して、すけさせて消す）
-const ghosts = [];
-for (let i = 0; i < (FX.afterimage.count || 3); i++) {
-  const g = heroRes.instantiateRenderEntity({ castShadows: false }); app.root.addChild(g); g.enabled = false;
-  const m = new StandardMaterial(); m.diffuse = new Color(.7, .85, 1); m.emissive = new Color(.45, .6, 1); m.opacity = .4; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.useLighting = false; m.update();
-  g.findComponents('render').forEach(r => r.meshInstances.forEach(mi => mi.material = m)); noCull(g);
-  const map = {}; g.forEach(n => { if (n.name) map[n.name] = n; });
-  ghosts.push({ e: g, m, map, t: 0, life: 0 });
-}
-const heroNodes = []; hero.forEach(n => { if (n.name && n !== hero) heroNodes.push(n); });
 
 // =====================================================================
 //  技セット（セーブ）・クールタイム・妖気
 // =====================================================================
-const TS_KEY = 'fwb2.techset.' + CHAR, LV_KEY = 'fwb2.level';
+let TS_KEY = 'fwb2.techset.' + CHAR; const LV_KEY = 'fwb2.level';
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 let level = store.get(LV_KEY, 1);
 const learned = (id) => { const L = SK[id].learn; return !L || level >= (L.level || 1); };
-let techset = Object.assign({}, CH.defaultSet, store.get(TS_KEY, {}));
-for (const s of ['X', 'Y']) if (!CH.selectable.includes(techset[s]) || !learned(techset[s])) techset[s] = CH.defaultSet[s];
-if (techset.X === techset.Y) techset = Object.assign({}, CH.defaultSet);
+function loadTechset(C, chName) {
+  let t = Object.assign({}, C.defaultSet, store.get('fwb2.techset.' + chName, {}));
+  for (const s of ['X', 'Y']) if (!C.selectable.includes(t[s]) || !learned(t[s])) t[s] = C.defaultSet[s];
+  if (t.X === t.Y) t = Object.assign({}, C.defaultSet);
+  return t;
+}
+let techset = loadTechset(CH, CHAR);
 const slotSkill = (s) => s === 'A' ? CH.fixed.A : s === 'SP' ? CH.fixed.special : techset[s];
-const cd = {}, cdMax = {};                 // 技ごとのクールタイム（のこり・長さ）
+let cd = {}, cdMax = {};                   // 技ごとのクールタイム（のこり・長さ）。メンバーごと
 function startCooldown(id) { const c = SK[id].cooldown || 0; if (c > 0) { cd[id] = c; cdMax[id] = c; } }
 let yokai = 0, hp = CH.hp, lastCombat = -99, now = 0;
 
@@ -825,8 +857,7 @@ function hurtPlayer(dmg, kind, from, o = {}) {
   return true;
 }
 // 被ダメージで 一瞬 白く（元の色は おぼえておいて もどす）
-const heroMats = []; hero.findComponents('render').forEach(r => r.meshInstances.forEach(mi => { if (!heroMats.includes(mi.material)) heroMats.push(mi.material); }));
-const heroEmi = heroMats.map(m => m.emissive.clone()); let heroFlashT = 0;
+let heroFlashT = 0;
 function flashHero(t) { heroFlashT = Math.max(heroFlashT, t); heroMats.forEach(m => { m.emissive.set(.85, .85, .85); m.update(); }); }
 function heroFlashUpdate(dt) { if (heroFlashT > 0) { heroFlashT -= dt; if (heroFlashT <= 0) heroMats.forEach((m, i) => { m.emissive.copy(heroEmi[i]); m.update(); }); } }
 function interrupt() {   // 被弾・戦闘不能：のこっている攻撃判定とエフェクトを消す（チャージは中断）
@@ -1334,6 +1365,7 @@ function shakeAt(amount, time, at) {        // 画面のゆれ：攻撃の場所
   cam.shake = Math.min(enemyJson.global.shakeMax, Math.max(cam.shake, amount * k)); cam.shakeT = Math.max(cam.shakeT, time);
 }
 ES = createEnemySystem({
+  allies: () => partyTargets(),   // なかま（CPU）にも 敵の 攻撃が あたる
   models: { mimawari: bagRes, sensei: senseiRes },
   app, U, data: enemyJson, P, enemies, camE, TEX, canvasTex, fx, burst, popNum, toast, screenFlash, numLayer,
   toScreen: (p) => camE.camera.worldToScreen(p),
@@ -1499,6 +1531,147 @@ function senseiMinimap(g, T, scale) {
   }
   if (MSTATE.toSchool && MSTATE.sm === 'ChaseToSchool') for (const gp of ES.sensei.gates) { const [px, py] = T(gp.x, gp.z); g.font = `${Math.round(18 * scale)}px FWB, sans-serif`; g.textAlign = 'center'; g.fillStyle = '#ffde3a'; g.strokeStyle = '#2a1a00'; g.lineWidth = 4 * scale; g.strokeText('★', px, py); g.fillText('★', px, py); }
 }
+// =====================================================================
+//  パーティ（編成の なかま 最大4人）：操作していない メンバーは CPU。C／1〜4 で 操作キャラを 交代
+//   CPU：リーダーに ついていく → 近くの 敵を 三段こうげき（ヨフカシは はなれて 火花）→ 予告の 中なら 外へ にげる
+//        ヒーラー（いやしのひかり を もつ）は HP の へった なかまを 回復。やられたら 15秒で 復活
+// =====================================================================
+const newAI = () => ({ atk: null, cool: Math.random() * .6, reviveT: 0, clip: '', heal: null });
+const PARTY = TEAM.map((key, i) => {
+  const chName = CREW2CHAR[key];
+  if (i === 0) return { key, ch: chName, CH, body: leaderBody, techset, cd, cdMax, hp, alive: true, idx: 0, pos: P.pos.clone(), face: P.face, ai: newAI() };
+  const res = memberRes[i - 1]; if (!res) return null;
+  const C = scaleCH(D.characters[chName], key), body = makeBody(res);
+  const a = P.face + Math.PI + (i - 2) * .8, pos = P.pos.clone().add(new Vec3(Math.sin(a) * 2.2 * U, 0, Math.cos(a) * 2.2 * U)); collide(pos, .5);
+  return { key, ch: chName, CH: C, body, techset: loadTechset(C, chName), cd: {}, cdMax: {}, hp: C.hp, alive: true, idx: i, pos, face: P.face, ai: newAI() };
+}).filter(Boolean);
+PARTY.forEach((m, i) => m.idx = i);
+let CUR = 0;
+function bodyClip(m, name, speed = 1, fade = .12) {
+  const b = m.body; if (!b.clipLen[name]) return;
+  if (m.ai.clip === name && !/^atk|^fire$|^power$|^getup$|^dmg/.test(name)) return;
+  const alias = m.ai.clip === name ? name + '~' : name; b.hero.anim.baseLayer.transition(alias, fade, 0); b.hero.anim.speed = speed; m.ai.clip = name;
+}
+function allyHitEnemy(m, en, power, strong, stat = 'chi') {
+  if (!ES.targetable(en)) return;
+  const T = en.T || {}, r = ES.calcDamage(stat === 'you' ? m.CH.stats.you : m.CH.stats.chi, power, { mam: en.st ? en.st.mam : 15, weak: T.weak, resist: T.resist }, { critRate: G.crit.rate });
+  ES.onPlayerHit(en, r.dmg, { stop: strong ? 'strong' : 'normal', knock: (strong ? .3 : .1) * U, hitstopT: strong ? .06 : .035 });
+  popNum(r.dmg, en.pos.clone().add(new Vec3((Math.random() - .5) * .6, en.top * .7, 0)), r.crit ? 'crit' : '');
+  fx('star', en.pos.clone().add(new Vec3(0, Math.min(en.top * .5, 1.2 * U), 0)), { life: .16, s0: .3, s1: 1.1, a0: 1, spin: 3 });
+  yokai = Math.min(G.yokaiMax, yokai + 1); lastCombat = now; SFX.hit();
+}
+const ALLY_SHOTS = [];
+function allyShotsUpdate(dt) {
+  for (let i = ALLY_SHOTS.length - 1; i >= 0; i--) {
+    const s = ALLY_SHOTS[i], st = s.speed * dt; s.pos.add(s.dir.clone().mulScalar(st)); s.dist += st; s.spr.pos.copy(s.pos);
+    let hit = null; for (const en of enemies) if (ES.targetable(en) && Math.hypot(en.pos.x - s.pos.x, en.pos.z - s.pos.z) < en.r + .35 * U) { hit = en; break; }
+    const q = s.pos.clone(); collide(q, .1); const wall = Math.abs(q.x - s.pos.x) + Math.abs(q.z - s.pos.z) > .001;
+    if (hit || wall || s.dist >= s.range) { if (hit) allyHitEnemy(s.m, hit, s.power, false, 'you'); fx('flame', s.pos, { life: .3, s0: .4, s1: 1.4, a0: 1 }); s.spr.t = s.spr.life; ALLY_SHOTS.splice(i, 1); }
+  }
+}
+function partyTargets() {   // 敵の 攻撃が あたる なかま（lib/fwb-enemies.mjs から）
+  return PARTY.filter((m, i) => i !== CUR && m.alive).map(m => ({ id: m.idx, pos: m.pos, r: .4 * U, y0: 0, y1: 1.5 * U, mam: m.CH.stats.mam, hit: (dmg, react, from, o) => allyHurt(m, dmg, react, from, o) }));
+}
+function allyHurt(m, dmg, react, from, o = {}) {
+  if (!m.alive) return false;
+  m.hp = Math.max(0, m.hp - dmg); popNum(dmg, m.pos.clone().add(new Vec3((Math.random() - .5) * .4, 1.9, 0)), 'player');
+  m.body.heroMats.forEach(mt => { mt.emissive.set(.85, .85, .85); mt.update(); }); m.flashT = .08;
+  if (m.hp <= 0) { m.alive = false; m.ai = newAI(); m.ai.reviveT = 15; bodyClip(m, 'dead', 1, .1); toast(`${m.CH.name} が たおれた…（15秒で 復活）`); return true; }
+  if (!o.zako && from) { const away = new Vec3(m.pos.x - from.x, 0, m.pos.z - from.z); if (away.lengthSq() > 1e-4) { away.normalize(); m.pos.add(away.mulScalar((o.knock || .6 * U) * .5)); collide(m.pos, .4); } }
+  return true;
+}
+function partyHealTarget() {   // いちばん HP の 割合が ひくい なかま（操作中の キャラも）
+  let best = null, bv = .55;
+  PARTY.forEach((m, i) => { if (!(i === CUR ? hp > 0 : m.alive)) return; const r = (i === CUR ? hp : m.hp) / m.CH.hp; if (r < bv) { bv = r; best = m; } });
+  return best;
+}
+function allyUpdate(m, dt) {
+  const b = m.body, A = m.ai, run = G.move.run;
+  for (const k in m.cd) if (m.cd[k] > 0) m.cd[k] = Math.max(0, m.cd[k] - dt);
+  if (m.flashT > 0) { m.flashT -= dt; if (m.flashT <= 0) b.heroMats.forEach((mt, i) => { mt.emissive.copy(b.heroEmi[i]); mt.update(); }); }
+  b.hero.anim.speed = A.clipSpeed || 1;
+  const place = () => { b.hero.setLocalPosition(m.pos); b.hero.setLocalEulerAngles(0, m.face * 57.3, 0); };
+  if (!m.alive) { A.reviveT -= dt; if (A.reviveT <= 0) { m.alive = true; m.hp = Math.round(m.CH.hp * .4); bodyClip(m, 'getup', 1); A.cool = 1; popNum('復活！', m.pos.clone().add(new Vec3(0, 2.2, 0)), 'heal'); } place(); return; }
+  A.cool -= dt;
+  const faceTo = (p, k = 10) => { const want = Math.atan2(p.x - m.pos.x, p.z - m.pos.z); m.face += angTo(m.face, want) * Math.min(1, dt * k); };
+  // 攻撃中（三段こうげき／火花／回復）
+  if (A.atk) {
+    const at = A.atk; at.t += dt;
+    if (at.target && ES.targetable(at.target) && at.t < at.hitAt) faceTo(at.target.pos, 14);
+    if (!at.done && at.t >= at.hitAt) { at.done = true; at.fire(); }
+    if (at.t >= at.time) { A.atk = null; A.cool = at.next ? 0 : .25 + Math.random() * .3; A.step = at.next ? A.step + 1 : 0; }
+    place(); return;
+  }
+  // 予告の 中なら 外へ
+  let flee = null;
+  for (const t of ES.TELE) { if (t.done || !t.sh) continue; if (ES.inShape(t.sh, m.pos.x, m.pos.z, .4 * U)) { const o = t.sh.type === 'sector' || t.sh.type === 'rect' || t.sh.type === 'line' ? t.sh.o : (t.sh.o || P.pos); flee = new Vec3(m.pos.x - o.x, 0, m.pos.z - o.z); if (t.sh.type === 'rect' || t.sh.type === 'line') flee = new Vec3(Math.cos(t.sh.face), 0, -Math.sin(t.sh.face)).mulScalar(Math.sign((m.pos.x - o.x) * Math.cos(t.sh.face) - (m.pos.z - o.z) * Math.sin(t.sh.face)) || 1); if (flee.lengthSq() < 1e-4) flee.set(1, 0, 0); flee.normalize(); break; } }
+  // 回復（ヒーラー）
+  const healId = ['X', 'Y'].map(s => m.techset[s]).find(id => SK[id] && SK[id].type === 'heal');
+  if (!flee && healId && (m.cd[healId] || 0) <= 0) { const tg = partyHealTarget(); if (tg) {
+    const S = SK[healId]; m.cd[healId] = S.cooldown; bodyClip(m, S.anim, (m.body.clipLen[S.anim] || S.time) / S.time);
+    A.atk = { t: 0, time: S.time, hitAt: S.hitAt, fire: () => { const amt = Math.round(tg.CH.hp * S.heal * (1 + m.CH.stats.you / 400)); if (PARTY[CUR] === tg) hp = Math.min(CH.hp, hp + amt); else tg.hp = Math.min(tg.CH.hp, tg.hp + amt); const at = PARTY[CUR] === tg ? P.pos : tg.pos; popNum('+' + amt, at.clone().add(new Vec3(0, 2, 0)), 'heal'); fx('glow', at.clone().add(new Vec3(0, .9, 0)), { life: .6, s0: .6, s1: 2.4, a0: .9, add: true, color: [.5, 1, .55] }); fx('shock', at.clone().add(new Vec3(0, .05, 0)), { life: .5, s0: .4, s1: 2.2, a0: .9, add: true, color: [.5, 1, .6] }); } };
+    place(); return; } }
+  // ねらう 敵（リーダーの 近く）
+  let tgt = null, bd = 10 * U;
+  for (const en of enemies) { if (!ES.targetable(en) || en.pos.distance(P.pos) > 12 * U) continue; const d = en.pos.distance(m.pos); if (d < bd) { bd = d; tgt = en; } }
+  const ranged = m.ch === 'yofukashi';
+  let goal = null, speed = run * .95;
+  if (flee) { goal = m.pos.clone().add(flee.mulScalar(3 * U)); speed = run * 1.2; }
+  else if (tgt) {
+    const d = Math.hypot(tgt.pos.x - m.pos.x, tgt.pos.z - m.pos.z), reach = ranged ? 4.5 * U : tgt.r + 1.0 * U;
+    if (d <= reach + .2 && A.cool <= 0) {
+      faceTo(tgt.pos, 30);
+      if (ranged) { const S = SK.fire; bodyClip(m, S.anim.attack, 1.2); A.atk = { t: 0, time: S.attackTime, hitAt: S.launchAt, target: tgt, fire: () => { const dir = new Vec3(Math.sin(m.face), 0, Math.cos(m.face)), p0 = m.pos.clone().add(new Vec3(0, .7 * U, 0)).add(dir.clone().mulScalar(.5)); ALLY_SHOTS.push({ m, pos: p0, dir, dist: 0, range: 6 * U, speed: S.speed * U, power: S.power, spr: fx('flame', p0, { life: 99, s0: .5, s1: .5, a0: 1, a1: 1 }) }); SFX.fire && SFX.fire(); } }; A.cool = 1.1; }
+      else { const step = A.step || 0, s = SK.triple.steps[Math.min(step, 2)]; bodyClip(m, s.anim, (m.body.clipLen[s.anim] || s.time) / s.time);
+        A.atk = { t: 0, time: s.time, hitAt: s.hitAt, target: tgt, next: step < 2, fire: () => { const f = m.face; for (const en of enemies) { if (!ES.targetable(en)) continue; const dx = en.pos.x - m.pos.x, dz = en.pos.z - m.pos.z, dd = Math.hypot(dx, dz) - en.r; if (dd > s.range * U) continue; if (Math.abs(angTo(f, Math.atan2(dx, dz))) > deg2(s.angle) / 2 + .3) continue; allyHitEnemy(m, en, s.power, step === 2); } fx('arc', m.pos.clone().add(new Vec3(Math.sin(f) * s.range * U * .45, .6 * U, Math.cos(f) * s.range * U * .45)), { life: .16, s0: s.range * U * .7, s1: s.range * U, a0: .9, mode: 'yaw', yaw: f + .2, tilt: -15, color: step === 2 ? [1, .8, .5] : [1, 1, .9] }); SFX.punch && SFX.punch(); } }; }
+      place(); return;
+    }
+    const dir = new Vec3(m.pos.x - tgt.pos.x, 0, m.pos.z - tgt.pos.z); if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1); dir.normalize();
+    goal = tgt.pos.clone().add(dir.mulScalar(reach * .85));
+  } else {
+    const a = P.face + Math.PI + (m.idx - 2) * .8; goal = P.pos.clone().add(new Vec3(Math.sin(a) * 2.2 * U, 0, Math.cos(a) * 2.2 * U));
+    if (m.pos.distance(P.pos) > 9 * U) speed = run * 1.5;
+  }
+  const dx = goal.x - m.pos.x, dz = goal.z - m.pos.z, d = Math.hypot(dx, dz);
+  if (d > .35) { const st = Math.min(d, speed * dt); m.pos.x += dx / d * st; m.pos.z += dz / d * st; collide(m.pos, .4); extraCollide(m.pos, .4); faceTo(goal, 12); bodyClip(m, 'run', speed / run * 1.1); }
+  else { if (tgt) faceTo(tgt.pos, 8); bodyClip(m, 'idle'); }
+  // ほかの なかま・リーダー・敵と 重ならない
+  const sep = (p, r) => { const ex = m.pos.x - p.x, ez = m.pos.z - p.z, dd = Math.hypot(ex, ez), mm = r + .4 * U; if (dd < mm && dd > 1e-4) { m.pos.x += ex / dd * (mm - dd) * .5; m.pos.z += ez / dd * (mm - dd) * .5; } };
+  sep(P.pos, .35 * U); PARTY.forEach(o => { if (o !== m && PARTY[CUR] !== o) sep(o.pos, .4 * U); }); for (const en of enemies) if (en.hp > 0) sep(en.pos, en.r);
+  place();
+}
+const deg2 = (d) => d * Math.PI / 180;
+// 操作キャラの 交代（C：つぎの なかま、1〜4：その番号）
+function switchTo(i, auto = false) {
+  const a = PARTY[CUR], b = PARTY[i]; if (!b || i === CUR || !b.alive || MSTATE.done) return false;
+  if (heroFlashT > 0) { heroMats.forEach((m, k) => { m.emissive.copy(heroEmi[k]); m.update(); }); heroFlashT = 0; }
+  interrupt(); endCombo(); P.lock = null; P.comboTarget = null; fxKill('aura');
+  a.hp = hp; a.pos.copy(P.pos); a.face = P.face; a.body.curClip = curClip; a.body.curAlias = curAlias; a.body.animSpeed = animSpeed; a.techset = techset; a.cd = cd; a.cdMax = cdMax; a.CH = CH;
+  const dead = P.state === 'Dead' || hp <= 0; a.alive = !dead; a.ai = newAI(); if (dead) { a.ai.reviveT = 15; bodyClip(a, 'dead', 1, .1); } else bodyClip(a, 'idle');
+  CUR = i; CH = b.CH; techset = b.techset; cd = b.cd; cdMax = b.cdMax; TS_KEY = 'fwb2.techset.' + b.ch; applyBody(b.body); hp = b.hp; curClip = ''; curAlias = '';
+  P.pos.copy(b.pos); P.face = b.face; P.inv = false; if (P.kbv) P.kbv.set(0, 0, 0); setState('Idle', 'idle', .1);
+  buildIcons(); $('who').textContent = CH.name; MSTATE.deadT = 0;
+  fx('ring', P.pos.clone().add(new Vec3(0, .06, 0)), { life: .4, s0: .5, s1: 2.6 * U, a0: 1, mode: 'flat', color: [.6, .9, 1] }); fx('glow', P.pos.clone().add(new Vec3(0, .8 * U, 0)), { life: .3, s0: .5, s1: 2.5, a0: .9, add: true, color: [.6, .9, 1] });
+  toast(auto ? `${CH.name} に 交代！（${a.CH.name} が たおれた）` : `${CH.name} に 交代！`); SFX.ready && SFX.ready();
+  return true;
+}
+function nextAlive() { for (let k = 1; k < PARTY.length; k++) { const j = (CUR + k) % PARTY.length; if (PARTY[j].alive) return j; } return -1; }
+addEventListener('keydown', (e) => {
+  if (e.repeat || paused || e.target.tagName === 'INPUT' || PARTY.length < 2) return;
+  if (e.code === 'KeyC') { const j = nextAlive(); if (j >= 0) switchTo(j); }
+  const n = /^Digit([1-4])$/.exec(e.code); if (n && +n[1] - 1 < PARTY.length) switchTo(+n[1] - 1);
+});
+function partyUpdate(dt) {
+  if (PARTY.length < 2) return;
+  PARTY[CUR].hp = hp;
+  PARTY.forEach((m, i) => { if (i !== CUR) allyUpdate(m, dt); });
+  allyShotsUpdate(dt);
+  // 操作キャラが たおれたら：生きている なかまへ 交代（全員 たおれたら ミッション失敗）
+  if (P.state === 'Dead' && !MSTATE.done) { MSTATE.swapT = (MSTATE.swapT || 0) + dt; if (MSTATE.swapT > 1.4) { MSTATE.swapT = 0; const j = nextAlive(); if (j >= 0) switchTo(j, true); } }
+  // 画面：なかまの HP（操作中は 光る）
+  const el = $('party'); if (!el.dataset.n) { el.dataset.n = PARTY.length; el.innerHTML = PARTY.map((m, i) => `<div class="pm" id="pm${i}"><span class="k">${i + 1}</span><b>${m.CH.name}</b><i><u></u></i></div>`).join('') + '<small>C／1〜4：交代</small>'; }
+  PARTY.forEach((m, i) => { const r = (i === CUR ? hp : m.hp) / m.CH.hp, row = $('pm' + i); row.classList.toggle('on', i === CUR); row.classList.toggle('down', i === CUR ? hp <= 0 : !m.alive); row.querySelector('u').style.width = Math.max(0, r * 100) + '%'; });
+}
 function missionUpdate(dt) {
   if (MSTATE.done) return;
   MSTATE.t += dt;
@@ -1524,7 +1697,7 @@ function missionUpdate(dt) {
   $('orbN').textContent = ES.orbs;
   const ps = P.statuses || {}; const html = Object.keys(ps).map(k => `<span style="background:${ES.STATUS[k].color}">${ES.STATUS[k].icon} ${ES.STATUS[k].name} ${Math.ceil(ps[k].t)}</span>`).join(''); if ($('pstat').innerHTML !== html) $('pstat').innerHTML = html;
   if (!MS.boss && MS.type !== 'sensei' && MSTATE.total && !MSTATE.pending.length && ES.kills >= MSTATE.total && MISSION_MODE) finishMission(true);
-  if (P.state === 'Dead') { MSTATE.deadT = (MSTATE.deadT || 0) + dt; if (MSTATE.deadT > 2.2) finishMission(false, 'たおれてしまった'); }
+  if (P.state === 'Dead' && nextAlive() < 0) { MSTATE.deadT = (MSTATE.deadT || 0) + dt; if (MSTATE.deadT > 2.2) finishMission(false, PARTY.length > 1 ? '全員 たおれてしまった' : 'たおれてしまった'); }
 }
 function finishMission(win, why = '') {
   if (MSTATE.done) return; MSTATE.done = true;
@@ -1585,6 +1758,7 @@ app.on('update', (rdt) => {
   // ボタンの押した・はなした は、ヒットストップで止まっているあいだも 消さずに 次に動いたフレームで使う（先行入力が きえない）
   if (paused) { pressed.clear(); released.clear(); return; }
   if (gdt > 0) { playerUpdate(gdt); pressed.clear(); released.clear(); }
+  partyUpdate(dt);
   if (!(ES.boss && ES.boss.boss.intro > 0)) ES.update(dt); else ES.update(dt * .0 + dt);      // 敵は 自分の ヒットストップで 止まる（ほかの敵は 動く）
   shotsUpdate(dt); heroFlashUpdate(dt); missionUpdate(dt);
   hero.setLocalPosition(P.pos); hero.setLocalEulerAngles(0, P.face * 57.3, 0);
