@@ -85,11 +85,6 @@
       "pool": [
         {
           "type": "char",
-          "id": "soujin",
-          "weight": 10
-        },
-        {
-          "type": "char",
           "id": "henry",
           "weight": 10
         },
@@ -160,11 +155,6 @@
         {
           "type": "char",
           "id": "kenshin",
-          "weight": 10
-        },
-        {
-          "type": "char",
-          "id": "shima",
           "weight": 10
         },
         {
