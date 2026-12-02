@@ -289,6 +289,9 @@
   #gaRes .rib.rainbow { background:linear-gradient(90deg,#ff8b7b,#ffd84a,#8fe08a,#7fd3ff,#c79bff) !important; }
   #gaRes .nm { font-weight:900; font-size:30px; line-height:1.25; } #gaRes .sb { font-weight:800; font-size:15px; margin-top:4px; }
   #gaRes .new { position:absolute; right:-20px; top:12px; transform:rotate(12deg); background:var(--red); color:#f4ecd8; border:4px solid var(--ink); border-radius:8px; font-weight:900; padding:0 10px; font-size:20px; }
+  #gaRes .gotRow { display:flex; align-items:center; justify-content:center; gap:14px; }
+  #gaRes .gaMedal { width:84px; height:84px; flex:none; filter:drop-shadow(0 3px 0 rgba(0,0,0,.35)); animation:gaMedalIn .6s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes gaMedalIn { from { transform:scale(.2) rotate(-200deg); opacity:0; } to { transform:none; opacity:1; } }
   #gaRes small { display:block; margin-top:8px; font:800 12px monospace; color:#4f4a3c; }
   #gaHint { position:fixed; right:18px; bottom:16px; display:none; font-weight:900; color:#f4ecd8; background:#0009; padding:6px 12px; border-radius:8px; z-index:30; }
   #gaHint.on { display:block; }
@@ -1056,7 +1059,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261130d';
+const ASSET_V = '20261202a';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1425,38 +1428,13 @@ function facade() {
 let gachaFx = null;
 // 朕銭ガシャ：古い鉄の釜（ボイラー）に、朕銭を入れて回すオリジナルの機械
 // 機械は1つのグループ（mach）にまとめて、演出でゆらせるようにする。座標はグループの中の位置
+// 屋上の ガシャマシン「岩と炎の ガチャマシン」：形は models/gacha_machine.glb（tools/blender/gacha_build.py・デザインは models/src/gacha_sheet.png）
+//   glb は loadGlbModels のあとで のせる（attachGachaGlb）。それまでは 入れものだけ
 function gachaMachine(cx, cz, y) {
   const keep = root, mach = new Entity('gacha'); mach.setLocalPosition(cx, y, cz); floors[2].addChild(mach); root = mach;
-  const iron = cm('#3b322e', { gloss: .35, spec: .15 }), brass = cm('#c9a545', { gloss: .6, spec: .4 });
-  const glow = mat('#ff8a2a', { emissive: '#ff8a2a', ei: 1.3 }), ember = mat('#ff6a2a', { emissive: '#ff6a2a', ei: 1.2 });
-  box(tmat(T.hazard, 3, 1), -1.3, 1.3, 0, .35, -1.15, 1.15, false);
-  box(M.ink, -1.32, 1.32, .35, .38, -1.17, 1.17, false, false);
-  inked(mach, 'cylinder', iron, [0, 1.5, 0], [1.9, 2.3, 1.9]);
-  inked(mach, 'sphere', iron, [0, 2.62, 0], [1.75, 1.2, 1.75]);
-  for (const yy of [.62, 2.45]) piece(mach, torusMesh(.97, .08), brass, [0, yy, 0]);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ball(brass, Math.sin(a) * .98, .78, Math.cos(a) * .98, .08, .08, .08); }
-  // 炉の窓（光る）
-  piece(mach, 'cylinder', glow, [0, 1.6, .9], [1.05, .1, 1.05], [90, 0, 0]);
-  piece(mach, torusMesh(.56, .08), brass, [0, 1.6, .96], null, [90, 0, 0]);
-  for (const dx of [-.22, 0, .22]) box(M.ink, dx - .025, dx + .025, 1.12, 2.08, .96, 1.0, false, false);
-  // 名札・取り出し口・投入口
-  decal((g, W, H) => { g.fillStyle = '#e6dcc0'; g.fillRect(0, 0, W, H); g.strokeStyle = INK; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10); g.fillStyle = INK; g.font = `900 52px ${JP}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('朕銭ガシャ', W / 2, H / 2 + 3); }, 320, 90, 0, .98, .97, .95, .27);
-  box(cm('#120e0c'), -.34, .34, .38, .66, .7, .99, false, false);
-  box(brass, -.4, .4, .66, .71, .7, 1.0, false, false);
-  box(cm('#2b2421'), -.86, -.56, 1.5, 1.95, .4, .72, false, false);
-  box(M.ink, -.73, -.69, 1.58, 1.87, .72, .74, false, false);
-  // ハンドル（右。演出で回る）
-  const crank = new Entity('crank'); crank.setLocalPosition(1.05, 1.6, 0); mach.addChild(crank);
-  cyl(brass, 0, 0, 0, .16, .2, 'x', 'cylinder', crank);
-  bar(brass, [.07, 0, 0], [.09, -.45, .3], .08, crank);
-  ball(M.red, .09, -.48, .32, .22, .22, .22, crank);
-  // 煙突と、てっぺんで回る朕銭
-  cyl(iron, .5, 3.25, -.25, .15, .9); cyl(brass, .5, 3.68, -.25, .19, .1);
-  ball(ember, .5, 3.74, -.25, .24, .1, .24);
-  const coin = new Entity(); coin.setLocalPosition(0, 3.55, 0); mach.addChild(coin);
-  piece(coin, 'cylinder', cm('#dcbc55', { gloss: .7, spec: .5 }), [0, 0, 0], [.7, .09, .7], [90, 0, 0]);
-  piece(coin, 'box', M.ink, [0, 0, 0], [.17, .17, .11]);
-  piece(coin, 'cylinder', outline, [0, 0, 0], [.76, .07, .76], [90, 0, 0]);
+  const glow = mat('#ffb040', { emissive: '#ffb040', ei: 1.3 }), ember = mat('#ff6a2a', { emissive: '#ff6a2a', ei: 1.2 });
+  const crank = new Entity('crank'), inner = new Entity('inner'), coin = new Entity('coin');   // glb が来たら 中身に おきかえる
+  mach.addChild(crank); mach.addChild(inner); mach.addChild(coin);
   // 炉の明かり（床を照らす。演出で色が変わる）
   const lamp = new Entity('gachaLamp'); lamp.addComponent('light', { type: 'omni', color: new Color(1, .55, .2), range: 4.5, intensity: 1.2, castShadows: false }); lamp.setLocalPosition(0, 1.6, 1.6); mach.addChild(lamp);
   root = floors[2];
@@ -1467,7 +1445,23 @@ function gachaMachine(cx, cz, y) {
   for (let i = 0; i < 5; i++) { const x = cx - 2.4 + i * 1.2, yy = y + 3.05 - Math.sin(i / 4 * Math.PI) * .2; ball(lan, x, yy, cz - 1.3, .36, .46, .36); box(M.ink, x - .1, x + .1, yy + .2, yy + .3, cz - 1.4, cz - 1.2, false, false); box(M.ink, x - .1, x + .1, yy - .3, yy - .22, cz - 1.4, cz - 1.2, false, false); }
   addCol(cx - 1.3, cx + 1.3, y, y + 3.6, cz - 1.15, cz + 1.15);
   root = keep;
-  gachaFx = { glow, ember, coin, mach, crank, lamp, pos: new Vec3(cx, y, cz) };
+  gachaFx = { glow, ember, coin, mach, crank, inner, lamp, pos: new Vec3(cx, y, cz) };
+}
+function attachGachaGlb() {
+  const R = glbRes.__gacha, Fx = gachaFx;
+  if (!R || !Fx || Fx.model) return;
+  const model = R.instantiateRenderEntity({ castShadows: true }); Fx.mach.addChild(model); Fx.model = model;
+  const node = (n) => model.findByName(n);
+  if (node('crank')) Fx.crank = node('crank');
+  if (node('inner')) Fx.inner = node('inner');
+  // 光る ところ：ガラスの おくの 光 と 台座の 溶岩（演出で 色と 強さを 変える）
+  model.findComponents('render').forEach(r => r.meshInstances.forEach(mi => {
+    const m = mi.material;
+    if (m.name === 'inner_glow') mi.material = Fx.glow;
+    else if (m.name === 'lava') { Fx.ember = m; }
+    else if (m.name === 'glass') { m.depthWrite = false; m.cull = CULLFACE_NONE; m.emissiveIntensity = .35; m.update(); r.castShadows = false; }
+    else if (!m.__matte) { m.__matte = 1; if (m.glossInvert) m.gloss = Math.max(m.gloss, .7); else m.gloss = Math.min(m.gloss, .45); m.update(); }
+  }));
 }
 function buildRoof() {
   root = floors[2];
@@ -1708,8 +1702,9 @@ const GLB = {
   yofukashi: { url: 'models/yofukashi.glb?v=' + ASSET_V, scale: 1.0, clips: true, tails: ['tail1.L', 'tail2.L'] },   // tools/blender/yofukashi_build.py で作る
 };
 const glbRes = {};
+const GACHA_GLB = 'models/gacha_machine.glb';
 function loadGlbModels() {
-  return Promise.all(Object.entries(GLB).map(([k, g]) => new Promise(res => app.assets.loadFromUrl(g.url, 'container', (err, a) => {
+  return Promise.all(Object.entries({ ...GLB, __gacha: { url: GACHA_GLB + '?v=' + ASSET_V } }).map(([k, g]) => new Promise(res => app.assets.loadFromUrl(g.url, 'container', (err, a) => {
     if (err) console.warn('モデルが読めませんでした', g.url, err); else glbRes[k] = a.resource;
     res();
   }))));
@@ -2016,8 +2011,8 @@ app.on('update', (dt) => {
   if (fl === 1 && Math.floor(time * 20) % 2 === 0) drawMonitor(time * 1000);
   // 朕銭ガシャ：炉の火がゆらぎ、てっぺんの朕銭が回る
   if (fl === 2 && gachaFx) {
-    gachaFx.coin.setLocalEulerAngles(0, time * 80, 0);
-    gachaFx.glow.emissiveIntensity = 1.2 + Math.sin(time * 6) * .3 + Math.sin(time * 13.7) * .15; gachaFx.glow.update();
+    if (gachaFx.inner && !(GA && GA.on)) gachaFx.inner.setLocalEulerAngles(0, time * 12, 0);   // 中の カプセルが ゆっくり 回る
+    gachaFx.glow.emissiveIntensity = .6 + Math.sin(time * 6) * .15 + Math.sin(time * 13.7) * .08; gachaFx.glow.update();
     gachaFx.ember.emissiveIntensity = 1 + Math.sin(time * 4.3) * .4; gachaFx.ember.update();
   }
   player.floor = fl;
@@ -2065,6 +2060,7 @@ async function boot() {
   build1F(); furnNoCol = false; build2F(); furnNoCol = false; buildRoof(); furnNoCol = false; stairs(); stairs2(); root = app.root;
   await useHqModel();
   await Promise.all([loadGachaData(), loadGlbModels()]);
+  attachGachaGlb();
   placeNpcs(); setPlayer(CREW_KEYS.has(save.team[0]) ? save.team[0] : 'kuroneko');
   uiInit();
   tcv.style.display = 'none'; startGame();
@@ -3279,6 +3275,7 @@ function gcLoop(now) {
   gcRaf = requestAnimationFrame(gcLoop);
 }
 // ---- ガシャの絵（キャンバスに太い線で描く） ----
+const GC_IMG = new Image(); GC_IMG.src = 'textures/gacha_machine_ui.png?v=' + ASSET_V;
 function gcDraw(cv, now) {
   const G = S.gc, dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
   if (!W || !H) return;
@@ -3322,56 +3319,10 @@ function gcDraw(cv, now) {
     g.fillStyle = INK; g.fillRect(-6, -24, 12, 5); g.fillRect(-6, 19, 12, 5); g.restore();
   }
   g.strokeStyle = INK;
-  // 台座（黄黒しま）
-  g.lineWidth = 5; g.save(); g.beginPath(); g.roundRect(-112, -36, 224, 36, 6); g.fillStyle = '#cfae45'; g.fill(); g.clip();
-  g.fillStyle = INK; for (let x = -150; x < 130; x += 26) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 13, 0); g.lineTo(x + 49, -36); g.lineTo(x + 36, -36); g.fill(); }
-  g.restore(); g.beginPath(); g.roundRect(-112, -36, 224, 36, 6); g.stroke();
-  // 本体（鉄の釜）
-  const bg = g.createLinearGradient(-90, 0, 90, 0); bg.addColorStop(0, '#231d1a'); bg.addColorStop(.35, '#5e5049'); bg.addColorStop(.7, '#3a302c'); bg.addColorStop(1, '#1b1614');
-  rr(g, -90, -244, 180, 210, 20, bg);
-  // ドーム
-  g.beginPath(); g.moveTo(-84, -240); g.bezierCurveTo(-84, -330, 84, -330, 84, -240); g.closePath(); g.fillStyle = bg; g.fill(); g.lineWidth = 5; g.stroke();
-  g.save(); g.globalAlpha = .18; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-30, -280, 22, 12, -.4, 0, 7); g.fill(); g.restore();
-  // 真ちゅうの帯とびょう
-  for (const y of [-74, -246]) rr(g, -95, y, 190, 16, 5, '#c9a545');
-  g.lineWidth = 2.5; for (let x = -76; x <= 76; x += 25) { circ(g, x, -66, 3.6, '#ead08a'); circ(g, x, -238, 3.6, '#ead08a'); }
-  // 煙突と煙
-  g.lineWidth = 4; rr(g, 34, -350, 24, 70, 3, '#3a302c'); rr(g, 29, -358, 34, 12, 3, '#c9a545');
-  g.save(); g.shadowColor = '#ff7a3a'; g.shadowBlur = 14 * heat; g.fillStyle = '#ff7a3a'; g.beginPath(); g.ellipse(46, -360, 12, 4, 0, 0, 7); g.fill(); g.restore();
-  const puffs = spin >= 0 ? 9 : 5, spd = spin >= 0 ? 1.4 : .35;
-  for (let i = 0; i < puffs; i++) {
-    const ph = (t * spd + i / puffs) % 1, x = 46 + Math.sin(t * 2 + i * 1.7) * 6 + ph * 40, y = -368 - ph * 110, r = 7 + ph * 18;
-    g.fillStyle = `rgba(235,230,220,${.5 * (1 - ph)})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-  }
-  // てっぺんの朕銭（回る）
-  const cs = Math.cos(t * (spin >= 0 ? 14 : 2.4));
-  g.save(); g.translate(-18, -332); g.scale(Math.max(.08, Math.abs(cs)), 1); g.lineWidth = 4;
-  circ(g, 0, 0, 26, cs > 0 ? '#dcbc55' : '#b39436'); g.fillStyle = INK; g.fillRect(-8, -8, 16, 16); g.restore();
-  // 炉の窓（光る）
-  g.save(); g.globalCompositeOperation = 'lighter';
-  const halo = g.createRadialGradient(0, -158, 10, 0, -158, 120 + heat * 40); halo.addColorStop(0, hot); halo.addColorStop(1, 'rgba(0,0,0,0)');
-  g.globalAlpha = Math.min(.8, .3 * heat); g.fillStyle = halo; g.beginPath(); g.arc(0, -158, 170, 0, 7); g.fill(); g.restore();
-  const fire = g.createRadialGradient(0, -150, 4, 0, -158, 56); fire.addColorStop(0, '#fff6c8'); fire.addColorStop(.45, hot); fire.addColorStop(1, '#6a1a0c');
-  g.lineWidth = 5; circ(g, 0, -158, 54, fire);
-  // 火のうず（回すと速くなる）
-  g.save(); g.beginPath(); g.arc(0, -158, 50, 0, 7); g.clip(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,240,180,.55)'; g.lineWidth = 6;
-  for (let i = 0; i < 3; i++) { const a = t * (spin >= 0 ? 9 : 1.8) + i * 2.1; g.beginPath(); g.arc(0, -158, 18 + i * 11, a, a + 1.6); g.stroke(); }
-  g.restore();
-  g.lineWidth = 6; for (const dx of [-22, 0, 22]) { g.beginPath(); g.moveTo(dx, -206); g.lineTo(dx, -110); g.stroke(); }
-  g.lineWidth = 13; g.strokeStyle = '#c9a545'; g.beginPath(); g.arc(0, -158, 58, 0, 7); g.stroke();
-  g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.arc(0, -158, 65, 0, 7); g.stroke(); g.beginPath(); g.arc(0, -158, 52, 0, 7); g.stroke();
-  g.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; circ(g, Math.cos(a) * 58, -158 + Math.sin(a) * 58, 3.2, '#7a5f22'); }
-  // 名札
-  g.lineWidth = 4; rr(g, -62, -100, 124, 24, 4, '#e6dcc0'); g.fillStyle = INK; g.font = `900 17px ${JP}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('朕銭ガシャ', 0, -87);
-  // 投入口（左）と取り出し口（下）
-  rr(g, -84, -214, 30, 46, 5, '#2b2421'); g.fillStyle = '#000'; g.fillRect(-71, -206, 5, 30);
-  if (spin >= 0 && spin < .5) { const cy = -260 + spin / .5 * 60; g.save(); g.lineWidth = 3; g.translate(-68, cy); g.scale(.45 + Math.abs(Math.cos(t * 20)) * .55, 1); circ(g, 0, 0, 11, '#dcbc55'); g.fillStyle = INK; g.fillRect(-3, -3, 6, 6); g.restore(); }
-  g.fillStyle = '#100c0a'; g.beginPath(); g.ellipse(0, -36, 38, 22, 0, Math.PI, 0); g.fill(); g.lineWidth = 4; g.stroke();
-  // ハンドル（右）
-  const ang = 0;
-  g.save(); g.translate(98, -158); g.lineWidth = 4; circ(g, 0, 0, 16, '#c9a545'); g.rotate(ang);
-  g.lineWidth = 9; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 46); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#c9a545'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 46); g.stroke();
-  g.strokeStyle = INK; g.lineWidth = 4; circ(g, 0, 50, 12, '#a9402f'); g.restore();
+  // 機械：3D モデルの 絵（textures/gacha_machine_ui.png）。うしろで 炎の 光が ゆらぐ
+  const gl = g.createRadialGradient(0, -170, 10, 0, -170, 210); gl.addColorStop(0, `rgba(255,150,50,${.45 * heat})`); gl.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = gl; g.fillRect(-230, -400, 460, 420);
+  if (GC_IMG.complete && GC_IMG.naturalWidth) { const h = 390, w = h * GC_IMG.naturalWidth / GC_IMG.naturalHeight; g.drawImage(GC_IMG, -w / 2, -h + 8, w, h); }
   g.restore();
 }
 
@@ -3384,7 +3335,8 @@ function gcDraw(cv, now) {
 const capRanked = () => Object.entries(GDATA.capsules).sort((a, b) => a[1].rank - b[1].rank);
 const CAP_HEX = (k) => capRanked()[k][1].hex;
 const GA = { on: false, t: 0 };
-const GT = { crank: 1.7, out: 2.6, shake: 1.1 };
+// 時間（秒）：回す（〜0.6）→ 抽選（光の輪・中のカプセルが回る）→ crank で 出口から カプセル → out で 止まる → ゆれ（拡大）→ 開く → 結果
+const GT = { turn: .6, crank: 2.0, out: 2.6, shake: 1.0 };
 let hemiMeshC = null;
 function hemiMesh() {          // 半球（上半分）＋切り口のふた。半径 0.5
   if (hemiMeshC) return hemiMeshC;
@@ -3457,9 +3409,13 @@ function gaParts() {
   GA.flames = [];
   for (let i = 0; i < 30; i++) {
     const col = i % 6, a = col / 6 * Math.PI * 2 + .5, chim = i >= 24;
-    GA.flames.push({ x: chim ? .5 : Math.sin(a) * 1.4, y: chim ? 3.7 : .1, z: chim ? -.25 : Math.cos(a) * 1.25, w: chim ? .42 : .6, h: chim ? 1.6 : 2.2, ph: (i * .37) % 1, m: fms[i % 3] });
+    GA.flames.push({ x: chim ? (i % 2 ? .47 : -.47) : Math.sin(a) * 1.4, y: chim ? 4.4 : .1, z: chim ? -.05 : Math.cos(a) * 1.25, w: chim ? .42 : .6, h: chim ? 1.6 : 2.2, ph: (i * .37) % 1, m: fms[i % 3] });
   }
   GA.flames.forEach(f => { f.e = new Entity(); f.e.addComponent('render', { type: 'sphere', material: f.m, castShadows: false }); P.addChild(f.e); f.e.enabled = false; });
+  // 抽選：ガラスの中で 回る 光の輪（2本）
+  GA.haloMat = mat('#fff6d0', { emissive: '#fff0b0', ei: 4 }); GA.haloMat.opacity = .9; GA.haloMat.blendType = BLEND_NORMAL; GA.haloMat.depthWrite = false; GA.haloMat.update();
+  GA.halos = [0, 1].map(i => { const e = new Entity('halo'); e.addComponent('render', { meshInstances: [new MeshInstance(torusMesh(.64 - i * .16, .05), GA.haloMat)], castShadows: false }); P.addChild(e); e.enabled = false; return e; });
+  GA.spin = 0;
   cap.enabled = false; GA.puffs.forEach(p => p.e.enabled = false);
 }
 function gaSparks(col, n = 14, power = 1, at = null) {
@@ -3495,9 +3451,11 @@ function gaStart(res) {
 function gaCamera(dt) {
   const F0 = gachaFx.pos, t = GA.t;
   let shot, pos, look, snap = false;
-  if (t < .95) { shot = 0; pos = [-1.7, .75, 4.6]; look = [.1, 2.9, 0]; snap = true; }              // 主人公の目線で機械を見上げる
-  else if (t < GT.crank) { shot = 1; pos = [2.6, 1.7, 5.4]; look = [0, 1.7, .5]; snap = true; }     // 横からハンドル
-  else if (t < GA.shakesEnd) { shot = 2; pos = [1.0, 1.75, 6.2]; look = [0, .7, 2.6]; }             // カプセル
+  if (t < .35) { shot = 0; pos = [-1.7, .75, 5.0]; look = [.1, 2.7, 0]; snap = true; }               // ① 待機：主人公の目線で機械を見上げる
+  else if (t < GT.turn + .25) { shot = 1; pos = [.9, 1.5, 4.0]; look = [0, 1.25, .9]; snap = true; } // ② 回す：前の ハンドル
+  else if (t < GT.crank) { shot = 7; pos = [.7, 2.5, 4.6]; look = [0, 2.1, 0]; }                     // ③ 抽選：ガラスの中の 光
+  else if (t < GT.out + .3) { shot = 8; pos = [1.2, 1.3, 5.4]; look = [0, .6, 1.8]; }               // ④ 出口から カプセル
+  else if (t < GA.shakesEnd) { shot = 2; pos = [.45, .95, 4.3]; look = [0, .55, 2.6]; }              // ⑤ カプセルを 大きく
   else if (!GA.opened) { shot = 3; pos = [.3, 1.5, 7.0]; look = [0, 1.0, 3.6]; }                    // とびだすカプセルに寄る
   else if (!GA.isChar) { shot = 4; pos = [.6, 1.6, 6.7]; look = [0, .95, 3.7]; }
   else if (t - GA.open < 2.5) { shot = 5; pos = [.8, 3.4, 6.8]; look = [0, 1.2, 3.6]; }              // 煙
@@ -3539,23 +3497,34 @@ function gaUpdate(dt) {
   if (t < GT.crank) {
     const p = t / GT.crank, amp = Math.min(1, t / .4) * (GA.omen ? .09 : .05);
     Fx.mach.setLocalPosition(F0.x + Math.sin(t * 61) * amp, F0.y + Math.abs(Math.sin(t * 37)) * amp * .6, F0.z + Math.sin(t * 47) * amp * .5);
-    Fx.crank.setLocalEulerAngles(-ease(p) * 720, 0, 0);
+    Fx.crank.setLocalEulerAngles(0, 0, -ease(t / GT.turn * .6) * 360 - ease(Math.max(0, t - GT.turn) / (GT.crank - GT.turn)) * 360);
     if (t - GA.tick > .17) { GA.tick = t; if (!quiet) Snd.beep(280 + p * 260, .05, 'square', .5); }
   } else Fx.mach.setLocalPosition(F0.x, F0.y, F0.z);
   const heat = (t < GT.crank ? 1.3 + t / GT.crank * 2.2 : 2.2) + (GA.omen && t < GA.open ? 1.5 : 0);
+  // ---- 抽選：中の カプセルが はやく 回り、光の輪が 上下に 走る ----
+  const draw = t > GT.turn * .7 && t < GT.crank + .25, dp = Math.min(1, Math.max(0, (t - GT.turn * .7) / (GT.crank - GT.turn)));
+  GA.spin += dt * (t < GT.crank ? 90 + dp * 900 : Math.max(20, 900 * (1 - (t - GT.crank) * 2)));
+  if (Fx.inner) Fx.inner.setLocalEulerAngles(0, GA.spin, 0);
+  GA.halos.forEach((h, i) => {
+    h.enabled = draw; if (!draw) return;
+    const k = (t * (1.4 + i * .5) + i * .5) % 1, sc = 1 + Math.sin(t * 9 + i) * .06;
+    h.setLocalPosition(F0.x, F0.y + 1.95 + Math.sin(k * Math.PI * 2) * .42, F0.z); h.setLocalEulerAngles(Math.sin(t * 3 + i) * 12, t * 300 * (i ? -1 : 1), 0); h.setLocalScale(sc, sc, sc);
+  });
+  GA.haloMat.opacity = .9 * Math.min(1, dp * 3) * (t < GT.crank ? 1 : Math.max(0, 1 - (t - GT.crank) / .25)); GA.haloMat.update();
+  if (draw && t - (GA.drawTick || 0) > .09 && !quiet) { GA.drawTick = t; Snd.beep(700 + dp * 700 + Math.random() * 120, .035, 'triangle', .3); }
   // ---- カプセル ----
   const nShake = GA.seq.length - 1;
   let cur = GA.seq[0];
   for (let i = 0; i < nShake; i++) { if (t >= GT.out + .5 + i * GT.shake + .7) cur = GA.seq[i + 1]; }
   if (t >= GT.crank && !GA.cap.enabled) { GA.cap.enabled = true; GA.flash = .6; if (!quiet) Snd.beep(160, .25, 'sawtooth', .7, -60); }
   const capCol = setCapColor(cur, t);
-  Fx.glow.emissive.set(...(t < GT.crank ? [1, .54, .16] : [capCol.r, capCol.g, capCol.b])); Fx.glow.emissiveIntensity = heat + GA.flash * 2; Fx.glow.update();
+  Fx.glow.emissive.set(...(t < GT.crank ? [1, .54, .16] : [capCol.r, capCol.g, capCol.b])); Fx.glow.emissiveIntensity = heat * .45 + GA.flash * 1.2; Fx.glow.update();
   Fx.lamp.light.color = t < GT.crank ? new Color(1, .55, .2) : capCol; Fx.lamp.light.intensity = 1.2 + heat * .4 + GA.flash * 4;
   if (GA.cap.enabled && !GA.opened) {
     let y = .45, z = 2.6, rx = 0, rz = 0, sc = 1;
     if (t < GT.out) {
       const p = (t - GT.crank) / (GT.out - GT.crank);
-      z = .85 + (2.6 - .85) * ease(p); y = .45 + Math.abs(Math.sin(p * Math.PI * 2.5)) * (1 - p) * .7; rx = z / .45 * 57.3;
+      z = .85 + (2.6 - .85) * ease(p); y = .45 + Math.abs(Math.sin(p * Math.PI * 2.5)) * (1 - p) * .7; rx = z / .45 * 57.3; sc = .35 + .65 * ease(p * 1.4);
     } else if (t < GA.shakesEnd) {
       rx = 2.6 / .45 * 57.3;
       // ゆれ：ぷるぷる → ぴょん → 色が変わる（変わらないこともある）
@@ -3645,7 +3614,8 @@ function gaCutin(res) {
 }
 function gaShowResult() {
   const res = GA.res, ti = res.ti, T = GDATA.tiers[res.tier], el = $('gaRes');
-  const big = !res.ch ? `${esc(res.name)} ×${res.n}` : res.isNew ? `${esc(res.name)}が<br>仲間になった！` : `${esc(res.name)}`;
+  const big0 = !res.ch ? `${esc(res.name)} ×${res.n}` : res.isNew ? `${esc(res.name)}と<br>ともだちになった！` : `${esc(res.name)}`;
+  const big = res.ch && MEDAL[res.ch] ? `<div class="gotRow"><img class="gaMedal" src="${medalURL(res.ch)}"><div>${big0}</div></div>` : big0;
   const sub = !res.ch ? (res.it ? 'もちものに入れました' : '素材を手に入れました') : res.isNew ? '2F の結成ボードでメンバーに入れられます' : `かさなりボーナス：${res.lv ? 'Lv ＋' + res.lv : ''}${res.coins ? (res.lv ? '・' : '') + '朕銭 ＋' + fmt(res.coins) : ''}`;
   el.innerHTML = `<div class="rib ${ti === 2 ? 'rainbow' : ''}" style="background:${T.color}">${T.label}　<span style="font-size:13px">（大当たり確率 ${pct1(res.rate)}）</span></div>
     ${res.isNew ? '<div class="new">NEW!</div>' : ''}<div class="nm">${big}</div><div class="sb">${sub}</div><small>Enter／クリックで ガシャにもどる</small>`;
@@ -3665,7 +3635,7 @@ function gaEnd() {
   GA.on = false; GA.cap.enabled = false; GA.puffs.forEach(p => p.e.enabled = false); GA.sparks.forEach(s => { s.life = 0; s.e.enabled = false; });
   if (GA.chr) { GA.chr.root.destroy(); GA.chr = null; }
   if (GA.item) { GA.item.holder.destroy(); GA.item = null; }
-  Fx.mach.setLocalPosition(F0.x, F0.y, F0.z); Fx.crank.setLocalEulerAngles(0, 0, 0);
+  Fx.mach.setLocalPosition(F0.x, F0.y, F0.z); Fx.crank.setLocalEulerAngles(0, 0, 0); GA.halos.forEach(h => h.enabled = false); GA.spin = 0;
   Fx.glow.emissive.set(1, .54, .16); Fx.glow.update(); Fx.lamp.light.color = new Color(1, .55, .2); Fx.lamp.light.intensity = 1.2;
   camera.camera.fov = 40; sun.light.intensity = SUN_I; app.scene.ambientLight = AMB.clone(); camera.camera.clearColor = BG_SKY; GA.flames.forEach(f => f.e.enabled = false);
   $('gaRes').classList.remove('on'); $('gaHint').classList.remove('on'); $('gaRank').className = ''; document.body.classList.remove('cine');
