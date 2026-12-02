@@ -187,16 +187,20 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+// 団（黒猫団／島犬隊）。本部からは ?team=kuroneko|shimainu で 来る。セーブは 団ごとに べつべつ（fwb.save.v2.<団>.slot<番号>）
+const DAN = (() => { const q = new URLSearchParams(location.search), t = q.get('dan') || q.get('team'); return t === 'shimainu' ? 'shimainu' : 'kuroneko'; })();
+const IS_DAN = (t) => t === 'kuroneko' || t === 'shimainu';
+const saveOf = (slot) => { try { return JSON.parse(localStorage.getItem('fwb.save.v2.' + DAN + '.slot' + (+slot || 0))); } catch (e) { return null; } };
 // 操作するキャラ：?char= か、本部のセーブの 編成の先頭（リーダー）。本部の隊員の名前 → 戦闘データの名前
-const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou', yofukashi: 'yofukashi', aobi: 'aobi' };
-const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
+const CREW2CHAR = { kuroneko: 'imponyan', shima: 'shima' };
+const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return DAN === 'shimainu' ? 'shima' : 'kuroneko'; const sv = saveOf(q.get('slot')); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : (DAN === 'shimainu' ? 'shima' : 'kuroneko'); } catch (e) { return 'kuroneko'; } })();
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
-// パーティ：本部の 編成（?team=imponyan,nikomaru,... でも）。戦えるのは 戦闘データの ある 隊員だけ。先頭が リーダー（はじめに 操作）
+// パーティ：本部の 編成（?team=imponyan,shima,... でも）。戦えるのは 戦闘データの ある 隊員だけ。先頭が リーダー（はじめに 操作）
 const TEAM = (() => {
   let t = [];
   try { const q = new URLSearchParams(location.search);
-    if (q.get('team')) t = q.get('team').split(',').map(c => Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === c) || c);
-    else if (q.has('slot')) { const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); t = (sv && sv.team) || []; }
+    if (q.get('team') && !IS_DAN(q.get('team'))) t = q.get('team').split(',').map(c => Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === c) || c);
+    else if (q.has('slot')) { const sv = saveOf(q.get('slot')); t = (sv && sv.team) || []; }
   } catch (e) { }
   t = t.filter((k, i, a) => k && CREW2CHAR[k] && a.indexOf(k) === i && k !== LEADER).slice(0, 3);
   return [LEADER, ...t];
@@ -223,7 +227,7 @@ app.root.addChild(camE);
 // =====================================================================
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
-const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202k';   // モデルを直したら かえる（古いキャッシュを 使わない）
+const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202m';   // モデルを直したら かえる（古いキャッシュを 使わない）
 const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes, ...memberRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),
@@ -238,7 +242,7 @@ const G = D.global, SK = D.skills, FX = D.effects;
 let CH = D.characters[CHAR];   // 操作中の キャラの データ（交代で かわる）
 $('who').textContent = CH.name || $('who').textContent;
 // 本部の レベル（にっきの セーブ）を 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
-const lvOf = (key) => { try { if (!QS.has('slot')) return 1; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+QS.get('slot') || 0))); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars[key] && sv.chars[key].lv) || 1)); } catch (e) { return 1; } };
+const lvOf = (key) => { try { if (!QS.has('slot')) return 1; const sv = saveOf(QS.get('slot')); return Math.max(1, Math.min(99, +(sv && sv.chars && sv.chars[key] && sv.chars[key].lv) || 1)); } catch (e) { return 1; } };
 function scaleCH(src, key) {   // 本部の レベルを 戦闘に：攻撃 ＋3%／Lv、まもり・HP ＋2%／Lv（Lv1 は そのまま）
   const c = JSON.parse(JSON.stringify(src)), L = lvOf(key), k = 1 + (L - 1) * .03, k2 = 1 + (L - 1) * .02, st0 = c.stats || { chi: 90, you: 80, mam: 40 };
   c.stats = { ...st0, chi: Math.round(st0.chi * k), you: Math.round(st0.you * k), mam: Math.round(st0.mam * k2) }; c.hp = Math.round(c.hp * k2); c.lv = L; return c;
@@ -286,12 +290,12 @@ function playClip(name, fade = .1, speed = 1) {
 // =====================================================================
 //  技セット（セーブ）・クールタイム・妖気
 // =====================================================================
-let TS_KEY = 'fwb2.techset.' + CHAR; const LV_KEY = 'fwb2.level';
+let TS_KEY = 'fwb2.techset.' + DAN + '.' + CHAR; const LV_KEY = 'fwb2.level';
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 let level = store.get(LV_KEY, 1);
 const learned = (id) => { const L = SK[id].learn; return !L || level >= (L.level || 1); };
 function loadTechset(C, chName) {
-  let t = Object.assign({}, C.defaultSet, store.get('fwb2.techset.' + chName, {}));
+  let t = Object.assign({}, C.defaultSet, store.get('fwb2.techset.' + DAN + '.' + chName, {}));
   for (const s of ['X', 'Y']) if (!C.selectable.includes(t[s]) || !learned(t[s])) t[s] = C.defaultSet[s];
   if (t.X === t.Y) t = Object.assign({}, C.defaultSet);
   return t;
@@ -1619,7 +1623,7 @@ function allyUpdate(m, dt) {
   // ねらう 敵（リーダーの 近く）
   let tgt = null, bd = 10 * U;
   for (const en of enemies) { if (!ES.targetable(en) || en.pos.distance(P.pos) > 12 * U) continue; const d = en.pos.distance(m.pos); if (d < bd) { bd = d; tgt = en; } }
-  const ranged = m.ch === 'yofukashi';
+  const ranged = false;   // 遠くから うつ 隊員が 来たら ここで 見分ける
   let goal = null, speed = run * .95;
   if (flee) { goal = m.pos.clone().add(flee.mulScalar(3 * U)); speed = run * 1.2; }
   else if (tgt) {
@@ -1653,7 +1657,7 @@ function switchTo(i, auto = false) {
   interrupt(); endCombo(); P.lock = null; P.comboTarget = null; fxKill('aura');
   a.hp = hp; a.pos.copy(P.pos); a.face = P.face; a.body.curClip = curClip; a.body.curAlias = curAlias; a.body.animSpeed = animSpeed; a.techset = techset; a.cd = cd; a.cdMax = cdMax; a.CH = CH;
   const dead = P.state === 'Dead' || hp <= 0; a.alive = !dead; a.ai = newAI(); if (dead) { a.ai.reviveT = 15; bodyClip(a, 'dead', 1, .1); } else bodyClip(a, 'idle');
-  CUR = i; CH = b.CH; techset = b.techset; cd = b.cd; cdMax = b.cdMax; TS_KEY = 'fwb2.techset.' + b.ch; applyBody(b.body); hp = b.hp; curClip = ''; curAlias = '';
+  CUR = i; CH = b.CH; techset = b.techset; cd = b.cd; cdMax = b.cdMax; TS_KEY = 'fwb2.techset.' + DAN + '.' + b.ch; applyBody(b.body); hp = b.hp; curClip = ''; curAlias = '';
   P.pos.copy(b.pos); P.face = b.face; P.inv = false; if (P.kbv) P.kbv.set(0, 0, 0); setState('Idle', 'idle', .1);
   buildIcons(); $('who').textContent = CH.name; MSTATE.deadT = 0;
   fx('ring', P.pos.clone().add(new Vec3(0, .06, 0)), { life: .4, s0: .5, s1: 2.6 * U, a0: 1, mode: 'flat', color: [.6, .9, 1] }); fx('glow', P.pos.clone().add(new Vec3(0, .8 * U, 0)), { life: .3, s0: .5, s1: 2.5, a0: .9, add: true, color: [.6, .9, 1] });
@@ -1722,11 +1726,11 @@ function saveResult(win) {
   // 報酬は 本部（fwb-hq.html）が うけとって セーブに入れる（クエスト報酬・素材も そちらで）
   try {
     const r = { win, q: QUEST, orbs: ES.orbs, kills: ES.kills, killsBy: ES.killsBy, items: ES.items, t: MSTATE.t, rank: $('rRank').textContent, at: Date.now() };
-    localStorage.setItem('fwb.pendingBattle.slot' + SLOT, JSON.stringify(r));
+    localStorage.setItem('fwb.pendingBattle.' + DAN + '.slot' + SLOT, JSON.stringify(r));
     sessionStorage.setItem('fwb.lastBattle', JSON.stringify(r));
   } catch (e) { console.warn(e); }
 }
-$('rBack').onclick = () => { location.href = `fwb-hq.html?slot=${SLOT}&from=battle&t=${Date.now()}`; };   // t：古い 本部（キャッシュ）を 使わない
+$('rBack').onclick = () => { location.href = `fwb-hq.html?slot=${SLOT}&team=${DAN}&from=battle&t=${Date.now()}`; };   // t：古い 本部（キャッシュ）を 使わない
 $('rRetry').onclick = () => location.reload();
 // ---- ポーズ（Esc）：つづける・画面のゆれ・リタイア ----
 function togglePause(on) {

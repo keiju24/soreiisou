@@ -253,10 +253,15 @@ function startTitle() {
   timers.push(setTimeout(() => { $('cont').disabled = !hasSave(); setM(-1); menu.classList.add('on'); ready = true; }, 1600));
 }
 // はじめから・つづきから（セーブがないときは、つづきからは押せない）
-// にっき（セーブデータ）は3つ。localStorage の fwb2.diary に [ {name, team, time(秒), story(0〜1), at} | null ] ×3
-const DIARY_KEY = 'fwb2.diary';
-function loadDiary() { try { const d = JSON.parse(localStorage.getItem(DIARY_KEY)); if (Array.isArray(d)) return [0, 1, 2].map(i => d[i] || null); } catch (e) { } return [null, null, null]; }
-function saveDiary(d) { try { localStorage.setItem(DIARY_KEY, JSON.stringify(d)); } catch (e) { } }
+// にっき（セーブデータ）は 団ごとに 3つ。localStorage の fwb2.diary.<団> に [ {name, team, time(秒), story(0〜1), at} | null ] ×3
+//  黒猫団と 島犬隊の データは つながらない（前の 団 共通の fwb2.diary は、はじめて 読むとき その団の ぶんだけ うつす）
+const diaryKey = () => 'fwb2.diary.' + cur;
+function loadDiary() {
+  try { const d = JSON.parse(localStorage.getItem(diaryKey())); if (Array.isArray(d)) return [0, 1, 2].map(i => d[i] || null); } catch (e) { }
+  try { const o = JSON.parse(localStorage.getItem('fwb2.diary')); if (Array.isArray(o)) return [0, 1, 2].map(i => o[i] && (o[i].team || 'kuroneko') === cur ? o[i] : null); } catch (e) { }
+  return [null, null, null];
+}
+function saveDiary(d) { try { localStorage.setItem(diaryKey(), JSON.stringify(d)); } catch (e) { } }
 const hasSave = () => loadDiary().some(Boolean);
 const mbtns = [...document.querySelectorAll('.mbtn')]; mbtns[1].id = 'cont';
 // マウスを合わせたボタンだけ黄色＆大きく（はじめは どちらも紫。-1 は どれも合わせていない）
@@ -371,7 +376,7 @@ function nmDecide() {
   NM.done = true; $('nmIn').disabled = true;
   nmUpdate(`「${esc(name)}」で にっき ${NM.slot + 1} を はじめます`);
   // 前のにっき（同じ番号）の 本部のセーブは消して、さいしょから
-  try { localStorage.removeItem('fwb.save.v2.slot' + NM.slot); } catch (e) { }
+  try { for (const k of ['fwb.save.v2.' + cur + '.slot', 'fwb.pendingBattle.' + cur + '.slot', 'fwb.save.v2.slot']) localStorage.removeItem(k + NM.slot); } catch (e) { }
   setTimeout(() => openGame(NM.slot), 450);
 }
 function nmBack() { se('back', .6); openDiary('new'); DM.sel = NM.slot; renderDiary(); }
@@ -416,7 +421,7 @@ function stopBgm() { if (bgmSrc) { try { bgmSrc.stop(); } catch (e) { } bgmSrc =
 function openGame(slot) {
   timers.forEach(clearTimeout); timers = []; stopBgm();
   show('play');
-  const f = $('playFrame'); f.src = `fwb-hq.html?slot=${slot}&t=${Date.now()}`;   // いつも 新しい本部のページを
+  const f = $('playFrame'); f.src = `fwb-hq.html?slot=${slot}&team=${cur}&t=${Date.now()}`;   // いつも 新しい本部のページを
   f.onload = () => { try { f.contentWindow.focus(); } catch (e) { } };
 }
 // 本部の「セーブして タイトルへ」

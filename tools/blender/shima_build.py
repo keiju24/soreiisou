@@ -1,5 +1,5 @@
-# 新キャラ「シマさん」：もらった動かないモデル（models/src/shima_static.glb：色なし・30万頂点のひとかたまり）に骨を入れて、
-# debug-kuroneko.html と同じ名前のアニメ 7 つ（idle walk run jump fall attack attack2）をつけた glb を書き出す。
+# 島犬隊の 初期キャラ「シマさん」：もらった動かないモデル（models/src/shima_static.glb：色なし・30万頂点のひとかたまり）に骨を入れて、
+# 戦闘（debug-battle.html）で使う アニメ 26 こ（インポニャン・アオビと 同じ 名前）をつけた glb を書き出す。
 #   使い方：python tools/blender/shima_build.py models/shima.glb   （pip の bpy でも、Blender の Python でもよい）
 # ・形はもらったモデルのまま。ブラウザで軽く動くように、頂点を 約2割 に減らす（見た目はほぼ同じ）
 # ・大きさは インポニャンとそろえて 1.05 倍（背の高さ 約 1.8）。前は −Y
@@ -28,11 +28,47 @@ bpy.context.view_layer.objects.active = mesh; mesh.select_set(True)
 dm = mesh.modifiers.new('dec', 'DECIMATE'); dm.ratio = DECIMATE
 bpy.ops.object.modifier_apply(modifier='dec')
 for p in mesh.data.polygons: p.use_smooth = True
-# 色：もらったモデルは色なし（灰色）。てかりだけおさえる
-for m in mesh.data.materials:
-    if m and m.node_tree:
-        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-        if b: b.inputs['Roughness'].default_value = .8; b.inputs['Metallic'].default_value = 0
+# 色：もらったモデルは色なし（灰色）なので、場所で ぬりわける（顔の絵 FACES.SHIMA に あわせる）
+#   かみ：紺・はだ：うすだいだい・からだ（手足）：白・風呂敷（かた〜背中の つつみ）：緑
+def colmat(name, hexs, rough=.75, emit=0.):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']; c = tuple(int(hexs[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    c = tuple(x ** 2.2 for x in c) + (1,)
+    b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = 0
+    if emit: b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = emit
+    return m
+MATS = [colmat('shima_body', '#f2ece0'), colmat('shima_skin', '#f0b48a'), colmat('shima_hair', '#283452', .6), colmat('shima_cloth', '#5d8a2c'), colmat('shima_fire', '#7fd6ff', .4, 3.0)]
+mesh.data.materials.clear()
+for m in MATS: mesh.data.materials.append(m)
+for pl in mesh.data.polygons:
+    x, y, z = (c / S for c in pl.center)
+    if z > .9 or (z > .8 and y < -.16 and abs(x) < .2):      # 頭（あごは 少し 下まで）
+        hair = z > 1.47 or y > .04 or (z > 1.32 and y > -.22) or (abs(x) > .27 and z > 1.2 and y > -.3)
+        pl.material_index = 2 if hair else 1
+    elif z > .7:    # かたの 風呂敷（前で 結んだ ところを 手で にぎっている）
+        hand = y < -.24 and z < .8 and abs(x) < .22
+        pl.material_index = 0 if hand else 3
+    else:
+        pack = y > .17 and z > .22      # 背中の つつみ
+        hand = y < -.24 and z > .55 and abs(x) < .22
+        pl.material_index = 3 if pack and not hand else 0
+# 額の 青い火（左右 2つ。頭に くっつけて 光らせる）
+import bmesh
+fires = []
+for sx in (1, -1):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+    for v in bm.verts:
+        t = (v.co.z + 1) / 2
+        v.co.x *= .045 * (1 - t * .7); v.co.y *= .03 * (1 - t * .7); v.co.z *= .075
+        v.co.x += sx * .012 * t; v.co.z += .075
+    me = bpy.data.meshes.new('fire'); bm.to_mesh(me); bm.free(); me.materials.append(MATS[4])
+    o = bpy.data.objects.new('fire', me); bpy.context.scene.collection.objects.link(o)
+    o.location = (sx * .12 * S, -.33 * S, 1.27 * S); o.rotation_euler = (math.radians(-12), 0, math.radians(sx * -12)); fires.append(o)
+for o in fires:
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+bpy.ops.object.select_all(action='DESELECT')
+for o in fires + [mesh]: o.select_set(True)
+bpy.context.view_layer.objects.active = mesh; bpy.ops.object.join(); mesh = bpy.context.view_layer.objects.active; mesh.name = 'shima'
 
 # ---- 骨 ----
 P = lambda x, y, z: Vector((x * S, y * S, z * S))
@@ -46,6 +82,9 @@ bone('head', P(0, 0, .86), P(0, 0, 1.6), 'body')
 for s, side in ((1, 'L'), (-1, 'R')):
     bone('leg.' + side, P(s * .2, 0, .25), P(s * .26, -.02, .02), 'body')
 bone('tail', P(0, .16, .22), P(0, .36, .14), 'body')
+# 手の位置（戦闘のエフェクト用。重みは なし）：胸の前で 風呂敷の結び目を にぎっている
+for s, side in ((1, 'L'), (-1, 'R')):
+    bone('fist.' + side, P(s * .08, -.2, .62), P(s * .08, -.2, .5), 'body')
 bpy.ops.object.mode_set(mode='OBJECT')
 
 # ---- 場所で骨をきめる ----
@@ -112,6 +151,45 @@ action('attack2', [
     (13, dict(rot={'body': (0, 360, 0), 'tail': (-20, 0, 20)})),
     (20, dict(rot={})),
 ])
+
+# ---- 戦闘用の 動き（インポニャンと 同じ 名前の 26 こ）。手は 結び目を にぎったままなので、体・頭・足・しっぽで 動く ----
+def W(i, a, bob, lean, sway): return walk(i, a, bob, lean, sway)
+action('dash', cyc(12, lambda i: walk(i, 22, .04, 24, 6)))
+# 通常攻撃 3 だん：ずつき → 風呂敷で 横なぐり → とびあがって ずしん
+action('atk1', [(0, dict()), (4, dict(rot={'body': (-12, -10, 0), 'head': (-10, 0, 0)})),
+                (8, dict(rot={'body': (24, 12, 0), 'head': (14, 0, 0), 'leg.L': (-22, 0, 0), 'leg.R': (14, 0, 0)}, loc={'body': (0, 0, .06)})),
+                (18, dict())])
+action('atk2', [(0, dict()), (4, dict(rot={'body': (-4, 40, 0), 'tail': (0, 0, -20)})),
+                (9, dict(rot={'body': (10, -50, 0), 'head': (0, -10, 0), 'tail': (0, 0, 25)}, loc={'body': (0, 0, .05)})),
+                (19, dict())])
+action('atk3', [(0, dict()), (6, dict(rot={'body': (-14, 0, 0), 'head': (-10, 0, 0), 'leg.L': (-30, 0, 0), 'leg.R': (-30, 0, 0)}, loc={'body': (0, .35, 0)})),
+                (11, dict(rot={'body': (26, 0, 0), 'head': (10, 0, 0), 'leg.L': (-20, 0, 0), 'leg.R': (-20, 0, 0)}, loc={'body': (0, -.06, .04)})),
+                (14, dict(rot={'body': (22, 0, 0)}, loc={'body': (0, -.05, .04)})), (26, dict())])
+action('charge_start', [(0, dict()), (6, dict(rot={'body': (-10, -25, 0), 'head': (-6, 10, 0), 'leg.L': (-14, 0, 0), 'leg.R': (12, 0, 0)}, loc={'body': (0, -.05, 0)}))])
+CHG = lambda k: dict(rot={'body': (-10, -25 + 4 * k, 0), 'head': (-6, 10, 0), 'leg.L': (-14, 0, 0), 'leg.R': (12, 0, 0), 'tail': (0, 0, 18 * k)}, loc={'body': (0, -.05 + .015 * k, 0)})
+action('charge_loop', [(0, CHG(0)), (5, CHG(1)), (10, CHG(0))])
+action('charge_atk', [(0, dict(rot={'body': (28, 20, 0), 'head': (16, 0, 0), 'leg.L': (-26, 0, 0), 'leg.R': (18, 0, 0)}, loc={'body': (0, 0, .1)})),
+                      (10, dict(rot={'body': (26, 20, 0), 'head': (14, 0, 0)}, loc={'body': (0, 0, .08)})), (16, dict())])
+action('fire', [(0, dict()), (4, dict(rot={'body': (-10, 0, 0), 'head': (-14, 0, 0)})), (7, dict(rot={'body': (12, 0, 0), 'head': (10, 0, 0)})), (14, dict())])
+action('fire_charge', [(0, dict(rot={'body': (-8, 0, 0), 'head': (-12, 0, 0)})), (6, dict(rot={'body': (-10, 0, 0), 'head': (-16, 0, 0), 'tail': (0, 0, 15)})),
+                       (12, dict(rot={'body': (-8, 0, 0), 'head': (-12, 0, 0)}))])
+# 必殺：その場で 2回転して 高く とびあがり、うずまき大砲を どーん
+action('special', [(0, dict()), (6, dict(rot={'body': (0, 360, 0), 'tail': (-20, 0, 20)}, loc={'body': (0, .1, 0)})),
+                   (12, dict(rot={'body': (-14, 720, 0), 'head': (-14, 0, 0), 'leg.L': (-30, 0, 0), 'leg.R': (-30, 0, 0)}, loc={'body': (0, .5, 0)})),
+                   (18, dict(rot={'body': (-16, 720, 0), 'head': (-16, 0, 0)}, loc={'body': (0, .55, 0)})),
+                   (23, dict(rot={'body': (24, 720, 0), 'head': (10, 0, 0)}, loc={'body': (0, -.06, 0)})),
+                   (27, dict(rot={'body': (22, 720, 0)}, loc={'body': (0, -.05, 0)})), (36, dict(rot={'body': (0, 720, 0)}))])
+action('power', [(0, dict()), (6, dict(rot={'body': (-12, 0, 0), 'head': (-18, 0, 0), 'tail': (-30, 0, 0)}, loc={'body': (0, .05, 0)})), (20, dict())])
+action('dodge_f', [(0, dict()), (4, dict(rot={'body': (30, 0, 0), 'head': (10, 0, 0), 'leg.L': (30, 0, 0), 'leg.R': (30, 0, 0)}, loc={'body': (0, -.06, .2)})), (12, dict())])
+action('dodge_b', [(0, dict()), (4, dict(rot={'body': (-16, 0, 0), 'leg.L': (-20, 0, 0), 'leg.R': (-20, 0, 0)}, loc={'body': (0, .04, -.2)})), (12, dict())])
+action('dmg_light', [(0, dict()), (3, dict(rot={'body': (-14, 8, 0), 'head': (-14, 0, 0), 'tail': (20, 0, 0)})), (10, dict())])
+action('dmg_heavy', [(0, dict()), (4, dict(rot={'body': (-28, 0, 0), 'head': (-20, 0, 0), 'leg.L': (-14, 0, 0), 'leg.R': (-14, 0, 0), 'tail': (25, 0, 0)})), (16, dict())])
+action('knockback', [(0, dict()), (4, dict(rot={'body': (-34, 0, 0), 'head': (-20, 0, 0), 'leg.L': (-30, 0, 0), 'leg.R': (-20, 0, 0)}, loc={'body': (0, .2, -.3)})),
+                     (14, dict(rot={'body': (-10, 0, 0)})), (20, dict())])
+DOWN = dict(rot={'body': (-80, 0, 0), 'head': (-12, 0, 0), 'leg.L': (-20, 0, 8), 'leg.R': (-20, 0, -8), 'tail': (30, 0, 0)}, loc={'body': (0, -.12, -.1)})
+action('down', [(0, dict()), (8, DOWN), (16, DOWN)])
+action('dead', [(0, DOWN), (16, DOWN)])
+action('getup', [(0, DOWN), (10, dict(rot={'body': (-24, 0, 0), 'leg.L': (-10, 0, 0), 'leg.R': (-10, 0, 0)})), (18, dict())])
 rig.animation_data.action = bpy.data.actions['idle']
 
 bpy.ops.object.select_all(action='SELECT')
