@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 持ち物：茶色の 革の かばん -->
+<g stroke="#1b1612" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M70 52 C70 24 130 24 130 52" fill="none" stroke-width="14"/>
+ <path d="M70 52 C70 24 130 24 130 52" fill="none" stroke="#9a5a2c" stroke-width="6"/>
+ <rect x="36" y="56" width="128" height="116" rx="22" fill="#a8622f"/>
+ <rect x="22" y="96" width="22" height="58" rx="9" fill="#8c4f26"/><rect x="156" y="96" width="22" height="58" rx="9" fill="#8c4f26"/>
+ <path d="M40 62 C40 54 46 50 56 50 H144 C154 50 160 54 160 62 V112 C160 120 154 124 146 124 H54 C46 124 40 120 40 112 Z" fill="#c4783d"/>
+ <path d="M48 116 H152" stroke="#e0b050" stroke-width="4" fill="none"/>
+ <circle cx="100" cy="92" r="20" fill="#f0c050"/>
+ <path d="M100 76 a16 16 0 0 1 0 32 a8 8 0 0 1 0 -16 a8 8 0 0 0 0 -16" fill="#c4783d" stroke-width="4"/>
+ <rect x="90" y="124" width="20" height="22" rx="4" fill="#f0c050"/>
+ <path d="M58 150 H142" stroke="#8c4f26" stroke-width="5" fill="none"/>
+</g>
+<path d="M54 64 h30" stroke="#e8a76a" stroke-width="5" stroke-linecap="round"/>
+</svg>

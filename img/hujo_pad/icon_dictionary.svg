@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 風情大辞典：紫の 厚い本（表紙に「風情」と 肉球） -->
+<g transform="rotate(-10 100 104)" stroke="#1b1612" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M44 40 H150 L162 52 V178 H56 L44 166 Z" fill="#f2ead8" stroke-width="7"/>
+ <path d="M56 178 V52 H162" fill="none" stroke-width="5"/>
+ <g stroke="#c9bfa6" stroke-width="3"><path d="M60 164 H156M60 170 H156"/></g>
+ <rect x="40" y="30" width="112" height="140" rx="8" fill="#6b3fb0" stroke-width="7"/>
+ <rect x="48" y="38" width="96" height="124" rx="5" fill="none" stroke="#f0c050" stroke-width="4"/>
+ <path d="M40 30 h20 v140 h-20 z" fill="#55309a" stroke-width="7"/>
+ <rect x="68" y="56" width="66" height="50" rx="4" fill="#fbf8ef" stroke-width="5"/>
+ <text x="101" y="94" text-anchor="middle" font-family="FWB, sans-serif" font-size="30" fill="#1b1612" stroke="none">風情</text>
+ <g fill="#ffd23a" stroke-width="3">
+  <ellipse cx="101" cy="140" rx="12" ry="10"/><circle cx="86" cy="124" r="5"/><circle cx="96" cy="118" r="5"/><circle cx="107" cy="118" r="5"/><circle cx="117" cy="124" r="5"/>
+ </g>
+</g>
+</svg>

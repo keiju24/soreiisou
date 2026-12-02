@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 設定：灰色の 歯車 -->
+<g stroke="#1b1612" stroke-width="7" stroke-linejoin="round">
+ <path d="M153.4 83.2 L172.8 86.6 L172.8 113.4 L153.4 116.8 L149.6 125.9 L161.0 142.0 L142.0 161.0 L125.9 149.6 L116.8 153.4 L113.4 172.8 L86.6 172.8 L83.2 153.4 L74.1 149.6 L58.0 161.0 L39.0 142.0 L50.4 125.9 L46.6 116.8 L27.2 113.4 L27.2 86.6 L46.6 83.2 L50.4 74.1 L39.0 58.0 L58.0 39.0 L74.1 50.4 L83.2 46.6 L86.6 27.2 L113.4 27.2 L116.8 46.6 L125.9 50.4 L142.0 39.0 L161.0 58.0 L149.6 74.1 Z" fill="#9aa0a8"/>
+ <circle cx="100" cy="100" r="46" fill="#b7bcc3" stroke="none"/>
+ <circle cx="100" cy="100" r="24" fill="#f2f0ea"/>
+</g>
+<path d="M66 80 a40 40 0 0 1 30 -22" stroke="#e8ebee" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M136 120 a40 40 0 0 1 -26 20" stroke="#7d838b" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

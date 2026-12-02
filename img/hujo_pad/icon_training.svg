@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 育成：レベルアップのメーター -->
+<g stroke="#1b1612" stroke-linejoin="round" stroke-linecap="round">
+ <circle cx="100" cy="104" r="80" fill="#2f2d33" stroke-width="7"/>
+ <circle cx="100" cy="104" r="68" fill="none" stroke="#45424b" stroke-width="4"/>
+ <path d="M42 120 A60 60 0 0 1 64 58" fill="none" stroke="#3fbf5a" stroke-width="22" stroke-linecap="butt"/>
+ <path d="M64 58 A60 60 0 0 1 128 50" fill="none" stroke="#f6d23a" stroke-width="22" stroke-linecap="butt"/>
+ <path d="M128 50 A60 60 0 0 1 158 116" fill="none" stroke="#e8463c" stroke-width="22" stroke-linecap="butt"/>
+ <path d="M100 106 L146 64" stroke="#f3f0ea" stroke-width="9"/>
+ <circle cx="100" cy="106" r="13" fill="#d9d6cf" stroke-width="6"/>
+</g>
+<rect x="58" y="132" width="84" height="34" rx="10" fill="#1d1b21" stroke="#55505c" stroke-width="3"/>
+<text x="100" y="158" text-anchor="middle" font-family="FWB, sans-serif" font-size="26" fill="#f6d23a" stroke="#1b1612" stroke-width="1">Lv UP</text>
+</svg>

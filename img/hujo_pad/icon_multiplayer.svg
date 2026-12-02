@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- マルチ募集：赤い 携帯端末（人数は ゲームで 書きかえる） -->
+<g stroke="#1b1612" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+ <rect x="46" y="26" width="108" height="152" rx="20" fill="#d9362e"/>
+ <rect x="52" y="32" width="96" height="140" rx="15" fill="none" stroke="#f0c050" stroke-width="4"/>
+ <rect x="62" y="44" width="76" height="50" rx="6" fill="#3fbf6a" stroke-width="5"/>
+ <g fill="#f8f6f0" stroke-width="4">
+  <rect x="64" y="106" width="20" height="16" rx="4"/><rect x="90" y="106" width="20" height="16" rx="4"/><rect x="116" y="106" width="20" height="16" rx="4"/>
+  <rect x="64" y="130" width="20" height="16" rx="4"/><rect x="90" y="130" width="20" height="16" rx="4"/><rect x="116" y="130" width="20" height="16" rx="4"/>
+ </g>
+ <rect x="80" y="154" width="40" height="10" rx="5" fill="#f0c050" stroke-width="4"/>
+</g>
+<text class="mpCount" x="100" y="80" text-anchor="middle" font-family="FWB, sans-serif" font-size="28" fill="#f4fff4" stroke="#14502a" stroke-width="1.5">1/4</text>
+<path d="M58 40 q10 -6 24 -6" stroke="#ff8a80" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>
