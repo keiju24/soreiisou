@@ -1,15 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 持ち物：茶色の 革の かばん -->
-<g stroke="#1b1612" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
- <path d="M70 52 C70 24 130 24 130 52" fill="none" stroke-width="14"/>
- <path d="M70 52 C70 24 130 24 130 52" fill="none" stroke="#9a5a2c" stroke-width="6"/>
- <rect x="36" y="56" width="128" height="116" rx="22" fill="#a8622f"/>
- <rect x="22" y="96" width="22" height="58" rx="9" fill="#8c4f26"/><rect x="156" y="96" width="22" height="58" rx="9" fill="#8c4f26"/>
- <path d="M40 62 C40 54 46 50 56 50 H144 C154 50 160 54 160 62 V112 C160 120 154 124 146 124 H54 C46 124 40 120 40 112 Z" fill="#c4783d"/>
- <path d="M48 116 H152" stroke="#e0b050" stroke-width="4" fill="none"/>
- <circle cx="100" cy="92" r="20" fill="#f0c050"/>
- <path d="M100 76 a16 16 0 0 1 0 32 a8 8 0 0 1 0 -16 a8 8 0 0 0 0 -16" fill="#c4783d" stroke-width="4"/>
- <rect x="90" y="124" width="20" height="22" rx="4" fill="#f0c050"/>
- <path d="M58 150 H142" stroke="#8c4f26" stroke-width="5" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 持ち物：茶色い リュック（ともえの マーク） -->
+<defs>
+ <linearGradient id="ivB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d88a46"/><stop offset="1" stop-color="#9a4e1c"/></linearGradient>
+ <linearGradient id="ivF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eba060"/><stop offset="1" stop-color="#c06c2c"/></linearGradient>
+</defs>
+<g stroke="#3a2416" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M52 66 C46 14 96 8 92 52 M148 66 C154 14 104 8 108 52" fill="none" stroke-width="26"/>
+ <path d="M52 66 C46 14 96 8 92 52 M148 66 C154 14 104 8 108 52" fill="none" stroke="#b8642a" stroke-width="15"/>
+ <path d="M56 40 C60 22 80 20 84 34 M144 40 C140 22 120 20 116 34" fill="none" stroke="#e8a060" stroke-width="4"/>
+ <rect x="20" y="96" width="26" height="62" rx="10" fill="#a85a24"/>
+ <rect x="154" y="96" width="26" height="62" rx="10" fill="#a85a24"/>
+ <rect x="34" y="52" width="132" height="134" rx="24" fill="url(#ivB)"/>
+ <path d="M40 160 h120" stroke="#f4b878" stroke-width="3" stroke-dasharray="7 6" opacity=".8"/>
+ <path d="M34 82 q0 -30 30 -30 h72 q30 0 30 30 v34 q0 26 -26 26 h-80 q-26 0 -26 -26z" fill="url(#ivF)"/>
+ <path d="M46 70 q6 -10 20 -10 h68" stroke="#ffd0a0" stroke-width="4" fill="none" opacity=".9"/>
+ <rect x="88" y="132" width="24" height="26" rx="5" fill="#ffcf3a"/>
+ <rect x="95" y="140" width="10" height="10" rx="2" fill="#a85a24" stroke-width="3"/>
+ <circle cx="100" cy="98" r="24" fill="#ffd23a"/>
 </g>
-<path d="M54 64 h30" stroke="#e8a76a" stroke-width="5" stroke-linecap="round"/>
+<g fill="#c0701e">
+ <path d="M100 76 a22 22 0 0 1 20 16 a10 10 0 0 0 -16 -2 a11 11 0 1 1 -4 -14z"/>
+ <path d="M100 76 a22 22 0 0 1 20 16 a10 10 0 0 0 -16 -2 a11 11 0 1 1 -4 -14z" transform="rotate(180 100 98)"/>
+</g>
 </svg>

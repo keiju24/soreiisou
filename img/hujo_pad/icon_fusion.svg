@@ -1,15 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 合成・進化：小さな 紫の魂 2つ → 大きな 青い魂 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 合成・進化：むらさきの ひだま 2つ → 青い 大きな ひだま -->
 <defs>
- <path id="soul" d="M0 -40 C10 -26 30 -14 30 8 C30 26 16 40 0 40 C-16 40 -30 26 -30 8 C-30 -6 -20 -16 -12 -22 C-12 -12 -6 -6 0 -6 C-2 -16 -6 -28 0 -40 Z"/>
+ <linearGradient id="fuP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2d2ff"/><stop offset=".55" stop-color="#a888f0"/><stop offset="1" stop-color="#6a48c0"/></linearGradient>
+ <linearGradient id="fuB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ae8ff"/><stop offset=".5" stop-color="#2ea8f4"/><stop offset="1" stop-color="#1468d0"/></linearGradient>
 </defs>
-<g stroke="#1b1612" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
- <g transform="translate(40 118) scale(.62)"><use href="#soul" fill="#9a6be0"/><circle cx="2" cy="14" r="12" fill="#e9dcff"/><circle cx="2" cy="14" r="5" fill="#7a4cc4" stroke="none"/></g>
- <g transform="translate(62 82) scale(.58)"><use href="#soul" fill="#b78bf0"/><circle cx="2" cy="14" r="12" fill="#f1e8ff"/><circle cx="2" cy="14" r="5" fill="#7a4cc4" stroke="none"/></g>
- <path d="M84 112 h20 v-12 l22 20 l-22 20 v-12 h-20 z" fill="#e8463c"/>
- <g transform="translate(152 116) scale(.98)"><use href="#soul" fill="#2f9ff0"/><circle cx="2" cy="12" r="15" fill="#d8f0ff"/><circle cx="2" cy="12" r="6.5" fill="#1a6fc0" stroke="none"/></g>
+<g stroke="#3a2416" stroke-width="5" stroke-linejoin="round">
+ <path d="M120 34 l-8 -16 l10 -3z M144 26 l2 -16 l10 2z M170 34 l12 -12 l7 8z M106 50 l-16 -6 l4 -9z" fill="#ffe02a"/>
 </g>
-<g stroke="#1b1612" stroke-width="4" stroke-linecap="round" fill="#ffd93a">
- <path d="M146 54 l-4 -18 l9 -2 z"/><path d="M164 58 l8 -16 l8 4 z"/><path d="M128 64 l-12 -12 l6 -6 z"/>
-</g>
-<path d="M140 92 q4 -10 12 -12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+<g transform="translate(58 112) scale(0.72)"><path d="M0 -56 C-8 -36 30 -26 32 4 C34 30 18 46 -2 46 C-26 46 -38 30 -36 8 C-34 -18 -10 -26 -6 -42 C-5 -48 -3 -52 0 -56 Z" fill="url(#fuP)" stroke="#3a2416" stroke-width="8.3" stroke-linejoin="round"/>
+ <path d="M-24 0 C-24 -14 -14 -22 -8 -30" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6.9" stroke-linecap="round"/>
+ <circle cx="-2" cy="14" r="17" fill="#8a6ad8" stroke="#f4ecff" stroke-width="7.0"/><circle cx="-2" cy="14" r="7" fill="#f4ecff" opacity=".9"/></g>
+<g transform="translate(28 136) scale(0.72)"><path d="M0 -56 C-8 -36 30 -26 32 4 C34 30 18 46 -2 46 C-26 46 -38 30 -36 8 C-34 -18 -10 -26 -6 -42 C-5 -48 -3 -52 0 -56 Z" fill="url(#fuP)" stroke="#3a2416" stroke-width="8.3" stroke-linejoin="round"/>
+ <path d="M-24 0 C-24 -14 -14 -22 -8 -30" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6.9" stroke-linecap="round"/>
+ <circle cx="-2" cy="14" r="17" fill="#8a6ad8" stroke="#f4ecff" stroke-width="7.0"/><circle cx="-2" cy="14" r="7" fill="#f4ecff" opacity=".9"/></g>
+<path d="M74 118 h16 v-13 l22 22 l-22 22 v-13 h-16z" fill="#ec3a2a" stroke="#3a2416" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(150 124) scale(1.38)"><path d="M0 -56 C-8 -36 30 -26 32 4 C34 30 18 46 -2 46 C-26 46 -38 30 -36 8 C-34 -18 -10 -26 -6 -42 C-5 -48 -3 -52 0 -56 Z" fill="url(#fuB)" stroke="#3a2416" stroke-width="4.3" stroke-linejoin="round"/>
+ <path d="M-24 0 C-24 -14 -14 -22 -8 -30" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.6" stroke-linecap="round"/>
+ <circle cx="-2" cy="14" r="17" fill="#40b8f8" stroke="#e8fbff" stroke-width="7.0"/><circle cx="-2" cy="14" r="7" fill="#e8fbff" opacity=".9"/></g>
 </svg>

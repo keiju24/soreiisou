@@ -1,14 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 仲間：クリップボードの名簿 -->
-<g stroke="#1b1612" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
- <g transform="rotate(-9 100 108)">
-  <rect x="48" y="38" width="104" height="138" rx="12" fill="#b9733a"/>
-  <rect x="48" y="38" width="104" height="138" rx="12" fill="none" stroke="#e7a865" stroke-width="3" transform="translate(4 4) scale(.96)"/>
-  <rect x="60" y="56" width="80" height="108" rx="4" fill="#fbf8ef"/>
-  <rect x="76" y="26" width="48" height="26" rx="7" fill="#b9bfc6"/>
-  <rect x="88" y="18" width="24" height="16" rx="5" fill="#dfe3e8"/>
-  <circle cx="78" cy="80" r="9" fill="#e8463c"/><circle cx="78" cy="108" r="9" fill="#47b35a"/><circle cx="78" cy="136" r="9" fill="#8a52d6"/>
-  <g stroke-width="6"><path d="M95 80h33M95 108h33M95 136h33" stroke="#3c3a36"/></g>
- </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 仲間：かたむいた クリップボードの 名簿 -->
+<defs>
+ <radialGradient id="mbR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb0a0"/><stop offset=".45" stop-color="#f0402e"/><stop offset="1" stop-color="#a8180e"/></radialGradient>
+ <radialGradient id="mbG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff59a"/><stop offset=".4" stop-color="#9ade3a"/><stop offset="1" stop-color="#2f9a3a"/></radialGradient>
+ <radialGradient id="mbB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e0c8ff"/><stop offset=".45" stop-color="#8a5ef0"/><stop offset="1" stop-color="#3a3ab0"/></radialGradient>
+ <linearGradient id="mbW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e09a58"/><stop offset="1" stop-color="#a65a26"/></linearGradient>
+</defs>
+<g transform="rotate(-13 100 108)" stroke="#3a2416" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+ <rect x="36" y="32" width="128" height="162" rx="14" fill="url(#mbW)"/>
+ <path d="M42 176 h116 v4 a8 8 0 0 1 -8 8 h-100 a8 8 0 0 1 -8 -8z" fill="#8a4a1c" stroke="none"/>
+ <path d="M44 40 h112" stroke="#f4c080" stroke-width="4" opacity=".8"/>
+ <rect x="52" y="50" width="98" height="128" rx="4" fill="#fffdf6"/>
+ <path d="M134 53 h13 v122 h-13z" fill="#ebe4d2" stroke="none"/>
+ <path d="M68 36 q0 -10 10 -10 h44 q10 0 10 10 v14 q0 7 -7 7 h-50 q-7 0 -7 -7z" fill="#aab2bc"/>
+ <rect x="85" y="8" width="30" height="24" rx="8" fill="#dfe4ea"/>
+ <path d="M76 34 h48" stroke="#f4f7fa" stroke-width="4"/>
+ <circle cx="72" cy="82" r="12" fill="url(#mbR)"/>
+ <circle cx="72" cy="116" r="12" fill="url(#mbG)"/>
+ <circle cx="72" cy="150" r="12" fill="url(#mbB)"/>
+ <g stroke="#55504a" stroke-width="5"><path d="M93 78h42M93 89h30M93 112h42M93 123h30M93 146h42M93 157h30"/></g>
 </g>
-<circle cx="72" cy="74" r="3" fill="#fff" opacity=".8" transform="rotate(-9 100 108)"/>
 </svg>

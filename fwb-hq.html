@@ -61,50 +61,61 @@
   /* ===== Hu-jo Pad ===== */
   #pad { position:fixed; inset:0; display:none; z-index:20; background:rgba(12,12,9,.6); backdrop-filter:blur(3px); color:var(--ink); }
   #pad.on { display:block; }
-  /* ---- Hu-jo Pad の メニュー（1920×1080 を もとに 画面に あわせて 縮める）---- */
+  /* ---- Hu-jo Pad の メニュー（1920×934 を もとに 画面に あわせて 縮める。上の段は 画面の上、下の帯は 画面の下に くっつける）---- */
   @font-face { font-family:'FWB'; src:url('fonts/LightNovelPOPv2.woff2') format('woff2'); font-display:block; }
+  @font-face { font-family:'FWBMaru'; src:url('fonts/MPLUSRounded1c-Medium-sub.woff2') format('woff2'); font-display:swap; }   /* 説明欄の 丸ゴシック（M PLUS Rounded 1c・OFL）*/
   #pad.home { background:none; backdrop-filter:none; }
   #pad.home .dev { inset:0; border-radius:0; padding:0; background:none; box-shadow:none; }
   #pad.home .dbody { border:0; border-radius:0; padding:0; background:none; box-shadow:none; }
-  .hp { position:absolute; inset:0; --u:min(calc(100vw / 1920), calc(100vh / 1080)); font-family:'FWB', sans-serif; overflow:hidden;
-    background:url('img/hujo_pad/hujo_pad_background.svg') center/cover no-repeat, repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 calc(3 * var(--u)), transparent calc(3 * var(--u)) calc(11 * var(--u))), linear-gradient(#ffd63e, #ffb21f 55%, #ff9a12); }
-  .hp-stage { position:absolute; left:50%; top:50%; width:calc(1920 * var(--u)); height:calc(1080 * var(--u)); transform:translate(-50%, -50%); }
-  .hp-band { position:absolute; left:0; right:0; bottom:0; height:calc((132 * var(--u)) + max(0px, (100vh - 1080 * var(--u)) / 2)); background:linear-gradient(#8fe0fa, #3cb5ea); border-top:calc(6 * var(--u)) solid #fff; box-shadow:0 calc(-5 * var(--u)) 0 #1b1612; }
-  .hp-logo { position:absolute; left:calc(28 * var(--u)); top:calc(16 * var(--u)); width:calc(520 * var(--u)); height:calc(112 * var(--u)); }
-  .hp-logo i, .hp-logo b { position:absolute; inset:0; clip-path:polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%); }
-  .hp-logo i { background:#5a2a8c; transform:translate(calc(6 * var(--u)), calc(12 * var(--u))); }
-  .hp-logo b { background:#1b1612; }
-  .hp-logo span { position:absolute; inset:calc(7 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u)) calc(7 * var(--u)); clip-path:polygon(0 0, 90.5% 0, 100% 50%, 90.5% 100%, 0 100%); background:linear-gradient(#fff36a, #ffd21f 55%, #ffbf10);
-    display:flex; align-items:center; padding-left:calc(30 * var(--u)); font-size:calc(70 * var(--u)); font-style:italic; color:#fff; -webkit-text-stroke:calc(10 * var(--u)) #1b1612; paint-order:stroke fill; letter-spacing:calc(2 * var(--u)); white-space:nowrap; }
-  .hp-coins { position:absolute; right:calc(268 * var(--u)); top:calc(30 * var(--u)); height:calc(84 * var(--u)); min-width:calc(230 * var(--u)); padding:0 calc(26 * var(--u)) 0 calc(14 * var(--u)); display:flex; align-items:center; gap:calc(14 * var(--u)); background:#1d1b20; border:calc(5 * var(--u)) solid #f4d36a; border-radius:calc(22 * var(--u)); box-shadow:0 0 0 calc(5 * var(--u)) #1b1612, 0 calc(6 * var(--u)) 0 calc(5 * var(--u)) rgba(0,0,0,.35); color:#fff; font-size:calc(46 * var(--u)); }
-  .hp-coins img { width:calc(56 * var(--u)); height:calc(56 * var(--u)); } .hp-coins span { margin-left:auto; }
-  .hp-close { position:absolute; right:calc(60 * var(--u)); top:calc(22 * var(--u)); width:calc(150 * var(--u)); height:calc(100 * var(--u)); border:calc(6 * var(--u)) solid #1b1612; border-radius:calc(18 * var(--u)); background:linear-gradient(#ff5a4a, #d8261c); box-shadow:inset 0 calc(-8 * var(--u)) 0 #a8160f, 0 calc(6 * var(--u)) 0 rgba(0,0,0,.35); cursor:pointer; padding:0; }
-  .hp-close span { display:block; color:#fff; font:calc(78 * var(--u))/1 'FWB', sans-serif; -webkit-text-stroke:calc(6 * var(--u)) #1b1612; paint-order:stroke fill; margin-top:calc(-6 * var(--u)); }
+  .hp { position:absolute; inset:0; --u:min(calc(100vw / 1920), calc(100vh / 934)); --ink:#3a2416; font-family:'FWB', sans-serif; overflow:hidden;
+    background:url('img/hujo_pad/hujo_pad_background.svg') center/cover no-repeat,
+      radial-gradient(ellipse 70% 22% at 50% 82%, rgba(255,240,120,.55), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(255,236,120,.28) 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(8 * var(--u))),
+      linear-gradient(#ffb20e, #ffa305 50%, #ff9a00); }
+  .hp-mid { position:absolute; left:50%; top:50%; width:calc(1920 * var(--u)); height:calc(934 * var(--u)); transform:translate(-50%, -50%); pointer-events:none; }
+  .hp-mid > * { pointer-events:auto; }
+  .hp-band { position:absolute; left:0; right:0; bottom:0; height:calc(99 * var(--u)); background:linear-gradient(#6ad8f4, #34b8ea 45%, #1d9fdc); border-top:calc(4 * var(--u)) solid #c8f4ff; box-shadow:0 calc(-3 * var(--u)) 0 #2a86c0; overflow:hidden; }
+  .hp-band svg { position:absolute; left:calc(752 * var(--u)); top:calc(14 * var(--u)); width:calc(100 * var(--u)); height:calc(60 * var(--u)); opacity:.45; }
+  .hp-logo { position:absolute; left:0; top:0; width:calc(427 * var(--u)); height:calc(110 * var(--u)); }
+  .hp-logo svg { width:100%; height:100%; overflow:visible; }
+  .hp-coins { position:absolute; right:calc(190 * var(--u)); top:calc(27 * var(--u)); width:calc(155 * var(--u)); height:calc(67 * var(--u)); box-sizing:border-box; display:flex; align-items:center; padding:0 calc(16 * var(--u)) 0 calc(14 * var(--u));
+    background:linear-gradient(#2c2a30, #141317); border:calc(3 * var(--u)) solid #6c6872; border-radius:calc(16 * var(--u)); box-shadow:0 0 0 calc(3 * var(--u)) #1b1612, 0 calc(5 * var(--u)) 0 calc(3 * var(--u)) rgba(120,50,0,.35); color:#fff; font-size:calc(44 * var(--u)); }
+  .hp-coins img { width:calc(40 * var(--u)); height:calc(40 * var(--u)); } .hp-coins span { margin-left:auto; }
+  .hp-close { position:absolute; right:calc(38 * var(--u)); top:calc(21 * var(--u)); width:calc(107 * var(--u)); height:calc(77 * var(--u)); border:calc(4 * var(--u)) solid #2a1410; border-radius:calc(14 * var(--u)); background:linear-gradient(#ff6a52, #ef3a2a 50%, #d0201a); box-shadow:inset 0 calc(-7 * var(--u)) 0 #a8140e, inset 0 calc(4 * var(--u)) 0 rgba(255,255,255,.35), 0 calc(5 * var(--u)) 0 rgba(120,50,0,.35); cursor:pointer; padding:0; }
+  .hp-close span { display:block; color:#fff; font:calc(64 * var(--u))/1 'FWB', sans-serif; -webkit-text-stroke:calc(4 * var(--u)) #5a0e08; paint-order:stroke fill; margin-top:calc(-6 * var(--u)); }
   .hp-close:active, .hp-back:active { transform:translateY(calc(3 * var(--u))); }
-  .hp-grid { position:absolute; left:calc(122 * var(--u)); top:calc(150 * var(--u)); width:calc(1676 * var(--u)); height:calc(650 * var(--u)); display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); column-gap:calc(52 * var(--u)); row-gap:calc(46 * var(--u)); }
-  .hp-tile { position:relative; cursor:pointer; transition:transform .08s ease-out; clip-path:polygon(12% 0, 88% 0, 100% 15%, 100% 85%, 88% 100%, 12% 100%, 0 85%, 0 15%); }
+  .hp-grid { position:absolute; left:calc(144 * var(--u)); top:calc(134 * var(--u)); width:calc(1634 * var(--u)); height:calc(560 * var(--u)); display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); column-gap:calc(80 * var(--u)); row-gap:calc(21 * var(--u)); }
+  .hp-tile { position:relative; cursor:pointer; transition:transform .08s ease-out; filter:drop-shadow(0 calc(6 * var(--u)) 0 rgba(150,60,0,.3)); }
   .hp-tile .hp-frame { position:absolute; inset:0; width:100%; height:100%; }
-  .hp-tile .hp-art { position:absolute; left:16%; right:16%; top:5%; height:64%; display:flex; align-items:center; justify-content:center; }
-  .hp-tile .hp-art svg, .hp-tile .hp-art img { height:100%; width:auto; max-width:100%; }
-  .hp-label { position:absolute; left:4%; right:4%; bottom:5%; height:30%; display:flex; align-items:center; justify-content:center; font-size:calc(66 * var(--u)); line-height:1; white-space:nowrap; filter:drop-shadow(0 calc(5 * var(--u)) 0 rgba(0,0,0,.28)); }
-  .hp-label.long { font-size:calc(56 * var(--u)); letter-spacing:calc(-2 * var(--u)); }
-  .hp-label span { position:relative; display:inline-block; }
-  .hp-label span::before { content:attr(data-t); position:absolute; left:0; top:0; color:#1b1612; -webkit-text-stroke:calc(15 * var(--u)) #1b1612; z-index:0; }
-  .hp-label span::after { content:attr(data-t); position:absolute; left:0; top:0; z-index:1; background:linear-gradient(#ffffff 0%, #fff9d8 38%, #ffe23a 58%, #ffbf14 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .hp-label span { color:transparent; }
-  .hp-tile .alert { right:7%; top:7%; z-index:3; width:calc(52 * var(--u)); height:calc(52 * var(--u)); font-size:calc(30 * var(--u)); border-width:calc(5 * var(--u)); display:grid; place-items:center; }
-  .hp-tile.sel { transform:scale(1.03); } .hp-tile.press { transform:scale(.95); transition-duration:.06s; }
-  .hp-sel { position:absolute; pointer-events:none; transition:left .08s ease-out, top .08s ease-out; z-index:2; filter:drop-shadow(0 0 calc(12 * var(--u)) #fff58a) drop-shadow(0 0 calc(6 * var(--u)) #ffe23a); }
-  .hp-help { position:absolute; left:calc(66 * var(--u)); right:calc(66 * var(--u)); top:calc(832 * var(--u)); height:calc(98 * var(--u)); border:calc(6 * var(--u)) solid #fff; border-radius:calc(26 * var(--u)); box-shadow:0 0 0 calc(5 * var(--u)) #1b1612; background:linear-gradient(#6b2fa8 0 48%, #2a1638 52%, #140d1a); display:flex; align-items:center; }
-  .hp-help img { position:absolute; left:calc(70 * var(--u)); width:calc(76 * var(--u)); height:calc(76 * var(--u)); }
-  .hp-help span { flex:1; text-align:center; color:#fff; font-size:calc(34 * var(--u)); line-height:1.25; padding:0 calc(150 * var(--u)) 0 calc(180 * var(--u)); -webkit-text-stroke:calc(5 * var(--u)) #1b1612; paint-order:stroke fill; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }   /* いままでの 説明文（長め）も 2行で ぜんぶ */
-  .hp-back { position:absolute; left:calc(34 * var(--u)); top:calc(968 * var(--u)); width:calc(300 * var(--u)); height:calc(92 * var(--u)); border:0; padding:0; background:#fff; cursor:pointer; clip-path:polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%); }
-  .hp-back i { position:absolute; inset:calc(7 * var(--u)); background:linear-gradient(#ead8ff, #c9a6ff); clip-path:polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%); }
-  .hp-back span { position:relative; font-size:calc(50 * var(--u)); color:#6a2fb0; -webkit-text-stroke:calc(9 * var(--u)) #fff; paint-order:stroke fill; }
-  .hp-gacha { position:absolute; right:calc(34 * var(--u)); top:calc(966 * var(--u)); width:calc(470 * var(--u)); height:calc(96 * var(--u)); border:calc(6 * var(--u)) solid #1b1612; border-radius:calc(48 * var(--u)); background:linear-gradient(#ffffff, #d8f3ff); display:flex; align-items:center; }
-  .hp-gacha img { position:absolute; left:calc(24 * var(--u)); bottom:calc(4 * var(--u)); width:calc(90 * var(--u)); height:calc(105 * var(--u)); }
-  .hp-gacha div { margin-left:calc(150 * var(--u)); flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; color:#1b1612; gap:calc(4 * var(--u)); }
-  .hp-gacha small { font-size:calc(32 * var(--u)); white-space:nowrap; } .hp-gacha b { font-size:calc(44 * var(--u)); font-weight:normal; letter-spacing:calc(3 * var(--u)); white-space:nowrap; }
+  .hp-tile .hp-art { position:absolute; left:8%; right:8%; top:0; height:75%; display:flex; align-items:center; justify-content:center; }
+  .hp-tile .hp-art svg, .hp-tile .hp-art img { height:100%; width:auto; max-width:100%; overflow:visible; }
+  .hp-label { position:absolute; left:3%; right:3%; bottom:7%; height:28%; display:flex; align-items:center; justify-content:center; font-size:calc(66 * var(--u)); line-height:1; white-space:nowrap; filter:drop-shadow(0 calc(4 * var(--u)) 0 rgba(58,36,22,.45)); }
+  .hp-label.two { letter-spacing:.12em; text-indent:.12em; }
+  .hp-label.long { font-size:calc(58 * var(--u)); letter-spacing:calc(-1 * var(--u)); }
+  .hp-label span { position:relative; display:inline-block; color:transparent; }
+  .hp-label span::before { content:attr(data-t); position:absolute; left:0; top:0; color:var(--ink); -webkit-text-stroke:calc(13 * var(--u)) var(--ink); z-index:0; }
+  .hp-label span::after { content:attr(data-t); position:absolute; left:0; top:0; z-index:1; background:linear-gradient(#fffbd0 0%, #fff27a 30%, #ffd81a 62%, #ffae0a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hp-tile .alert { right:8%; top:8%; z-index:3; width:calc(52 * var(--u)); height:calc(52 * var(--u)); font-size:calc(30 * var(--u)); border-width:calc(5 * var(--u)); display:grid; place-items:center; }
+  .hp-tile.press { transform:scale(.95); transition-duration:.06s; }
+  .hp-tile.pick { transform:translateY(calc(-8 * var(--u))); }
+  .hp-tile.pick::after { content:'いれかえ'; position:absolute; left:50%; top:calc(-6 * var(--u)); transform:translateX(-50%); z-index:4; padding:calc(2 * var(--u)) calc(16 * var(--u)); background:#7a3cc8; color:#fff; border:calc(4 * var(--u)) solid #fff; border-radius:calc(20 * var(--u)); font-size:calc(28 * var(--u)); white-space:nowrap; }
+  .hp-sel { position:absolute; pointer-events:none; transition:left .08s ease-out, top .08s ease-out; z-index:2; animation:hpGlow 1.1s ease-in-out infinite alternate; }
+  @keyframes hpGlow { from { filter:drop-shadow(0 0 calc(6 * var(--u)) #fff9b0) drop-shadow(0 0 calc(14 * var(--u)) #ffe83a); } to { filter:drop-shadow(0 0 calc(10 * var(--u)) #fffbd0) drop-shadow(0 0 calc(24 * var(--u)) #fff04a); } }
+  @media (prefers-reduced-motion: reduce) { .hp-sel { animation:none; filter:drop-shadow(0 0 calc(12 * var(--u)) #fff58a); } }
+  .hp-help { position:absolute; left:calc(64 * var(--u)); width:calc(1796 * var(--u)); top:calc(726 * var(--u)); height:calc(88 * var(--u)); box-sizing:border-box; border:calc(3 * var(--u)) solid #6e4aa6; border-radius:calc(44 * var(--u)); box-shadow:0 0 0 calc(4 * var(--u)) #2a1440, 0 calc(5 * var(--u)) 0 calc(4 * var(--u)) rgba(150,60,0,.3); background:linear-gradient(#4a2680, #331a5c 40%, #24113f); display:flex; align-items:center; }
+  .hp-help img { position:absolute; left:calc(80 * var(--u)); top:50%; transform:translateY(-50%); width:calc(76 * var(--u)); height:calc(76 * var(--u)); }
+  .hp-help span { flex:1; text-align:center; color:#fff; font-family:'FWBMaru', 'FWB', sans-serif; font-size:calc(41 * var(--u)); letter-spacing:.14em; line-height:1; padding:calc(14 * var(--u)) calc(120 * var(--u)) 0 calc(180 * var(--u)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hp-help rt { font-size:calc(17 * var(--u)); letter-spacing:.08em; color:#fff; }
+  .hp-bot { position:absolute; left:0; right:0; bottom:0; height:calc(101 * var(--u)); }
+  .hp-back { position:absolute; left:calc(27 * var(--u)); bottom:calc(14 * var(--u)); width:calc(299 * var(--u)); height:calc(87 * var(--u)); border:0; padding:0; background:#fff; cursor:pointer; clip-path:polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%); filter:drop-shadow(0 calc(4 * var(--u)) 0 rgba(20,60,120,.35)); }
+  .hp-back.wide { left:calc(352 * var(--u)); width:calc(385 * var(--u)); clip-path:polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%); }
+  .hp-back i { position:absolute; inset:calc(7 * var(--u)); background:linear-gradient(#f0e4ff, #d2b4ff 50%, #b48af0); clip-path:inherit; }
+  .hp-back span { position:relative; font-size:calc(50 * var(--u)); color:#7a34c8; -webkit-text-stroke:calc(9 * var(--u)) #fff; paint-order:stroke fill; letter-spacing:calc(2 * var(--u)); }
+  .hp-back.on i { background:linear-gradient(#fff6b0, #ffd23a); }
+  .hp-gacha { position:absolute; right:calc(35 * var(--u)); bottom:calc(13 * var(--u)); width:calc(753 * var(--u)); height:calc(72 * var(--u)); box-sizing:border-box; border:calc(5 * var(--u)) solid #24303a; border-radius:calc(36 * var(--u)); background:repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 calc(60 * var(--u)), rgba(170,230,250,.35) calc(60 * var(--u)) calc(90 * var(--u))), linear-gradient(#ffffff, #d4f2ff); display:flex; align-items:center; box-shadow:inset 0 calc(-5 * var(--u)) 0 rgba(90,170,210,.35); }
+  .hp-gacha img { position:absolute; left:calc(34 * var(--u)); bottom:calc(-6 * var(--u)); width:calc(66 * var(--u)); height:calc(86 * var(--u)); }
+  .hp-gacha div { margin-left:calc(120 * var(--u)); flex:1; text-align:center; color:#262626; font-size:calc(44 * var(--u)); letter-spacing:calc(3 * var(--u)); white-space:nowrap; line-height:1; }
+  .hp-gacha b { font-weight:normal; margin-left:calc(36 * var(--u)); letter-spacing:calc(8 * var(--u)); }
   .dev { position:absolute; inset:18px; border-radius:24px; padding:14px; background:repeating-linear-gradient(135deg,var(--hazard) 0 22px,#24221d 22px 44px); box-shadow:0 10px 0 #0007, inset 0 0 0 4px var(--ink); }
   .dbody { position:relative; height:100%; border-radius:14px; border:4px solid var(--ink); background:linear-gradient(#686d62,#4a4e47); padding:12px 20px; overflow:hidden; box-shadow:inset 0 0 60px #0008; }
   .phead { display:flex; align-items:center; gap:14px; min-height:58px; }
@@ -601,15 +612,25 @@
 <div id="gaHint"><span class="key">Enter</span>クリックで とばす</div>
 <div id="pad"><div class="dev"><div class="dbody">
   <div id="padHome" class="hp">
-    <div class="hp-band"></div>
-    <div class="hp-stage">
-      <div class="hp-logo"><i></i><b></b><span>Hu-jo Pad</span></div>
-      <div class="hp-coins"><img src="img/hujo_pad/currency_icon.svg" alt=""><span class="coinsTxt"></span></div>
-      <button class="hp-close" id="padClose" aria-label="とじる"><span>×</span></button>
+    <div class="hp-logo"><svg viewBox="0 0 427 110" aria-label="Hu-jo Pad"><defs><linearGradient id="hpLogoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffa9a"/><stop offset=".35" stop-color="#ffec2a"/><stop offset="1" stop-color="#ffcf0a"/></linearGradient></defs>
+      <polygon points="-10,10 380,10 418,58 384,108 -10,108" fill="#5a2a9c" stroke="#2a1440" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="-10,-10 372,-10 406,48 372,98 -10,98" fill="url(#hpLogoG)" stroke="#2a2418" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-4 8 H360" stroke="#fffdd8" stroke-width="5" opacity=".9"/>
+      <g transform="skewX(-10)" font-family="FWB, sans-serif" font-size="60" letter-spacing="1">
+        <text x="62" y="74" fill="#8a8a8a" stroke="#2a2418" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Hu-jo Pad</text>
+        <text x="58" y="68" fill="#ffffff" stroke="#2a2418" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Hu-jo Pad</text>
+      </g></svg></div>
+    <div class="hp-coins"><img src="img/hujo_pad/currency_icon.svg" alt=""><span class="coinsTxt"></span></div>
+    <button class="hp-close" id="padClose" aria-label="とじる"><span>×</span></button>
+    <div class="hp-mid">
       <div class="hp-grid" id="padTiles"></div>
       <div class="hp-help"><img src="img/hujo_pad/help_icon.svg" alt=""><span id="padDesc"></span></div>
+    </div>
+    <div class="hp-band"><svg viewBox="0 0 100 60"><path d="M10 46 q-8 -20 14 -24 q6 -16 26 -10 q16 -10 30 4 q18 2 12 22 z M30 40 q-2 -10 10 -10 q8 0 6 8" fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="hp-bot">
       <button class="hp-back" id="padBack"><i></i><span>もどる</span></button>
-      <div class="hp-gacha"><img src="img/hujo_pad/gacha_icon.svg" alt=""><div><small>きょうのガシャ</small><b id="padGacha"></b></div></div>
+      <button class="hp-back wide" id="padSort"><i></i><span>ならびかえ</span></button>
+      <div class="hp-gacha"><img src="img/hujo_pad/gacha_icon.svg" alt=""><div>きょうのガシャ<b id="padGacha"></b></div></div>
     </div>
   </div>
   <div id="padScreen" style="display:none;flex-direction:column;gap:12px;height:100%">
@@ -1117,7 +1138,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202c';
+const ASSET_V = '20261202d';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2305,27 +2326,35 @@ talkEl.onclick = advanceTalk;
 // =====================================================================
 //  Hu-jo Pad（隊員用端末）と、そこで開く画面
 // =====================================================================
+// 説明は ふりがな（ruby）つき。画面の 説明欄に そのまま 入れる
 const PAD_TILES = [
-  ['nakama', '仲間', '隊員名簿とメンバー編成。自分で操作するリーダーと、一緒に出動するCPUの隊員を決めます'],
-  ['ikusei', '育成', '朕銭を使って、隊員のレベルを上げます（技も自動で強くなります）'],
-  ['gousei', '合成・進化', '素材やアイテムを合成します。Lv30 の隊員は「進化の玉」で進化できます'],
-  ['soubi', '装備', '隊員に装備をつけたり、はずしたりします（装備は工房でつくれます）'],
-  ['mochi', '持ち物', 'お助けアイテムと素材を確認します。出動セット（2つまで）もここで決めます'],
-  ['zukan', '風情大辞典', 'ブスイの調査ファイルと、装備の記録です'],
-  ['multi', 'マルチ募集', 'オンラインで一緒に出動する隊員を募集・参加します'],
-  ['settei', '設定', '音量・画質・操作・データを調整します'],
+  ['nakama', '仲間', 'いっしょに<ruby>出動<rt>しゅつどう</rt></ruby>する<ruby>隊員<rt>たいいん</rt></ruby>をきめます'],
+  ['ikusei', '育成', '<ruby>朕銭<rt>ちんせん</rt></ruby>で<ruby>隊員<rt>たいいん</rt></ruby>のレベルをあげます'],
+  ['gousei', '合成・進化', 'アイテムを<ruby>合成<rt>ごうせい</rt></ruby>したり<ruby>隊員<rt>たいいん</rt></ruby>を<ruby>進化<rt>しんか</rt></ruby>させます'],
+  ['soubi', '装備', '<ruby>隊員<rt>たいいん</rt></ruby>に<ruby>装備<rt>そうび</rt></ruby>をつけたりはずしたりします'],
+  ['mochi', '持ち物', '<ruby>持<rt>も</rt></ruby>っているアイテムを<ruby>確認<rt>かくにん</rt></ruby>できます'],
+  ['zukan', '風情大辞典', '<ruby>出会<rt>であ</rt></ruby>ったブスイや<ruby>装備<rt>そうび</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます'],
+  ['multi', 'マルチ募集', 'いっしょにあそぶ<ruby>仲間<rt>なかま</rt></ruby>を<ruby>募集<rt>ぼしゅう</rt></ruby>します'],
+  ['settei', '設定', 'ゲームの<ruby>設定<rt>せってい</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>できます'],
 ];
-let padSel = 0;
+let padSel = 0, padPick = -1, padSorting = false;
+// ならびかえ：ボタンの ならびは save.padOrder（キーの 配列）に のこす
+function padList() {
+  const o = Array.isArray(save.padOrder) ? save.padOrder : [], keys = PAD_TILES.map(t => t[0]);
+  const ord = o.filter(k => keys.includes(k)); keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
+  return ord.map(k => PAD_TILES.find(t => t[0] === k));
+}
+const PAD_SORT_DESC = '入れかえるボタンを2つえらんでください';
 // ---- Hu-jo Pad の メニュー：八角形の ボタン（枠・絵・名前は べつべつの 部品）と 動く 選択枠 ----
 const HP_ICON = { nakama: 'icon_members', ikusei: 'icon_training', gousei: 'icon_fusion', soubi: 'icon_equipment', mochi: 'icon_inventory', zukan: 'icon_dictionary', multi: 'icon_multiplayer', settei: 'icon_settings' };
-const HP_BG = { nakama: ['#fffbc4', '#ffe75a'], ikusei: ['#ffe0ea', '#ffaac4'], gousei: ['#f2e6ff', '#d2b8ff'], soubi: ['#dff4ff', '#9fd6ff'], mochi: ['#e2f9dc', '#a9e69c'], zukan: ['#fff8de', '#ffe39a'], multi: ['#f2e6ff', '#d2b8ff'], settei: ['#f2e6ff', '#d2b8ff'] };
+const HP_BG = { nakama: ['#fdfbb0', '#f4ea52'], ikusei: ['#ffd8e2', '#f6a2ba'], gousei: ['#ece2ff', '#c8b4f2'], soubi: ['#d4eeff', '#8cc8f2'], mochi: ['#d2f8e2', '#86e2b0'], zukan: ['#fff0cc', '#fcd394'], multi: ['#ece2ff', '#c8b4f2'], settei: ['#f0e8ff', '#d6c8f4'] };
 const hpOcto = (w, h, c, d) => { const k = c + d * (Math.SQRT2 - 1); return [[k, d], [w - k, d], [w - d, k], [w - d, h - k], [w - k, h - d], [k, h - d], [d, h - k], [d, k]].map(p => p.map(v => v.toFixed(1)).join(',')).join(' '); };
-const HPW = 380, HPH = 302, HPC = 46;
+const HPW = 380, HPH = 302, HPC = 54;
 function hpFrame(k) {
   const [a, b] = HP_BG[k];
-  return `<svg class="hp-frame" viewBox="0 0 ${HPW} ${HPH}" preserveAspectRatio="none"><defs><linearGradient id="hpg_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-    <polygon points="${hpOcto(HPW, HPH, HPC, 8)}" fill="url(#hpg_${k})" stroke="#1b1612" stroke-width="16" stroke-linejoin="round"/>
-    <polygon points="${hpOcto(HPW, HPH, HPC, 19)}" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/></svg>`;
+  return `<svg class="hp-frame" viewBox="0 0 ${HPW} ${HPH}" preserveAspectRatio="none"><defs><radialGradient id="hpg_${k}" cx=".5" cy=".42" r=".72"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>
+    <polygon points="${hpOcto(HPW, HPH, HPC, 4)}" fill="#fffaf0" stroke="#3a2416" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="${hpOcto(HPW, HPH, HPC - 4, 18)}" fill="url(#hpg_${k})" stroke="rgba(90,50,20,.28)" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 const HP_SVG = {};
 function hpArt(el, k) {   // 絵は SVG を 埋めこむ（フォントの 文字「風情」「Lv UP」「人数」も きれいに）
@@ -2337,41 +2366,56 @@ function hpMulti() { const n = NET.on && NET.room && NET.room.members ? NET.room
 function hpGacha() { const el = $('padGacha'); if (!el) return; el.textContent = typeof GDATA === 'undefined' || !GDATA ? '-' : save.settings.demo ? '∞' : `${gachaLeft()}/${GDATA.dailyLimit}`; }
 function buildPad() {
   const tiles = $('padTiles'); tiles.innerHTML = '';
-  PAD_TILES.forEach(([k, lab], i) => {
-    const t = document.createElement('div'); t.className = 'hp-tile';
-    t.innerHTML = `${hpFrame(k)}<div class="hp-art"></div><div class="hp-label${lab.length >= 5 ? ' long' : ''}"><span data-t="${lab}">${lab}</span></div><span class="alert" style="display:none">!</span>`;
+  padList().forEach(([k, lab], i) => {
+    const t = document.createElement('div'); t.className = 'hp-tile'; t.dataset.k = k;
+    t.innerHTML = `${hpFrame(k)}<div class="hp-art"></div><div class="hp-label${lab.length >= 5 ? ' long' : lab.length === 2 ? ' two' : ''}"><span data-t="${lab}">${lab}</span></div><span class="alert" style="display:none">!</span>`;
     hpArt(t.querySelector('.hp-art'), k);
     t.onmouseenter = () => padSelect(i);
     t.onclick = () => padDecide(i);
     tiles.appendChild(t);
   });
   const sel = document.createElement('div'); sel.className = 'hp-sel'; sel.id = 'padSelFrame';
-  sel.innerHTML = `<svg viewBox="-12 -12 ${HPW + 24} ${HPH + 24}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><polygon points="${hpOcto(HPW, HPH, HPC, -2)}" fill="none" stroke="#1b1612" stroke-width="24" stroke-linejoin="round"/><polygon points="${hpOcto(HPW, HPH, HPC, -2)}" fill="none" stroke="#ffe83a" stroke-width="14" stroke-linejoin="round"/></svg>`;
+  sel.innerHTML = `<svg viewBox="-12 -12 ${HPW + 24} ${HPH + 24}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><polygon points="${hpOcto(HPW, HPH, HPC, -4)}" fill="none" stroke="#ffe92e" stroke-width="16" stroke-linejoin="round"/><polygon points="${hpOcto(HPW, HPH, HPC, -4)}" fill="none" stroke="#fffbd0" stroke-width="5" stroke-linejoin="round"/></svg>`;
   tiles.appendChild(sel);
-  $('padBack').onclick = () => closePad();
+  $('padBack').onclick = () => padSorting ? padSort(false) : closePad();
+  $('padSort').onclick = () => padSort(!padSorting);
 }
 function padPlaceSel() {   // 黄色い 選択枠は ボタンとは べつの 部品（ボタンの 位置・大きさは かえない）
   const t = $('padTiles').children[padSel], f = $('padSelFrame'); if (!t || !f) return;
-  const pad = t.offsetWidth * .04;
+  const pad = t.offsetWidth * .035;
   Object.assign(f.style, { left: (t.offsetLeft - pad) + 'px', top: (t.offsetTop - pad * (t.offsetWidth / t.offsetHeight) * .8) + 'px', width: (t.offsetWidth + pad * 2) + 'px', height: (t.offsetHeight + pad * 2 * (t.offsetWidth / t.offsetHeight) * .8) + 'px' });
 }
-function padDecide(i) {   // 決定：0.12 秒 ちぢんでから ひらく
+function padDecide(i) {   // 決定：0.12 秒 ちぢんでから ひらく（ならびかえ中は 2つ えらんで 入れかえ）
   padSelect(i); Snd.ok(); const t = $('padTiles').children[i];
-  t.classList.add('press'); setTimeout(() => { t.classList.remove('press'); openScreen(PAD_TILES[i][0], true); }, 120);
+  if (padSorting) return padSwap(i);
+  t.classList.add('press'); setTimeout(() => { t.classList.remove('press'); openScreen(padList()[i][0], true); }, 120);
 }
-function padSelect(i) { if (padSel !== i) Snd.move(); padSel = i; [...$('padTiles').children].forEach((t, j) => t.classList.toggle('sel', j === i)); $('padDesc').textContent = PAD_TILES[i][2]; padPlaceSel(); }
+function padSort(on, quiet) {
+  padSorting = on; padPick = -1; if (!on && !quiet) Snd.back();
+  $('padSort').classList.toggle('on', on); $('padSort').querySelector('span').textContent = on ? 'おわる' : 'ならびかえ';
+  [...$('padTiles').querySelectorAll('.pick')].forEach(e => e.classList.remove('pick'));
+  padSelect(padSel);
+}
+function padSwap(i) {
+  const tiles = $('padTiles').children;
+  if (padPick < 0) { padPick = i; tiles[i].classList.add('pick'); return; }
+  if (padPick !== i) { const o = padList().map(t => t[0]); [o[padPick], o[i]] = [o[i], o[padPick]]; save.padOrder = o; writeSave(); buildPad(); padAlerts(); }
+  else tiles[i].classList.remove('pick');
+  padPick = -1; padSelect(i);
+}
+function padSelect(i) { if (padSel !== i) Snd.move(); padSel = i; [...$('padTiles').children].forEach((t, j) => t.classList.toggle('sel', j === i)); $('padDesc').innerHTML = padSorting ? PAD_SORT_DESC : padList()[i][2]; padPlaceSel(); }
 addEventListener('resize', () => { if ($('pad').classList.contains('home')) padPlaceSel(); });
 function padAlerts() {
   // いくせい：朕銭が足りる隊員がいれば「!」
   const canUp = ownedCrew().some(c => chOf(c.key).lv < 99 && save.coins >= lvCost(chOf(c.key).lv));
   const tiles = $('padTiles').children;
-  const ti = (k) => tiles[PAD_TILES.findIndex(t => t[0] === k)];
+  const ti = (k) => [...tiles].find(t => t.dataset.k === k);
   ti('ikusei').querySelector('.alert').style.display = canUp ? '' : 'none';
   ti('gousei').querySelector('.alert').style.display = ownedCrew().some(c => canEvo(c.key)) ? '' : 'none';
   ti('multi').querySelector('.alert').style.display = NET.on ? '' : 'none';
 }
 function updateCoins() { document.querySelectorAll('.coinsTxt').forEach(e => e.textContent = save.settings.demo ? '∞' : fmt(save.coins)); }
-function openPad() { if ($('popLayer')) $('popLayer').style.display = 'none'; state.ui = 'pad'; Snd.menu(); $('pad').classList.add('on', 'home'); hpGacha(); hpMulti(); $('padHome').style.display = 'block'; $('padScreen').style.display = 'none'; S.cur = null; updateCoins(); padAlerts(); padSelect(padSel); }
+function openPad() { if (padSorting) padSort(false, true); if ($('popLayer')) $('popLayer').style.display = 'none'; state.ui = 'pad'; Snd.menu(); $('pad').classList.add('on', 'home'); hpGacha(); hpMulti(); $('padHome').style.display = 'block'; $('padScreen').style.display = 'none'; S.cur = null; updateCoins(); padAlerts(); padSelect(padSel); }
 function closePad(silent) { stopCharge(); pvHide(); S.retTo = null; if (!silent && $('pad').classList.contains('on')) Snd.back(); $('pad').classList.remove('on'); state.ui = null; S.cur = null; stopHold(); writeSave(); }
 
 // ---- 画面の共通の枠 ----
@@ -5603,7 +5647,9 @@ addEventListener('keydown', (e) => {
       if (k === 'Digit1' && S.cur === 'nakama') return;
       return;
     }
+    if ((k === 'Escape' || k === 'KeyM') && padSorting) { padSort(false); return; }
     if (k === 'Escape' || k === 'KeyM') { closePad(); return; }
+    if (k === 'KeyR') { padSort(!padSorting); return; }
     const cols = 4, n = PAD_TILES.length;
     if (k === 'ArrowRight' || k === 'KeyD') padSelect((padSel + 1) % n);
     else if (k === 'ArrowLeft' || k === 'KeyA') padSelect((padSel + n - 1) % n);
