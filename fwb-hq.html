@@ -133,7 +133,7 @@
   #pad.mo .hsub { display:none; }
   #pad.mo .counter { position:absolute; right:calc(34 * var(--u)); top:calc(27 * var(--u)); min-width:calc(168 * var(--u)); height:calc(78 * var(--u)); box-sizing:border-box; margin:0; padding:0 calc(22 * var(--u)) 0 calc(14 * var(--u)); display:flex; align-items:center; gap:0;
     background:linear-gradient(#2a282c, #111); border:calc(4 * var(--u)) solid #fff; border-radius:calc(24 * var(--u)); box-shadow:0 0 0 calc(3 * var(--u)) var(--ink), 0 calc(5 * var(--u)) 0 calc(3 * var(--u)) rgba(120,50,0,.35); color:#fff; font:calc(44 * var(--u))/1 'FWB', sans-serif; }
-  #pad.mo .counter .coin { flex:none; width:calc(50 * var(--u)); height:calc(50 * var(--u)); background:url('img/chingyoku.png') center/contain no-repeat; border:0; border-radius:0; box-shadow:none; }
+  #pad.mo .counter .coin { flex:none; width:calc(50 * var(--u)); height:calc(50 * var(--u)); background:url('img/chingyoku.png?v=c') center/contain no-repeat; border:0; border-radius:0; box-shadow:none; }
   #pad.mo .counter .coin::after { display:none; }
   #pad.mo .counter .coinsTxt { margin-left:auto; padding-left:calc(14 * var(--u)); white-space:nowrap; }
   #pad.mo #scr { position:absolute; inset:0; display:block; }
@@ -196,7 +196,7 @@
   .hsub { font:800 12px monospace; color:var(--crt); opacity:.75; }
   .counter { margin-left:auto; display:flex; gap:8px; align-items:center; padding:4px 14px; border:4px solid var(--ink); border-radius:10px; background:#10150e; color:var(--crt); font:900 24px "Courier New",monospace; box-shadow:0 4px 0 var(--ink); }
   /* 朕玉（お金）の アイコン：img/chingyoku.png（tools/blender/chingyoku_build.py で 3Dの 朕玉から 作る） */
-  .coin { width:26px; height:26px; background:url('img/chingyoku.png') center/contain no-repeat; display:inline-block; vertical-align:-6px; position:relative; filter:drop-shadow(0 1px 0 #0006); }
+  .coin { width:26px; height:26px; background:url('img/chingyoku.png?v=c') center/contain no-repeat; display:inline-block; vertical-align:-6px; position:relative; filter:drop-shadow(0 1px 0 #0006); }
   .x { width:50px; height:50px; border-radius:8px; border:4px solid var(--ink); background:linear-gradient(#b5503d,#7d2a1e); color:#f0e3cf; font-size:24px; font-weight:900; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 0 var(--ink); }
   .ptiles { flex:1; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-content:center; }
   .tile { position:relative; width:calc(25% - 18px); height:178px; border:4px solid var(--ink); border-radius:14px; cursor:pointer; background:linear-gradient(#73786c,#565a51); box-shadow:0 7px 0 var(--ink); display:flex; flex-direction:column; align-items:center; padding-top:10px; transition:transform .12s; }
@@ -840,7 +840,7 @@
         <text x="62" y="74" fill="#8a8a8a" stroke="#2a2418" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Hu-jo Pad</text>
         <text x="58" y="68" fill="#ffffff" stroke="#2a2418" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Hu-jo Pad</text>
       </g></svg></div>
-    <div class="hp-coins"><img src="img/chingyoku.png" alt=""><span class="coinsTxt"></span></div>
+    <div class="hp-coins"><img src="img/chingyoku.png?v=c" alt=""><span class="coinsTxt"></span></div>
     <button class="hp-close" id="padClose" aria-label="とじる"><span>×</span></button>
     <div class="hp-mid">
       <div class="hp-grid" id="padTiles"></div>
@@ -1354,7 +1354,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202cg2';
+const ASSET_V = '20261202cg3';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1745,8 +1745,6 @@ function gachaMachine(cx, cz, y) {
 }
 function attachGachaGlb() {
   const R = glbRes.__gacha, Fx = gachaFx;
-  // てっぺんに うかぶ 朕玉（ゆっくり 上下に ゆれて、左右に ふりむく）
-  if (glbRes.__ching && Fx && !Fx.ching) { const o = glbRes.__ching.instantiateRenderEntity({ castShadows: true }); o.setLocalScale(1.05, 1.05, 1.05); o.setLocalPosition(0, -.52, 0); Fx.coin.addChild(o); Fx.coin.setLocalPosition(0, 4.25, 0); Fx.ching = o; }
   if (!R || !Fx || Fx.model) return;
   const model = R.instantiateRenderEntity({ castShadows: true }); Fx.mach.addChild(model); Fx.model = model;
   const node = (n) => model.findByName(n);
@@ -1988,9 +1986,9 @@ const GLB = {
   shima: { url: 'models/shima.glb?v=' + ASSET_V, scale: 1.0, clips: true, arms: ['fist.R', 'fist.L'], tails: ['tail'] },   // tools/blender/shima_build.py で作る
 };
 const glbRes = {};
-const GACHA_GLB = 'models/gacha_machine.glb', CHING_GLB = 'models/chingyoku.glb';   // 朕玉（お金）：tools/blender/chingyoku_build.py
+const GACHA_GLB = 'models/gacha_machine.glb';
 function loadGlbModels() {
-  return Promise.all(Object.entries({ ...GLB, __gacha: { url: GACHA_GLB + '?v=' + ASSET_V }, __ching: { url: CHING_GLB + '?v=' + ASSET_V } }).map(([k, g]) => new Promise(res => app.assets.loadFromUrl(g.url, 'container', (err, a) => {
+  return Promise.all(Object.entries({ ...GLB, __gacha: { url: GACHA_GLB + '?v=' + ASSET_V } }).map(([k, g]) => new Promise(res => app.assets.loadFromUrl(g.url, 'container', (err, a) => {
     if (err) console.warn('モデルが読めませんでした', g.url, err); else glbRes[k] = a.resource;
     res();
   }))));
@@ -2295,10 +2293,9 @@ app.on('update', (dt) => {
   ambLights.forEach((m, i) => { m.emissiveIntensity = .3 + (Math.sin(time * 9 + i * Math.PI) > 0 ? 2.2 : 0); m.update(); });
   if (HQ_AMB && fl === 0) HQ_AMB.lamps(time * .6, .7);
   if (fl === 1 && Math.floor(time * 20) % 2 === 0) drawMonitor(time * 1000);
-  // 朕玉ガシャ：炉の火がゆらぎ、てっぺんの 朕玉が うかんで ゆれる
+  // 朕玉ガシャ：炉の火がゆらぎ、中の カプセルが 回る
   if (fl === 2 && gachaFx) {
     if (gachaFx.inner && !(GA && GA.on)) gachaFx.inner.setLocalEulerAngles(0, time * 12, 0);   // 中の カプセルが ゆっくり 回る
-    if (gachaFx.ching) { gachaFx.coin.setLocalPosition(0, 4.25 + Math.sin(time * 1.8) * .08, 0); gachaFx.coin.setLocalEulerAngles(0, Math.sin(time * .9) * 35, Math.sin(time * 1.3) * 4); }   // てっぺんの 朕玉
     gachaFx.glow.emissiveIntensity = .6 + Math.sin(time * 6) * .15 + Math.sin(time * 13.7) * .08; gachaFx.glow.update();
     gachaFx.ember.emissiveIntensity = 1 + Math.sin(time * 4.3) * .4; gachaFx.ember.update();
   }

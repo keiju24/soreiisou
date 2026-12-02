@@ -1,5 +1,5 @@
-# 朕玉（ちんぎょく）：ゲームの お金。もらった 設計図（models/src/chingyoku_sheet.png）の「A：ねそべり型」
-#   オレンジの 玉・金の うずまき模様（前・左右・うしろ）・左右の 金の 雲の つの・前の 金の かざりと 赤い 宝石
+# 朕玉（ちんぎょく）：ゲームの お金。もらった 設計図（models/src/chingyoku_sheet.png）の「C：まるまき型」
+#   オレンジの 玉・金の うずまき模様（前・左右・うしろ）・左右の 金の まるまき つの（C）・前の 金の かざりと 赤い 宝石
 #   使い方：python3 tools/blender/chingyoku_build.py models/chingyoku.glb [img/chingyoku.png]
 #     2つめを わたすと、アイコン用の 絵（すきとおった 背景）も 書き出す
 #   Blender の 向き：前 ＝ −Y、上 ＝ +Z。玉の 半径 0.5、下の はし が z=0
@@ -87,16 +87,20 @@ for s in (1, -1):
     motif(s * 62, -12, .13, [(sx + s * .08, sy - .03), (sx + s * .19, sy - .05)], f'pat_side{s}', s)   # 左右：うずから 外へ のびる しっぽ
     motif(s * 128, -10, .13, [(sx + s * .09, sy)], f'pat_back{s}', s)
 
-# ---- 左右の 金の 雲の つの（ねそべり型：横に ねそべって、外へ くるっと まく）----
-for s in (1, -1):
-    base = Vector((s * .36, .02, CZ + .36))
-    sphere(f'horn_puff_a{s}', M_GOLD, base + Vector((s * .05, 0, .02)), .16, (1.1, .9, .85))
-    sphere(f'horn_puff_b{s}', M_GOLD, base + Vector((s * .2, -.02, -.04)), .14, (1, .9, .9))
-    sphere(f'horn_puff_c{s}', M_GOLD, base + Vector((-s * .1, .04, .06)), .11, (1, .9, .85))
-    # くるっと まいた うず（前を むいた 面で）
-    cpts = [Vector((base.x + s * (.17 + x), base.y - .13, base.z + .02 + y)) for x, y in spiral(1.25, .015, .12, 60, start=math.pi, cw=s)]
-    tube(f'horn_curl{s}', M_GOLD, cpts, .04, taper=lambda t: .55 + .45 * t)
-    sphere(f'horn_curl_end{s}', M_GOLD, cpts[-1], .045)
+# ---- 左右の 金の つの（C：まるまき型。太い つのが 外へ ぐるぐると 大きく まく）----
+for s_ in (1, -1):
+    base = Vector((s_ * .27, .0, CZ + .40))              # 玉に ささる ところ
+    cen = Vector((s_ * .47, -.03, CZ + .44))             # うずの まんなか
+    d0 = base - cen; th0 = math.atan2(d0.z, d0.x); r0 = math.hypot(d0.x, d0.z)
+    n, turns = 90, 1.55
+    pts = []
+    for i in range(n + 1):
+        t = i / n; th = th0 - s_ * turns * math.tau * t; r = r0 * (1 - t) ** 1.15 + .015
+        pts.append(Vector((cen.x + math.cos(th) * r, cen.y - .07 * t, cen.z + math.sin(th) * r)))
+    pts.insert(0, base + (base - cen).normalized() * -.0 + Vector((0, 0, -.06)))   # 根もと（玉に うまる）
+    tube(f'horn{s_}', M_GOLD, pts, .085, taper=lambda t: 1.0 - .68 * t)
+    sphere(f'horn_tip{s_}', M_GOLD, pts[-1], .03)
+    sphere(f'horn_root{s_}', M_GOLD2, base + Vector((0, 0, -.02)), .1, (1.1, 1, .55))
 
 # ---- 前の 金の かざり（玉の 上を まわる 帯と とげ）と 赤い 宝石 ----
 band = [on_ball(a, 52, 0, 0, .012) for a in range(-62, 63, 4)]
