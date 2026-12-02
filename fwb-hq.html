@@ -298,6 +298,111 @@
   .cell .n { position:absolute; right:8px; bottom:6px; font:900 15px monospace; background:#1d1b19; color:#e6dcc0; padding:0 4px; border-radius:3px; }
   .cell .r { position:absolute; left:8px; top:6px; font:900 11px sans-serif; background:#1d1b19; color:#dcbc55; padding:0 4px; border-radius:3px; }
   .setslot { width:66px; height:66px; border:3px solid var(--ink); border-radius:10px; background:#77796c; display:grid; place-items:center; cursor:pointer; color:#d8cfb0; font-weight:900; }
+  /* ---- 風情大辞典（見開きの本）：ずかんの 1ばんめ。1280×720 で 作って 画面に あわせて 拡大・縮小 ---- */
+  #dex { position:fixed; inset:0; z-index:8; overflow:hidden; color:#fff6e0; font-family:'FWB', sans-serif;
+    background:radial-gradient(ellipse at 50% 30%, #1f2d68 0%, #121c46 55%, #0a1030 100%); }
+  #dex::before { content:''; position:absolute; inset:0; opacity:.10; pointer-events:none;
+    background:radial-gradient(circle at 50% 100%, transparent 0 14px, #8fa6ff 15px 17px, transparent 18px 24px, #8fa6ff 25px 27px, transparent 28px) 0 0/40px 20px; }
+  #dex .stg { position:absolute; left:50%; top:50%; width:1280px; height:720px; transform:translate(-50%,-50%) scale(var(--s,1)); }
+  #dex .top { position:absolute; left:0; right:0; top:0; height:62px; display:flex; align-items:center; justify-content:center; gap:22px; }
+  #dex .top .game { position:absolute; left:22px; top:14px; display:flex; align-items:center; gap:8px; font-size:20px; color:#fff; -webkit-text-stroke:5px #241a3c; paint-order:stroke fill; }
+  #dex .top .game i { width:34px; height:34px; display:grid; place-items:center; font-style:normal; font-size:20px; border-radius:50%; background:radial-gradient(#ffe68a,#e8a21e); color:#5a2a08; -webkit-text-stroke:0; border:3px solid #241a3c; }
+  #dex .top h1 { margin:0; font-weight:normal; font-size:42px; letter-spacing:.12em; color:#fff; -webkit-text-stroke:7px #3a2208; paint-order:stroke fill; text-shadow:0 3px 0 #3a2208; }
+  #dex .top svg { width:96px; height:34px; }
+  #dex .pane { position:absolute; top:70px; height:636px; border-radius:16px; border:3px solid #e6b54a; box-shadow:inset 0 0 0 3px #0b1230, inset 0 0 0 5px #9a6a1c55, 0 6px 18px #0008; background:linear-gradient(#17225a,#0e1640); }
+  /* 左：本の絵と 数 */
+  #dex .side { left:12px; width:178px; display:flex; flex-direction:column; align-items:center; padding:16px 10px; box-sizing:border-box; gap:10px; }
+  #dex .side .books { width:150px; height:250px; }
+  #dex .side .cap { font-family:'FWBMaru', sans-serif; font-size:13px; line-height:1.6; text-align:center; color:#d9d2ff; }
+  #dex .cnt { width:100%; display:flex; flex-direction:column; gap:6px; margin-top:auto; }
+  #dex .cnt div { display:flex; align-items:center; gap:8px; font-size:15px; padding:5px 8px; border-radius:10px; background:#0a1132; border:2px solid #2c3a7a; }
+  #dex .cnt b { margin-left:auto; font-weight:normal; font-size:18px; color:#ffe27a; }
+  #dex .cnt .dot { width:22px; height:22px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:9px; }
+  /* まんなか：本 */
+  #dex .main { left:200px; width:668px; padding:12px 14px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; }
+  #dex .bar { position:relative; height:50px; border-radius:10px; display:flex; align-items:center; padding:0 14px; gap:12px;
+    background:linear-gradient(#ffe27a,#ffc928 55%,#f2a81a); border:3px solid #7a4a0e; box-shadow:inset 0 2px 0 #fff6c0; color:#3a2208; }
+  #dex .bar h2 { margin:0; font-weight:normal; font-size:30px; letter-spacing:.04em; }
+  #dex .bar ruby rt { font-size:10px; letter-spacing:.1em; }
+  #dex .bar .reg { margin-left:auto; display:flex; align-items:baseline; gap:12px; padding:2px 16px; border-radius:20px; background:#fff8dc; border:2px solid #c98a1c; font-size:16px; }
+  #dex .bar .reg b { font-weight:normal; font-size:26px; letter-spacing:.04em; }
+  #dex .binder { position:relative; flex:1; border-radius:16px; padding:14px 32px; box-sizing:border-box;
+    background:linear-gradient(#a8541c,#7a3410); border:3px solid #3a1806; box-shadow:inset 0 0 0 3px #d98a3c66, 0 4px 0 #3a1806; display:flex; gap:22px; }
+  #dex .page { position:relative; flex:1; min-width:0; border-radius:10px; padding:12px 8px 8px; box-sizing:border-box;
+    background:radial-gradient(ellipse at 50% 0%, #46386a, #2f2550 70%, #261d42); box-shadow:inset 0 0 0 2px #1a1230, inset 0 0 22px #0008;
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:4px 4px; }
+  #dex .page.l { border-top-right-radius:4px; border-bottom-right-radius:4px; }
+  #dex .page.r { border-top-left-radius:4px; border-bottom-left-radius:4px; }
+  #dex .rings { position:absolute; left:50%; top:14px; bottom:14px; width:30px; transform:translateX(-50%); display:flex; flex-direction:column; justify-content:space-around; pointer-events:none; }
+  #dex .rings i { display:block; height:14px; border-radius:8px; background:linear-gradient(#f4f4f8,#9a9cab 55%,#dadbe4); border:2px solid #2a2a38; box-shadow:0 2px 0 #0006; }
+  #dex .arw { position:absolute; top:50%; width:30px; height:56px; transform:translateY(-50%); cursor:pointer; display:grid; place-items:center; }
+  #dex .arw svg { width:26px; height:46px; }
+  #dex .arw.off { opacity:.2; pointer-events:none; }
+  #dex .arw.lf { left:2px; } #dex .arw.rt { right:2px; }
+  #dex .slot { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer; }
+  #dex .slot .c { position:relative; width:58px; height:58px; border-radius:50%; overflow:hidden; display:grid; place-items:center; box-sizing:border-box;
+    border:3px solid #a49cc4; background:radial-gradient(circle at 40% 30%, #3e3360, #221a3a); box-shadow:0 3px 0 #120c22, inset 0 2px 4px #0008; }
+  #dex .slot .c img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 28%; }
+  #dex .slot .c em { font-style:normal; font-size:19px; color:#e9e4ff; letter-spacing:.02em; }
+  #dex .slot .no { font-size:11px; color:#e9e4ff; letter-spacing:.04em; height:13px; }
+  #dex .slot.st2 .c { border-color:var(--tc); background:radial-gradient(circle at 45% 35%, #fff 0, var(--tc) 85%); }
+  #dex .slot.st1 .c { border-color:#8b88a0; background:radial-gradient(circle at 45% 35%, #b8b6c4, #6c6a7c); }
+  #dex .slot.st1 .c img { filter:grayscale(1) brightness(.62) contrast(1.2); }
+  #dex .slot.none { pointer-events:none; } #dex .slot.none .c { opacity:.28; border-style:dashed; }
+  #dex .slot.on .c { border-color:#ffd23c; box-shadow:0 0 0 3px #7a4a0e, 0 0 18px 6px #ffd23caa; animation:dexGlow 1.2s ease-in-out infinite alternate; }
+  #dex .slot.on .no { color:#ffe27a; }
+  @keyframes dexGlow { to { box-shadow:0 0 0 3px #7a4a0e, 0 0 26px 10px #ffd23c66; } }
+  #dex .btns { display:flex; gap:10px; height:54px; }
+  #dex .btn2.a { flex:1.25; }
+  #dex .btn2 { flex:1; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:30px; font-family:'FWB', sans-serif; font-size:21px; white-space:nowrap; cursor:pointer;
+    border:3px solid #241a3c; box-shadow:inset 0 3px 0 #fff8, 0 4px 0 #241a3c; color:#241a3c; padding:0; }
+  #dex .btn2:active { transform:translateY(2px); box-shadow:inset 0 3px 0 #fff8, 0 2px 0 #241a3c; }
+  #dex .btn2 kbd { font:900 11px monospace; min-width:28px; height:26px; padding:0 6px; box-sizing:border-box; display:grid; place-items:center; border-radius:13px; background:#241a3c; color:#fff; }
+  #dex .btn2.b { background:linear-gradient(#e4d6ff,#b49ef0); } #dex .btn2.y { background:linear-gradient(#fffaf0,#e8dcc0); }
+  #dex .btn2.x { background:linear-gradient(#d6ecff,#86bdf6); } #dex .btn2.a { background:linear-gradient(#fff2a8,#ffc928); }
+  /* 右：くわしい せつめい */
+  #dex .info { left:878px; width:390px; padding:12px; box-sizing:border-box; display:flex; flex-direction:column; }
+  .dxcard { flex:1; display:flex; flex-direction:column; border-radius:12px; overflow:hidden; border:3px solid #7a4a0e; background:#fff8e6; color:#2b2142; }
+  .dxcard .hd { display:flex; align-items:center; gap:8px; padding:6px 12px; background:linear-gradient(#ffe27a,#ffc928 60%,#f2a81a); border-bottom:3px solid #7a4a0e; }
+  .dxcard .hd .el { width:30px; height:30px; flex:none; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:15px; border:2px solid #3a2208; }
+  .dxcard .hd .nm { font-size:22px; color:#3a2208; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dxcard .hd .nm small { font-size:16px; margin-right:8px; }
+  .dxcard .hd .rk { margin-left:auto; flex:none; display:flex; align-items:center; gap:4px; padding:0 4px 0 10px; border-radius:16px; background:#fff8dc; border:2px solid #c98a1c; font-size:13px; color:#3a2208; }
+  .dxcard .hd .rk b { font-weight:normal; font-size:26px; line-height:1.1; color:#e0338a; -webkit-text-stroke:5px #fff; paint-order:stroke fill; filter:drop-shadow(0 1px 0 #3a2208); }
+  .dxcard .art { position:relative; height:250px; flex:none; display:grid; place-items:end center; overflow:hidden;
+    background:radial-gradient(circle at 50% 70%, #ffffffcc 0 30%, transparent 62%), linear-gradient(#bfe2ff,#6fb2f0); }
+  .dxcard .art::before { content:''; position:absolute; inset:0; opacity:.25; background:radial-gradient(circle at 50% 100%, transparent 0 14px, #fff 15px 17px, transparent 18px 24px, #fff 25px 27px, transparent 28px) 0 0/40px 20px; }
+  .dxcard .art img { position:relative; height:236px; filter:drop-shadow(0 6px 0 #0003); }
+  .dxcard .art.st1 img { filter:grayscale(1) brightness(.55) contrast(1.2); }
+  .dxcard .art.st0 { background:linear-gradient(#3e3360,#221a3a); }
+  .dxcard .art .q { position:absolute; inset:0; display:grid; place-items:center; font-size:110px; color:#ffffff30; }
+  .dxcard .art .tags { position:absolute; left:8px; top:8px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+  .dxcard .art .tags span { font-size:13px; color:#fff; padding:2px 10px; border-radius:12px; border:2px solid #fff; box-shadow:0 2px 0 #0004; }
+  .dxcard .txt { position:relative; flex:1; margin:16px 10px 0; padding:22px 14px 10px; border-radius:12px; background:#fff; border:2px solid #cfc3a0; box-shadow:0 3px 0 #0001; min-height:0; }
+  .dxcard .txt .lb { position:absolute; left:12px; top:-12px; padding:2px 12px; border-radius:12px; background:#2b2142; color:#fff; font-size:13px; }
+  .dxcard .txt p { margin:0; font-family:'FWBMaru', sans-serif; font-size:16px; line-height:1.75; }
+  .dxcard .txt dl { margin:0; display:grid; grid-template-columns:64px 1fr; gap:6px 8px; font-family:'FWBMaru', sans-serif; font-size:14px; align-items:center; }
+  .dxcard .txt dt { font-family:'FWB', sans-serif; font-size:13px; color:#7a6a9a; }
+  .dxcard .txt dd { margin:0; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .dxcard .txt dd small { color:#7a6a9a; font-size:12px; }
+  .dxcard .ft { display:flex; justify-content:flex-end; padding:8px 10px; }
+  .dxcard .pg { display:flex; align-items:center; gap:10px; padding:3px 6px; border-radius:18px; background:#fff; border:2px solid #9ab8e0; font-size:18px; color:#2b2142; }
+  .dxcard .pg kbd { font:900 12px monospace; width:26px; height:24px; display:grid; place-items:center; border-radius:6px; background:#3f7fe0; color:#fff; cursor:pointer; }
+  .dxcard .pg kbd.off { background:#b8c4d8; }
+  /* かんさつ・けんさく（本の上に 重ねる） */
+  #dex .veil { position:absolute; inset:0; background:#060a20cc; display:grid; place-items:center; }
+  #dex .obs { width:760px; height:600px; display:flex; }
+  #dex .obs .dxcard .art { height:340px; } #dex .obs .dxcard .art img { height:326px; }
+  #dex .obs .dxcard .hd .nm { font-size:28px; }
+  #dex .find { width:560px; padding:18px; border-radius:16px; border:3px solid #e6b54a; background:linear-gradient(#17225a,#0e1640); display:flex; flex-direction:column; gap:12px; }
+  #dex .find h3 { margin:0; font-weight:normal; font-size:24px; }
+  #dex .find input { font:20px 'FWBMaru', sans-serif; padding:8px 14px; border-radius:10px; border:3px solid #241a3c; background:#fff8e6; color:#241a3c; outline:none; }
+  #dex .find input:focus { border-color:#ffc928; }
+  #dex .find .res { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; max-height:300px; overflow:auto; }
+  #dex .find .res button { display:flex; align-items:center; gap:10px; padding:6px 10px; border-radius:12px; border:2px solid #2c3a7a; background:#0a1132; color:#fff6e0; font:16px 'FWB', sans-serif; cursor:pointer; text-align:left; }
+  #dex .find .res button:hover, #dex .find .res button.on { border-color:#ffc928; }
+  #dex .find .res img { width:34px; height:34px; border-radius:50%; object-fit:cover; object-position:50% 10%; background:#3e3360; }
+  #dex .find .hint { font-family:'FWBMaru', sans-serif; font-size:13px; color:#b9b4dc; }
   /* ずかん */
   .photo { position:relative; border:4px solid var(--ink); background:#16210f; height:170px; transform:rotate(-1.5deg); box-shadow:0 4px 0 var(--ink); display:grid; place-items:center; color:#2f6b2a; font:900 70px sans-serif; overflow:visible; }
   .photo img { max-width:92%; max-height:92%; }
@@ -1128,7 +1233,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202i';
+const ASSET_V = '20261202dx1';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2403,7 +2508,7 @@ function openPad() { if (padSorting) padSort(false, true); if ($('popLayer')) $(
 function closePad(silent) { stopCharge(); pvHide(); S.retTo = null; if (!silent && $('pad').classList.contains('on')) Snd.back(); $('pad').classList.remove('on'); state.ui = null; S.cur = null; stopHold(); writeSave(); }
 
 // ---- 画面の共通の枠 ----
-const S = { cur: null, fromPad: false, nk: { slot: 0, pick: null, filter: 'all' }, ik: { key: null }, sb: { key: null, pick: null }, mo: { tab: 0, sel: 0 }, zk: { tab: 0, sel: 0 }, mu: { mode: 'search', quest: 0, cmt: 0, open: 'pub', code: '' }, ws: { tab: 0, type: 'tongs', pick: null }, qs: { sel: 0 }, st: { row: 0 } };
+const S = { cur: null, fromPad: false, nk: { slot: 0, pick: null, filter: 'all' }, ik: { key: null }, sb: { key: null, pick: null }, mo: { tab: 0, sel: 0 }, zk: { tab: 0, sel: 0, dsel: 0, pg: 0, pop: null, q: '' }, mu: { mode: 'search', quest: 0, cmt: 0, open: 'pub', code: '' }, ws: { tab: 0, type: 'tongs', pick: null }, qs: { sel: 0 }, st: { row: 0 } };
 const SCREENS = {};
 function openScreen(name, fromPad) {
   S.retTo = null; S.pvKey = null; S.nk.mode = 'circle'; S.nk.pop = null; S.ik.pop = null; S.qs.pop = null;
@@ -2956,7 +3061,7 @@ const medalImg = (key, size, opt) => `<img class="medal" style="width:${size}px;
 
 SCREENS.zukan = () => {
   const Z = S.zk;
-  if (Z.tab === 0) return medalScreen();
+  if (Z.tab === 0) return dexScreen();
   const tab = Z.tab - 1;   // 1 ブスイ・2 ボス・3 装備
   const list = tab === 0 ? ENEMIES : tab === 1 ? BOSSES : Object.keys(EQUIPS);
   Z.sel = Math.min(Z.sel, list.length - 1);
@@ -2991,32 +3096,169 @@ SCREENS.zukan = () => {
   };
 };
 Object.assign(ACT, { zkTab(i) { S.zk.tab = +i; S.zk.sel = 0; Snd.move(); renderScreen(); }, zkSel(i) { S.zk.sel = +i; Snd.move(); renderScreen(); } });
-const ZK_TABS = ['メダル', 'ブスイ', 'ボス', '装備'];
-// ---- 隊員メダル（大事典ふう：左にメダルの一覧、右にくわしい説明）----
-function medalScreen() {
-  const Z = S.zk; Z.sel = Math.min(Z.sel, CREW.length - 1);
-  const c = CREW[Z.sel], k = c.key, own = owned(k), ev = isEvo(k), M2 = MEDAL[k], T = TRIBES[M2.t], E = ELEMS[M2.e];
-  const count = ownedCrew().length;
-  const grid = CREW.map((x, i) => { const o = owned(x.key); return `<div class="mcell ${i === Z.sel ? 'on' : ''} ${o ? '' : 'unk'}" data-act="zkSel:${i}">${medalImg(x.key, 74, { evo: isEvo(x.key), lock: !o })}<span class="no">No.${String(i + 1).padStart(3, '0')}</span><b>${o ? esc(cname(x.key)) : '？？？'}</b></div>`; }).join('');
-  const right = own ? `<div class="mhead">${medalImg(k, 180, { evo: ev })}<div>
-        <div class="mno">No.${String(Z.sel + 1).padStart(3, '0')}${ev ? '<span class="evtag">進化</span>' : ''}</div><div class="h3" style="margin:2px 0 6px">${esc(cname(k))}</div>
-        <div class="mtags"><span style="background:${T.col}">${T.name}</span><span style="background:${E.col}">${E.name}属性</span><span style="background:${ROLE[c.role][1]}">${ROLE[c.role][0]}</span><span class="st">${'★'.repeat(CREW_RARE[k] + (ev ? 1 : 0))}</span></div>
-        <div class="small" style="margin-top:6px">${T.name}：${T.desc}</div></div></div>
-      <p class="mdesc">${esc(M2.desc)}</p>
-      <div class="card dark" style="padding:8px 12px"><span class="lbl">わざ</span><div class="mmoves">${c.moves.map((m, i) => `<div>${icSk(i, c.role, 26)}<small>${MOVE_TYPES[i]}</small><b>${esc(mvName(k, i))}</b></div>`).join('')}</div></div>
-      <div class="mono">Lv${chOf(k).lv}${ev ? '' : `　／　進化すると「${esc(EVO[k].name)}」に`}</div>`
-    : `<div class="mhead">${medalImg(k, 180, { lock: true })}<div><div class="mno">No.${String(Z.sel + 1).padStart(3, '0')}</div><div class="h3">？？？</div>
-        <div class="mtags"><span style="background:#6a6452">種族 ？？？</span><span style="background:#6a6452">？属性</span><span class="st">${'★'.repeat(CREW_RARE[k])}</span></div></div></div>
-      <p class="mdesc">まだ仲間になっていない隊員です。屋上の朕銭ガシャで仲間になると、メダルがもらえます。</p>`;
-  return {
-    title: '風情大辞典', sub: 'MEDALS / 隊員メダル大事典', cols: '1fr 1.15fr',
-    html: `<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:0">
-        <div style="display:flex;gap:6px;align-items:center">${ZK_TABS.map((t, i) => `<button class="pill ${Z.tab === i ? 'on' : ''}" data-act="zkTab:${i}">${t}</button>`).join('')}<span style="margin-left:auto;font-weight:900">メダル ${count} / ${CREW.length}</span></div>
-        <div class="mgrid">${grid}</div></div>
-      <div class="card mbook" style="padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0">${right}</div>`,
-    desc: '仲間になった隊員のメダルが集まります。種族と属性、わざを調べられます',
-    foot: '',
+const ZK_TABS = ['大辞典', 'ブスイ', 'ボス', '装備'];
+// =====================================================================
+//  風情大辞典（見開きの本）：隊員を 番号順に ならべる。見開き 1まいに 32 わく（左 16・右 16）
+//   入手済み（仲間にした）＝絵と色　／　発見のみ（出会ったが まだ仲間でない）＝灰色　／　未発見＝番号だけ
+//   ← → ↑ ↓ えらぶ（はしで 次の 見開きへ）・Q / E せつめいの ページ・Enter かんさつ・F けんさく・Tab きりかえ・Esc もどる
+// =====================================================================
+const DEX_PER = 32, DEX_HALF = 16;
+const DEX_RANK = ['', 'C', 'B', 'A', 'S'];
+const DEX_ALL = /[?&]debug\b/.test(location.search) && /[?&]dexall\b/.test(location.search);   // デバッグ：?debug&dexall で 全隊員を ならべて 見た目を ためす
+const dexList = () => DEX_ALL ? ALL_CREW.filter(c => MEDAL[c.key]) : CREW;   // 大辞典の 番号順（隊員が ふえたら この順で ならぶ）
+const dexState = (k) => owned(k) ? 2 : save.seen['c_' + k] ? 1 : 0;
+function dexSeen(k) { if (!dexList().some(c => c.key === k) || save.seen['c_' + k]) return; save.seen['c_' + k] = 1; dirty(); }   // 出会った（本部で ほかの 隊員を 見た など）
+const dexNo = (i) => String(i + 1).padStart(3, '0');
+const dexKana = (t) => String(t).toLowerCase().replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+const DEX_CLOUD = (flip) => `<svg viewBox="0 0 96 34" style="${flip ? 'transform:scaleX(-1)' : ''}"><g fill="#fff" stroke="#3a2208" stroke-width="3" stroke-linejoin="round">
+  <path d="M6 27 H84 a9 9 0 0 0 -4 -16 a12 12 0 0 0 -22 -5 a10 10 0 0 0 -19 5 a8 8 0 0 0 -13 8 a7 7 0 0 0 -20 8 z"/></g>
+  <g fill="none" stroke="#3a2208" stroke-width="2.4" stroke-linecap="round"><path d="M48 20 a5 5 0 1 1 6 -6 a2.6 2.6 0 1 1 -3 3"/><path d="M72 21 a4 4 0 1 1 5 -5"/></g></svg>`;
+const DEX_ARW = (d) => `<svg viewBox="0 0 26 46"><path d="${d > 0 ? 'M6 5 L21 23 L6 41' : 'M20 5 L5 23 L20 41'}" fill="none" stroke="#3a2208" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d > 0 ? 'M6 5 L21 23 L6 41' : 'M20 5 L5 23 L20 41'}" fill="none" stroke="#ffd23c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// 左の 本の絵（とじた 大辞典と、ひらいた ページ）
+const DEX_BOOKS = `<svg class="books" viewBox="0 0 150 250">
+  <g transform="rotate(-9 75 80)">
+    <rect x="36" y="20" width="92" height="122" rx="7" fill="#4a0c10"/><rect x="31" y="15" width="90" height="122" rx="6" fill="#f3e6c4"/>
+    <path d="M33 22 h86 M33 128 h86" stroke="#d8c89a" stroke-width="2"/>
+    <rect x="22" y="10" width="92" height="124" rx="7" fill="#b3262c" stroke="#3a0a0a" stroke-width="3"/>
+    <rect x="30" y="18" width="76" height="108" rx="4" fill="none" stroke="#e6b54a" stroke-width="2.5"/>
+    <path d="M30 30 l12 -12 M106 30 l-12 -12 M30 114 l12 12 M106 114 l-12 12" stroke="#e6b54a" stroke-width="2.5"/>
+    <circle cx="68" cy="72" r="24" fill="#8a1a1f" stroke="#e6b54a" stroke-width="3"/>
+    <circle cx="68" cy="72" r="18" fill="none" stroke="#e6b54a" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="68" y="82" font-size="28" text-anchor="middle" fill="#ffe27a" font-family="FWB, sans-serif">風</text>
+    ${[[44, 40], [92, 40], [44, 104], [92, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#ffe27a" stroke="#3a0a0a" stroke-width="1.5"/>`).join('')}
+  </g>
+  <g transform="translate(8 168)">
+    <path d="M67 8 Q36 -2 4 6 L2 70 Q34 62 67 72 Z" fill="#3b2f5c" stroke="#e6b54a" stroke-width="2.5"/>
+    <path d="M67 8 Q98 -2 130 6 L132 70 Q100 62 67 72 Z" fill="#3b2f5c" stroke="#e6b54a" stroke-width="2.5"/>
+    <path d="M2 70 Q34 62 67 72 Q100 62 132 70 L132 76 Q100 68 67 78 Q34 68 2 76 Z" fill="#8a1a1f"/>
+    ${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => `<circle cx="${14 + c * 14}" cy="${20 + r * 17}" r="5.5" fill="${(r + c) % 3 ? '#a49cc4' : '#f08ad0'}"/><circle cx="${78 + c * 14}" cy="${20 + r * 17}" r="5.5" fill="${(r * 2 + c) % 4 ? '#a49cc4' : '#7fd3ff'}"/>`).join('')).join('')}
+  </g></svg>`;
+// 右の カード（かんさつでも 大きくして 使う）
+function dexCard(i) {
+  const Z = S.zk, c = dexList()[i]; if (!c) return '<div class="dxcard"></div>';
+  const k = c.key, st = dexState(k), M2 = MEDAL[k], T = TRIBES[M2.t], E = ELEMS[M2.e], ev = st === 2 && isEvo(k);
+  const pages = st === 2 ? 2 : 1, pg = Math.max(0, Math.min(Z.pg, pages - 1));
+  const name = st ? esc(st === 2 ? cname(k) : c.name) : '？？？';
+  const rank = st ? DEX_RANK[Math.min(4, CREW_RARE[k] + (ev ? 1 : 0))] : '？';
+  const hd = `<div class="hd"><span class="el" style="background:${st ? E.col : '#6a6480'}">${st ? E.name : '？'}</span><span class="nm"><small>No.${dexNo(i)}</small>${name}</span><span class="rk">ランク<b>${rank}</b></span></div>`;
+  const tags = st === 2 ? `<div class="tags"><span style="background:${T.col}">${T.name}</span><span style="background:${ROLE[c.role][1]}">${ROLE[c.role][0]}</span>${ev ? '<span style="background:#c99a28">進化</span>' : ''}</div>` : '';
+  const art = `<div class="art st${st}">${st ? `<img src="${F[c.img].src}" alt="">` : '<span class="q">？</span>'}${tags}</div>`;
+  let txt;
+  if (st === 0) txt = `<span class="lb">せつめい</span><p>まだ 出会っていない 隊員です。どこかで 出会うと、名前と すがたが 記録されます。</p>`;
+  else if (st === 1) txt = `<span class="lb">せつめい</span><p>出会ったことは あるけれど、まだ 仲間に なっていない 隊員です。屋上の 朕銭ガシャで 仲間に なると、くわしい せつめいが 読めます。</p>`;
+  else if (pg === 0) txt = `<span class="lb">せつめい</span><p>${esc(M2.desc)}</p>`;
+  else txt = `<span class="lb">プロフィール</span><dl>
+      <dt>種族</dt><dd>${T.name}<small>${T.desc}</small></dd>
+      <dt>属性</dt><dd>${E.name}属性</dd>
+      <dt>役割</dt><dd>${ROLE[c.role][0]}</dd>
+      <dt>レベル</dt><dd>Lv${chOf(k).lv}<small>${ev ? '進化ずみ' : '進化すると「' + esc(EVO[k].name) + '」に'}</small></dd>
+      <dt>わざ</dt><dd style="display:grid;grid-template-columns:1fr 1fr;gap:4px 8px">${c.moves.map((m, j) => `<span style="display:flex;align-items:center;gap:4px">${icSk(j, c.role, 22)}${esc(mvName(k, j))}</span>`).join('')}</dd></dl>`;
+  const ft = `<div class="ft"><span class="pg"><kbd class="${pg > 0 ? '' : 'off'}" data-dx="pg:-1">Q</kbd>${pg + 1} / ${pages}<kbd class="${pg < pages - 1 ? '' : 'off'}" data-dx="pg:1">E</kbd></span></div>`;
+  return `<div class="dxcard">${hd}${art}<div class="txt">${txt}</div>${ft}</div>`;
+}
+function dexFind(q) {
+  const L = dexList(); q = String(q || '').trim(); if (!q) return [];
+  if (/^[0-9０-９]+$/.test(q)) { const n = +q.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xfee0)) - 1; return n >= 0 && n < L.length ? [n] : []; }
+  const kq = dexKana(q);
+  return L.map((c, i) => i).filter(i => dexState(L[i].key) && dexKana(L[i].name + ' ' + cname(L[i].key)).includes(kq));
+}
+const dexResHtml = (q) => { const r = dexFind(q), L = dexList(); return r.length ? r.slice(0, 12).map((i, n) => { const c = L[i], st = dexState(c.key);
+  return `<button class="${n ? '' : 'on'}" data-dx="jump:${i}">${st ? `<img src="${F[c.img].src}" alt="">` : '<img alt="">'}<span>No.${dexNo(i)}　${st ? esc(st === 2 ? cname(c.key) : c.name) : '？？？'}</span></button>`; }).join('')
+  : `<div class="hint" style="grid-column:1/-1">${q.trim() ? '見つかりませんでした' : ''}</div>`; };
+function dexScreen() {
+  const Z = S.zk, L = dexList(), N = L.length;
+  Z.dsel = Math.max(0, Math.min(Z.dsel || 0, N - 1)); Z.pg = Z.pg || 0;
+  const spreads = Math.max(1, Math.ceil(N / DEX_PER)), sp = Math.floor(Z.dsel / DEX_PER), base = sp * DEX_PER;
+  const slot = (i) => {
+    if (i >= N) return '<div class="slot none"><div class="c"></div><span class="no"></span></div>';
+    const c = L[i], st = dexState(c.key), T = TRIBES[MEDAL[c.key].t];
+    return `<div class="slot st${st} ${i === Z.dsel ? 'on' : ''}" style="--tc:${T.col}" data-dx="sel:${i}"><div class="c">${st ? `<img src="${F[c.img].src}" alt="">` : `<em>${dexNo(i)}</em>`}</div><span class="no">${st ? 'No.' + dexNo(i) : ''}</span></div>`;
   };
+  const page = (o) => Array.from({ length: DEX_HALF }, (_, j) => slot(base + o + j)).join('');
+  const own = L.filter(c => dexState(c.key) === 2).length, seen = L.filter(c => dexState(c.key) === 1).length;
+  const pop = Z.pop === 'obs' ? `<div class="veil" data-dx="close"><div class="obs">${dexCard(Z.dsel)}</div></div>`
+    : Z.pop === 'find' ? `<div class="veil" data-dx="close"><div class="find" data-dx="stop"><h3>けんさく</h3><input id="dxFind" maxlength="12" autocomplete="off" placeholder="名前か 番号" value="${esc(Z.q || '')}">
+        <div class="res" id="dxRes">${dexResHtml(Z.q)}</div><div class="hint">名前の 一部か、番号（1 や 001）で さがせます。まだ 出会っていない 隊員は 番号で さがせます。Enter で えらぶ・Esc で とじる</div></div></div>` : '';
+  return {
+    title: '風情大辞典', sub: '', cols: '1fr',
+    html: `<div id="dex"><div class="stg">
+      <div class="top"><div class="game"><i>風</i>風情ウォッチバスターズ</div>${DEX_CLOUD(0)}<h1>風情大辞典</h1>${DEX_CLOUD(1)}</div>
+      <div class="pane side">${DEX_BOOKS}<div class="cap">仲間に なった 隊員を<br>番号順に 記録する 本</div>
+        <div class="cnt"><div><span class="dot" style="background:radial-gradient(#fff,#e06a8a);border:2px solid #ffd23c"></span>入手済み<b>${own}</b></div>
+          <div><span class="dot" style="background:#8b88a0;border:2px solid #c8c6d4"></span>発見のみ<b>${seen}</b></div>
+          <div><span class="dot" style="background:#2f2550;border:2px solid #a49cc4;color:#e9e4ff">001</span>未発見<b>${N - own - seen}</b></div></div></div>
+      <div class="pane main">
+        <div class="bar"><h2><ruby>風情大辞典<rt>ふぜいだいじてん</rt></ruby></h2><span class="reg">登録数<b>${own} / ${N}</b></span></div>
+        <div class="binder"><div class="page l">${page(0)}</div><div class="page r">${page(DEX_HALF)}</div><div class="rings"><i></i><i></i><i></i></div>
+          <span class="arw lf ${sp > 0 ? '' : 'off'}" data-dx="sp:-1">${DEX_ARW(-1)}</span><span class="arw rt ${sp < spreads - 1 ? '' : 'off'}" data-dx="sp:1">${DEX_ARW(1)}</span></div>
+        <div class="btns"><button class="btn2 b" data-dx="back"><kbd>Esc</kbd>もどる</button><button class="btn2 y" data-dx="find"><kbd>F</kbd>けんさく</button>
+          <button class="btn2 x" data-dx="swap"><kbd>Tab</kbd>きりかえ</button><button class="btn2 a" data-dx="obs"><kbd>Enter</kbd>かんさつ</button></div>
+      </div>
+      <div class="pane info">${dexCard(Z.dsel)}</div>
+      ${pop}
+    </div></div>`,
+    desc: '', foot: '',
+    after() {
+      dexFit();
+      document.querySelectorAll('#dex [data-dx]').forEach(el => el.onclick = (e) => { e.stopPropagation(); const [a, v] = el.dataset.dx.split(':'); dexAct(a, v == null ? null : +v); });
+      const inp = $('dxFind');
+      if (inp) {
+        const bindRes = () => $('dxRes').querySelectorAll('[data-dx]').forEach(el => el.onclick = (e) => { e.stopPropagation(); dexAct('jump', +el.dataset.dx.split(':')[1]); });
+        bindRes(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+        inp.oninput = () => { Z.q = inp.value; $('dxRes').innerHTML = dexResHtml(Z.q); bindRes(); };
+        inp.onkeydown = (e) => {
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); dexAct('close'); }
+          else if (e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); const r = dexFind(Z.q); if (r.length) dexAct('jump', r[0]); else Snd.err(); }
+        };
+      }
+    },
+  };
+}
+function dexFit() { const d = $('dex'); if (d) d.style.setProperty('--s', Math.min(innerWidth / 1280, innerHeight / 720)); }
+addEventListener('resize', dexFit);
+function dexAct(a, v) {
+  const Z = S.zk, N = dexList().length;
+  if (a === 'stop') return;
+  if (a === 'back') { screenBack(); return; }
+  if (a === 'sel') { if (Z.dsel === v) { Z.pop = 'obs'; Snd.ok(); } else { Z.dsel = v; Z.pg = 0; Snd.move(); } }
+  else if (a === 'sp') { const n = Math.max(0, Math.min(N - 1, Z.dsel + v * DEX_PER)); if (Math.floor(n / DEX_PER) === Math.floor(Z.dsel / DEX_PER)) return; Z.dsel = n; Z.pg = 0; Snd.move(); }
+  else if (a === 'pg') { const st = dexState(dexList()[Z.dsel].key), n = Math.max(0, Math.min((st === 2 ? 2 : 1) - 1, Z.pg + v)); if (n === Z.pg) return; Z.pg = n; Snd.move(); }
+  else if (a === 'find') { Z.pop = 'find'; Snd.ok(); }
+  else if (a === 'obs') { Z.pop = Z.pop === 'obs' ? null : 'obs'; Snd.ok(); }
+  else if (a === 'close') { Z.pop = null; Snd.back(); }
+  else if (a === 'jump') { Z.dsel = v; Z.pg = 0; Z.pop = null; Snd.ok(); }
+  else if (a === 'swap') { Z.tab = 1; Z.sel = 0; Z.pop = null; Snd.ok(); }
+  renderScreen();
+}
+// 大辞典の キー操作（Hu-jo Pad の 入力から よぶ。つかったら true）
+function dexKey(k) {
+  const Z = S.zk; if (S.cur !== 'zukan') return false;
+  if (Z.tab !== 0) { if (k !== 'Tab') return false; Z.tab = 0; Snd.ok(); renderScreen(); return true; }   // 調査ファイル → 大辞典
+  if (Z.pop) {
+    if (k === 'Escape' || k === 'KeyM' || (Z.pop === 'obs' && (k === 'Enter' || k === 'Space'))) dexAct('close');
+    else if (Z.pop === 'obs' && /^(KeyQ|KeyA|ArrowLeft)$/.test(k)) dexAct('pg', -1);
+    else if (Z.pop === 'obs' && /^(KeyE|KeyD|ArrowRight)$/.test(k)) dexAct('pg', 1);
+    return true;
+  }
+  const N = dexList().length, i = Z.dsel, sp = Math.floor(i / DEX_PER), o = i % DEX_PER, side = o >= DEX_HALF ? 1 : 0, j = o % DEX_HALF, r = Math.floor(j / 4), c = j % 4;
+  const to = (s, sd, rr, cc) => s * DEX_PER + sd * DEX_HALF + rr * 4 + cc;
+  let n = null;
+  if (k === 'ArrowRight' || k === 'KeyD') n = c < 3 ? i + 1 : side === 0 ? to(sp, 1, r, 0) : to(sp + 1, 0, r, 0);
+  else if (k === 'ArrowLeft' || k === 'KeyA') n = c > 0 ? i - 1 : side === 1 ? to(sp, 0, r, 3) : sp > 0 ? to(sp - 1, 1, r, 3) : null;
+  else if (k === 'ArrowDown' || k === 'KeyS') n = r < 3 ? i + 4 : null;
+  else if (k === 'ArrowUp' || k === 'KeyW') n = r > 0 ? i - 4 : null;
+  else if (k === 'KeyQ') dexAct('pg', -1);
+  else if (k === 'KeyE') dexAct('pg', 1);
+  else if (k === 'Enter' || k === 'Space') dexAct('obs');
+  else if (k === 'KeyF' || k === 'KeyY') dexAct('find');
+  else if (k === 'Tab' || k === 'KeyX' || k === 'KeyR' || k === 'KeyL') dexAct('swap');
+  else if (k === 'PageDown') dexAct('sp', 1);
+  else if (k === 'PageUp') dexAct('sp', -1);
+  else if (k === 'Escape' || k === 'KeyM') screenBack();
+  if (n != null && n >= 0 && n < N && n !== i) { Z.dsel = n; Z.pg = 0; Snd.move(); renderScreen(); }
+  return true;
 }
 
 // =====================================================================
@@ -3921,7 +4163,7 @@ function syncRemotes() {
   for (const id of Object.keys(remotes)) if (!want.some(m => m.id === id) || remotes[id].ch !== want.find(m => m.id === id).ch) dropRemote(id);
   for (const m of want) {
     if (!remotes[m.id]) {
-      const a = makeChar(crewByKey[m.ch]); a.remote = true; a.ch = m.ch;
+      const a = makeChar(crewByKey[m.ch]); a.remote = true; a.ch = m.ch; dexSeen(m.ch);   // ほかの 人の 隊員に 出会った → 大辞典に「発見」
       const P = NET.players[m.id] || { x: 9.5, y: 0, z: -2, f: 0 };
       a.pos = new Vec3(P.x, P.y, P.z); a.face = P.f || 0; a.floor = floorOf(a.pos.y + .2);
       const tag = document.createElement('div'); tag.className = 'nametag'; document.body.appendChild(tag);
@@ -5605,6 +5847,7 @@ addEventListener('keydown', (e) => {
   if (state.ui === 'pad') {
     e.preventDefault();
     if (S.cur) {
+      if (dexKey(k)) return;
       if (k === 'Escape' || k === 'KeyM') return screenBack();
       if (k === 'ArrowLeft' || k === 'KeyA') return navMove(-1, 0);
       if (k === 'ArrowRight' || k === 'KeyD') return navMove(1, 0);
