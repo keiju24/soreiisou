@@ -188,7 +188,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 // 操作するキャラ：?char= か、本部のセーブの 編成の先頭（リーダー）。本部の隊員の名前 → 戦闘データの名前
-const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou', yofukashi: 'yofukashi' };
+const CREW2CHAR = { kuroneko: 'imponyan', soujin: 'soujin', nikomaru: 'nikomaru', okezou: 'okezou', yofukashi: 'yofukashi', aobi: 'aobi' };
 const LEADER = (() => { try { const q = new URLSearchParams(location.search); if (q.get('char')) return Object.keys(CREW2CHAR).find(k => CREW2CHAR[k] === q.get('char')) || 'kuroneko'; if (!q.has('slot')) return 'kuroneko'; const sv = JSON.parse(localStorage.getItem('fwb.save.v2.slot' + (+q.get('slot') || 0))); const k = sv && sv.team && sv.team[0]; return CREW2CHAR[k] ? k : 'kuroneko'; } catch (e) { return 'kuroneko'; } })();
 const MAP = new URLSearchParams(location.search).get('map') || 'schoolyard', CHAR = CREW2CHAR[LEADER];   // ?map=kazami で 風見ニュータウン（敵はおかない）
 // パーティ：本部の 編成（?team=imponyan,nikomaru,... でも）。戦えるのは 戦闘データの ある 隊員だけ。先頭が リーダー（はじめに 操作）
@@ -223,7 +223,7 @@ app.root.addChild(camE);
 // =====================================================================
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
-const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202a';   // モデルを直したら かえる（古いキャッシュを 使わない）
+const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202c';   // モデルを直したら かえる（古いキャッシュを 使わない）
 const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes, ...memberRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),

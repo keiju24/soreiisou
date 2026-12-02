@@ -448,6 +448,32 @@
         "mam": 45,
         "_説明": "遠距離（レンジャー）：はなれて 撃つ 技が 得意。まもりは 低め"
       }
+    },
+    "aobi": {
+      "name": "アオビ",
+      "model": "models/aobi.glb",
+      "hp": 1000,
+      "fixed": {
+        "A": "triple",
+        "special": "special",
+        "skill": "super_dodge"
+      },
+      "selectable": [
+        "charge",
+        "fire",
+        "dodge",
+        "power"
+      ],
+      "defaultSet": {
+        "X": "charge",
+        "Y": "dodge"
+      },
+      "stats": {
+        "chi": 90,
+        "you": 80,
+        "mam": 40,
+        "_説明": "ちから（物理）・ようりょく（妖術）・まもり。ダメージ ＝ 攻撃×威力÷100 × 100÷(100＋まもり) × 属性 × 乱数 × クリティカル"
+      }
     }
   },
   "effects": {
