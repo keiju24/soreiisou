@@ -116,12 +116,6 @@
           "id": "assist",
           "count": 3,
           "weight": 4
-        },
-        {
-          "type": "mat",
-          "id": "x_evo",
-          "count": 1,
-          "weight": 6
         }
       ]
     },
@@ -202,12 +196,6 @@
           "rarity": 3,
           "count": 1,
           "weight": 8
-        },
-        {
-          "type": "mat",
-          "id": "x_evo",
-          "count": 1,
-          "weight": 2
         }
       ]
     },

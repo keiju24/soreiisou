@@ -648,43 +648,7 @@
   .mtags { display:flex; flex-wrap:wrap; gap:6px; } .mtags span { color:#fff; font-weight:900; font-size:13px; padding:2px 10px; border:3px solid var(--ink); border-radius:999px; } .mtags .st { background:#1d1b19; color:#ffd84a; }
   .mdesc { margin:0; font-size:15px; line-height:1.7; font-weight:700; background:#fffaf0; border:3px dashed #b9ad88; border-radius:10px; padding:8px 12px; }
   .mmoves { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:4px; } .mmoves div { display:flex; align-items:center; gap:6px; } .mmoves small { font:800 10px monospace; color:#c9c3ad; } .mmoves b { font-size:13px; }
-  /* ===== ごうせい・しんか ===== */
-  .gsbox { display:flex; flex-direction:column; padding:14px; gap:6px; min-height:0; }
-  .gspot { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; padding:14px 8px; background:radial-gradient(circle,#4a3a5a,#2a2230); border:4px solid var(--ink); border-radius:14px; color:var(--cream); }
-  .gsin, .gsout { display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; } .gsin small { font-weight:800; font-size:11px; max-width:96px; } .gsin b { font:900 15px monospace; } .gsin.ng b { color:#ff8a6a; } .gsin.ok b { color:var(--crt); }
-  .gsout b { font-weight:900; font-size:15px; } .gsplus, .gsarrow { font-weight:900; font-size:24px; color:#f0c048; }
-  .gshd { font-weight:900; font-size:12px; color:#6a6452; margin:6px 0 2px; border-bottom:2px solid #b9ad88; }
-  .row.ng { opacity:.55; } .row.ng.on { opacity:1; }
-  .anyic.it { background:#7a5a3a; }
-  .anyic { display:inline-grid; place-items:center; border:3px solid var(--ink); border-radius:10px; font:900 16px monospace; color:#fff; } .anyic.r1 { background:#8b9188; } .anyic.r2 { background:#4f6f86; } .anyic.r3 { background:#b5862a; }
-  .evtag { display:inline-block; margin-left:6px; font-size:11px; font-weight:900; padding:1px 6px; border-radius:4px; background:#b5862a; color:#fff; vertical-align:middle; } .evtag.can { background:#a9402f; animation:b 1s steps(1) infinite; }
-  .evbox { border:3px solid var(--ink); border-radius:10px; padding:8px 10px; background:#efe7cd; display:flex; flex-direction:column; gap:6px; }
-  .evarrow { display:flex; align-items:center; gap:8px; font-size:16px; } .evarrow span { color:#b5862a; font-weight:900; } .evarrow .to { color:#a9402f; }
-  .evneed { display:flex; flex-wrap:wrap; gap:6px 12px; } .evneed span { font-weight:900; font-size:13px; } .evneed .ok { color:#3f7a2c; } .evneed .ng { color:#a9402f; } .evneed small { margin-left:4px; font-weight:800; color:#6a6452; }
   .btn[disabled] { opacity:.5; filter:grayscale(.6); cursor:not-allowed; }
-  #fxLayer { position:fixed; inset:0; z-index:40; display:none; place-items:center; background:#000c; cursor:pointer; }
-  #fxLayer.on { display:grid; }
-  #fxLayer .fxc { position:relative; width:420px; height:420px; display:grid; place-items:center; }
-  #fxLayer .fin { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(var(--a)) translateY(-150px) rotate(calc(-1 * var(--a))); }
-  #fxLayer.fuse.on .fin { animation:fxIn .8s cubic-bezier(.6,0,.9,.5) forwards; }
-  @keyframes fxIn { to { transform:translate(-50%,-50%) rotate(calc(var(--a) + 360deg)) translateY(0) rotate(calc(-1 * var(--a) - 360deg)) scale(.2); opacity:0; } }
-  #fxLayer .fflash { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,#fff,#fff0 60%); opacity:0; }
-  #fxLayer.fuse.on .fflash { animation:fxFlash .5s .75s ease-out; } #fxLayer.evo.on .fflash { animation:fxFlash .7s 1.3s ease-out; }
-  @keyframes fxFlash { 0% { opacity:0; transform:scale(.3); } 30% { opacity:1; } 100% { opacity:0; transform:scale(1.6); } }
-  #fxLayer .fout { position:absolute; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--cream); opacity:0; transform:scale(.3); }
-  #fxLayer.fuse.on .fout { animation:fxPop .45s .85s cubic-bezier(.2,1.6,.4,1) forwards; }
-  #fxLayer .fout b { font-size:24px; font-weight:900; } #fxLayer .fout small { font-weight:900; color:var(--hazard); font-size:16px; }
-  @keyframes fxPop { to { opacity:1; transform:scale(1); } }
-  #fxLayer .erays { position:absolute; inset:-80px; background:repeating-conic-gradient(#ffd84a55 0 10deg,#0000 10deg 20deg); border-radius:50%; animation:fxSpin 3s linear infinite; opacity:0; }
-  #fxLayer.evo.on .erays { animation:fxSpin 3s linear infinite, fxPop .6s .2s forwards; }
-  @keyframes fxSpin { to { rotate:360deg; } }
-  #fxLayer .eface { width:200px; height:200px; border-radius:50%; overflow:hidden; border:6px solid var(--ink); background:#b9ad88; box-shadow:0 0 40px #ffd84a; }
-  #fxLayer.evo.on .eface { animation:fxShake 1.3s ease-in; } #fxLayer .eface img { width:100%; height:100%; object-fit:cover; object-position:top; }
-  @keyframes fxShake { 0%,100% { transform:none; } 20% { transform:scale(1.05) rotate(-4deg); } 40% { transform:scale(1.1) rotate(5deg); } 60% { transform:scale(1.15) rotate(-6deg); filter:brightness(1.6); } 80% { transform:scale(1.2) rotate(6deg); filter:brightness(2.4); } }
-  #fxLayer .etxt { position:absolute; bottom:-60px; left:50%; transform:translateX(-50%); width:max-content; text-align:center; color:var(--cream); opacity:0; }
-  #fxLayer.evo.on .etxt { animation:fxPop .5s 1.45s forwards; }
-  #fxLayer .etxt small { display:block; font-size:40px; font-weight:900; color:var(--hazard); text-shadow:0 4px 0 var(--ink); } #fxLayer .etxt div { font-size:22px; font-weight:900; } #fxLayer .etxt b { color:#ffd84a; font-size:28px; }
-  #fxLayer .etxt em { display:block; font-style:normal; font-weight:800; margin-top:4px; } #fxLayer .etxt i { display:block; font:800 12px monospace; margin-top:8px; opacity:.7; font-style:normal; }
   /* ===== 出動（戦闘） ===== */
   .bbub { position:absolute; left:0; top:0; display:none; background:#fff6df; color:var(--ink); border:3px solid var(--ink); border-radius:12px; padding:2px 10px; font-weight:900; font-size:14px; white-space:nowrap; }
   .bbub.on { display:block; } .bbub.sos { background:#ffd6cc; color:#a9402f; animation:b 1s steps(1) infinite; }
@@ -809,7 +773,6 @@
 <div id="toast"></div>
 <canvas id="stam" width="68" height="68"></canvas>
 <div id="gaRes"></div>
-<div id="fxLayer" onclick="this.classList.contains('done') && window.__fxClose && window.__fxClose()"></div>
 <div id="gaRank"></div>
 <div id="gaFlash"></div>
 <div id="bt">
@@ -955,7 +918,6 @@ const MATS = {};
 ENEMIES.forEach(e => e.mats.forEach((n, i) => MATS[e.key + (i + 1)] = { id: e.key + (i + 1), name: n, r: i + 1, src: e.name, draw: e.draw[i] }));
 BOSSES.forEach(e => e.mats.forEach((n, i) => MATS['b_' + e.key + (i + 1)] = { id: 'b_' + e.key + (i + 1), name: n, r: i + 1, src: e.name + '（ボス）', draw: e.draw[i] }));
 MATS.b_sensei4 = { id: 'b_sensei4', name: '完全対称の結晶', r: 3, src: 'シンメトリ仙生（ボス）', draw: 'crystal' };   // 超レア
-MATS.x_evo = { id: 'x_evo', name: '進化の玉', r: 3, src: '合成でつくる・ガシャ・ボス', draw: 'evo' };   // 隊員の進化に使う
 
 // ---- 装備（1人1つ。★1〜★3、＋0〜＋5） ----
 // s：★ごとの数値（hp たいりょく・chi ちから・waz わざ・mam まもり・sub すばやさ・kai かいしん%）　t：★ごとの特性
@@ -1029,7 +991,6 @@ function baseStats(c, lv) {
   for (const [k] of STAT_NAMES) { const [a, b] = B[k]; o[k] = Math.round(a + (b - a) * (lv - 1) / 98); }
   if (c.tw) { if (c.tw.hp) o.hp = Math.round(o.hp * c.tw.hp); if (c.tw.mam) o.mam = Math.round(o.mam * c.tw.mam); if (c.tw.sub) o.sub += c.tw.sub; }
   o.kai = 5;
-  if (save.chars[c.key] && save.chars[c.key].evo) { for (const k in o) if (k !== 'kai') o[k] = Math.round(o[k] * 1.2); o.kai += 5; }   // 進化：1.2 倍
   return o;
 }
 
@@ -1097,7 +1058,6 @@ const ITEM_ICON = {
 };
 // ---- 素材（ここは絵の種類。レア度で背景色と金色が変わる） ----
 const MAT_ICON = {
-  evo(g) { const gr = g.createRadialGradient(26, 24, 3, 32, 32, 22); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(.45, '#f0c048'); gr.addColorStop(1, '#a9402f'); circ(g, 32, 32, 19, gr); starP(g, 32, 32, 9, '#fffbe0'); g.save(); g.globalAlpha = .5; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(25, 23, 6, 3.5, -.6, 0, 7); g.fill(); g.restore(); },
   paper(g) { poly(g, [[16, 30], [24, 14], [40, 12], [50, 24], [48, 44], [34, 52], [18, 46]], '#ece4cc'); line(g, [[24, 22], [34, 30], [28, 42]], 2); line(g, [[40, 20], [36, 34], [44, 40]], 2); },
   tab(g, r) { rot(g, -.3, () => { rr(g, 14, 20, 36, 24, 12, r === 3 ? GOLD : '#b7c0c4'); rr(g, 20, 26, 14, 12, 6, '#3a3d38'); circ(g, 42, 32, 3); }); if (r === 3) starP(g, 52, 12, 6, '#f6e9b0'); },
   shard(g, r) { poly(g, [[12, 22], [44, 12], [50, 30], [30, 52], [18, 42]], r === 3 ? GOLD : '#cfae45'); line(g, [[22, 26], [42, 20]], 2); },
@@ -1354,7 +1314,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202cg3';
+const ASSET_V = '20261202ne1';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1864,29 +1824,10 @@ const LOOK = {
   shima:     { h: .98, w: 1.15, top: '#ece4d6', bot: '#ece4d6', skin: '#d08c5c', shoe: '#ece4d6', glove: '#ece4d6', acc: '#4d6b1c', parts: ['belly', 'pack'] },   // glb が読めないときの代わり
   kenshin:   { h: 1.02, w: 1.0, top: '#e07a35', bot: '#e07a35', skin: '#e9c4a0', shoe: '#2b2421', glove: '#4a4f47', acc: '#8b9188', parts: ['toolbelt', 'goggles', 'pack'] },
 };
-// ---- 進化：進化すると名前・必殺技の名前・見た目（光る輪と胸のしるし）が変わり、能力が 1.2 倍 ----
-const EVO = {
-  homura: { name: '炎帝ホムラ', ult: '紅蓮大文字・極' },
-  berserker: { name: '鬼神バーサーカー', ult: '狂戦士の大雄叫び' },
-  nagata: { name: 'NA・GATA改', ult: 'フルバースト改' },
-  shimarin: { name: '星読みしまりん', ult: 'スターライトヒール' },
-  henry: { name: '雷速ヘンリー', ult: '雷神ラッシュ' },
-  kotan: { name: '大紳士こうたんご主人様', ult: 'ジェントル・ストーム' },
-  archer: { name: '月影の恵授', ult: '月穿つ一矢' },
-  imai: { name: '深海王 今井', ult: '大海嘯・深淵' },
-  chinta: { name: '大帝 朕太', ult: '朕の大リサイタル' },
-  ichigo: { name: '剣聖いちご', ult: '紅白百花乱舞' },
-  unko: { name: '黄金うんこいちご', ult: '運気大上昇' },
-  kenshin: { name: 'Kenshin MkII', ult: '量産機起動' },
-  kuroneko: { name: '大妖 インポニャン', ult: '百鬼ふたまた鬼火' },
-  shima: { name: '大風呂敷シマさん', ult: '風情うずまき大砲・極' },
-};
-const EVO_NEED = { lv: 30, orb: 1, coins: 3000 };
-const isEvo = (k) => !!(save.chars[k] && save.chars[k].evo);
-const cname = (k) => isEvo(k) ? EVO[k].name : crewByKey[k].name;
-const mvName = (k, i) => i === 3 && isEvo(k) ? EVO[k].ult : crewByKey[k].moves[i];
-function makeChar(c, evo = isEvo(c.key)) {
-  if (GLB[c.key] && glbRes[c.key]) { try { return makeGlbChar(c, evo); } catch (e) { console.warn('glb の 隊員が 作れない → いつもの 形で', c.key, e); } }
+const cname = (k) => crewByKey[k].name;
+const mvName = (k, i) => crewByKey[k].moves[i];
+function makeChar(c) {
+  if (GLB[c.key] && glbRes[c.key]) { try { return makeGlbChar(c); } catch (e) { console.warn('glb の 隊員が 作れない → いつもの 形で', c.key, e); } }
   const L = LOOK[c.key] || LOOK.homura, H = L.h, W = L.w, has = (p) => L.parts.includes(p);
   const rootE = new Entity(c.key), body = new Entity('body'); rootE.addChild(body);
   const top = cm(L.top), bot = cm(L.bot), acc = cm(L.acc), shoe = cm(L.shoe), skin = cm(L.skin), glove = cm(L.glove);
@@ -1953,13 +1894,6 @@ function makeChar(c, evo = isEvo(c.key)) {
   if (has('toolbelt')) { piece(body, 'cylinder', cm('#5a3f25'), [0, .78 * H, 0], [.68 * W, .12, .52 * W]); for (const x of [-.18, .18]) inked(body, 'box', cm('#7a5432'), [x * W, .7 * H, fz], [.12, .16, .08], null, .012); }
   if (has('goggles')) { piece(head, 'box', M.dark, [0, .36, .05], [fw * .9, .07, .02]); for (const x of [-.13, .13]) { inked(head, 'cylinder', M.steel, [x, .36, .08], [.16, .06, .16], [90, 0, 0]); piece(head, 'cylinder', cm('#7fc4e0', { emissive: '#7fc4e0', ei: .3 }), [x, .36, .115], [.11, .02, .11], [90, 0, 0]); } }
   if (has('pack')) { inked(body, 'box', M.steel, [0, 1.0 * H, -.36 * W], [.46, .56, .24], null, .02); bar(M.dark, [.14, 1.2 * H, -.4 * W], [.2, 1.85 * H, -.42 * W], .025, body); piece(body, 'sphere', cm('#e0503c', { emissive: '#e0503c', ei: .8 }), [.2, 1.88 * H, -.42 * W], [.08, .08, .08]); }
-  // ---- 進化：背中の光る輪と胸のしるし ----
-  if (evo) {
-    const gm = cm(L.acc, { emissive: L.acc, ei: 1.1 });
-    const halo = piece(body, torusMesh(.5, .035), gm, [0, 1.5 * H, -.42 * W], null, [90, 0, 0]); halo.render.castShadows = false;
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; piece(body, 'cone', gm, [Math.sin(a) * .62, 1.5 * H + Math.cos(a) * .62, -.42 * W], [.06, .16, .04], [0, 0, -a * 180 / Math.PI]); }
-    piece(body, 'sphere', cm('#fff3b0', { emissive: '#ffd84a', ei: 1.2 }), [0, 1.12 * H, fz + .03], [.12, .12, .04]);
-  }
   // 持ち物（右手）
   const hand = new Entity(); hand.setLocalPosition(0, -.55, 0); arms[1].addChild(hand);
   const P = c.prop;
@@ -1994,7 +1928,7 @@ function loadGlbModels() {
   }))));
 }
 const glbChars = new Set();
-function makeGlbChar(c, evo) {
+function makeGlbChar(c) {
   const G = GLB[c.key];
   const rootE = new Entity(c.key), body = new Entity('body'); rootE.addChild(body);
   const model = glbRes[c.key].instantiateRenderEntity({ castShadows: true });
@@ -2013,11 +1947,6 @@ function makeGlbChar(c, evo) {
   const links = [...legs.map((p, i) => [p, bl[i]]), ...arms.map((p, i) => [p, ba[i]])].filter(([, b]) => b).map(([p, b]) => ({ p, b, r: rest(b) }));
   const headL = bh ? { b: bh, r: rest(bh) } : null;
   const tails = G.tails.map(n => bone(n)).filter(Boolean).map(b => ({ b, r: rest(b), side: b.name.endsWith('.L') ? 1 : -1, tip: b.name.startsWith('tail2') }));
-  if (evo) {   // 進化：背中の光る輪
-    const gm = cm('#c9cdd8', { emissive: '#c9cdd8', ei: 1.1 });
-    const halo = piece(body, torusMesh(.5, .035), gm, [0, 1.75, -.5], null, [90, 0, 0]); halo.render.castShadows = false;
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; piece(body, 'cone', gm, [Math.sin(a) * .62, 1.75 + Math.cos(a) * .62, -.5], [.06, .16, .04], [0, 0, -a * 180 / Math.PI]); }
-  }
   app.root.addChild(rootE);
   const ch = { root: rootE, body, legs, arms, head, def: c, phase: Math.random() * 6, walk: 0, face: 0, glb: { links, tails, headL, t: Math.random() * 6 } };
   // Blender のモーション（idle・walk・run・atk1〜3・dodge_f・special・dmg_light・down・getup など）で動かす
@@ -2395,6 +2324,8 @@ const save = (() => {
   // テツジャ・ニコまる・オケゾウ・ヨフカシ・双刃丸・アオビは なくなったので セーブから 消す
   for (const k of ['tetsuja', 'nikomaru', 'okezou', 'yofukashi', 'soujin', 'aobi']) { if (s.own) delete s.own[k]; if (s.chars) delete s.chars[k]; s.team = s.team.map(m => m === k ? null : m); }
   delete s.joinTetsuja; delete s.joinNiko; delete s.joinOke; delete s.joinYofu;
+  // 合成・進化は なくなった：進化の玉と 進化ずみの しるしを 消す
+  if (s.mats) delete s.mats.x_evo; if (s.chars) for (const k in s.chars) if (s.chars[k]) delete s.chars[k].evo;
   if (DIARY.name) s.name = DIARY.name;
   return s;
 })();
@@ -2536,9 +2467,8 @@ talkEl.onclick = advanceTalk;
 const PAD_TILES = [
   ['nakama', '仲間', 'いっしょに<ruby>出動<rt>しゅつどう</rt></ruby>する<ruby>隊員<rt>たいいん</rt></ruby>をきめます'],
   ['ikusei', '育成', '<ruby>朕玉<rt>ちんぎょく</rt></ruby>で<ruby>隊員<rt>たいいん</rt></ruby>のレベルをあげます'],
-  ['gousei', '合成・進化', 'アイテムを<ruby>合成<rt>ごうせい</rt></ruby>したり<ruby>隊員<rt>たいいん</rt></ruby>を<ruby>進化<rt>しんか</rt></ruby>させます'],
   ['mochi', '持ち物', 'アイテム・<ruby>素材<rt>そざい</rt></ruby>・<ruby>装備<rt>そうび</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>できます'],
-  ['zukan', '風情大辞典', '<ruby>出会<rt>であ</rt></ruby>ったブスイや<ruby>装備<rt>そうび</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます'],
+  ['zukan', '風情大辞典', '<ruby>仲間<rt>なかま</rt></ruby>になった<ruby>隊員<rt>たいいん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます'],
   ['multi', 'マルチ募集', 'いっしょにあそぶ<ruby>仲間<rt>なかま</rt></ruby>を<ruby>募集<rt>ぼしゅう</rt></ruby>します'],
   ['settei', '設定', 'ゲームの<ruby>設定<rt>せってい</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>できます'],
 ];
@@ -2551,8 +2481,8 @@ function padList() {
 }
 const PAD_SORT_DESC = '入れかえるボタンを2つえらんでください';
 // ---- Hu-jo Pad の メニュー：八角形の ボタン（枠・絵・名前は べつべつの 部品）と 動く 選択枠 ----
-const HP_ICON = { nakama: 'icon_members.png', ikusei: 'icon_training.png', gousei: 'icon_fusion.png', soubi: 'icon_equipment.png', mochi: 'icon_inventory.png', zukan: 'icon_dictionary.png', multi: 'icon_multiplayer.png', settei: 'icon_settings.png' };   // .png は 絵の 画像（切りとらずに そのまま）、.png でなければ SVG を 埋めこむ
-const HP_BG = { nakama: ['#fdfbb0', '#f4ea52'], ikusei: ['#ffd8e2', '#f6a2ba'], gousei: ['#ece2ff', '#c8b4f2'], soubi: ['#d4eeff', '#8cc8f2'], mochi: ['#d2f8e2', '#86e2b0'], zukan: ['#fff0cc', '#fcd394'], multi: ['#ece2ff', '#c8b4f2'], settei: ['#f0e8ff', '#d6c8f4'] };
+const HP_ICON = { nakama: 'icon_members.png', ikusei: 'icon_training.png', soubi: 'icon_equipment.png', mochi: 'icon_inventory.png', zukan: 'icon_dictionary.png', multi: 'icon_multiplayer.png', settei: 'icon_settings.png' };   // .png は 絵の 画像（切りとらずに そのまま）、.png でなければ SVG を 埋めこむ
+const HP_BG = { nakama: ['#fdfbb0', '#f4ea52'], ikusei: ['#ffd8e2', '#f6a2ba'], soubi: ['#d4eeff', '#8cc8f2'], mochi: ['#d2f8e2', '#86e2b0'], zukan: ['#fff0cc', '#fcd394'], multi: ['#ece2ff', '#c8b4f2'], settei: ['#f0e8ff', '#d6c8f4'] };
 const HPW = 380, HPH = 302, HPC = 50;   // HPC：角の 丸みの 半径
 const hpRect = (w, h, r, d) => `x="${d}" y="${d}" width="${w - d * 2}" height="${h - d * 2}" rx="${Math.max(0, r - d)}"`;
 function hpFrame(k) {   // 枠：角を すこし 丸めた 四角（こげ茶の 線 → 白 → 色）
@@ -2620,7 +2550,6 @@ function padAlerts() {
   const tiles = $('padTiles').children;
   const ti = (k) => [...tiles].find(t => t.dataset.k === k);
   ti('ikusei').querySelector('.alert').style.display = canUp ? '' : 'none';
-  ti('gousei').querySelector('.alert').style.display = ownedCrew().some(c => canEvo(c.key)) ? '' : 'none';
   ti('multi').querySelector('.alert').style.display = NET.on ? '' : 'none';
 }
 function updateCoins() { document.querySelectorAll('.coinsTxt').forEach(e => e.textContent = save.settings.demo ? '∞' : fmt(save.coins)); }
@@ -2807,7 +2736,7 @@ function pvCopy() {
 const STAT_COL = { hp: '#5f8a45', chi: '#a9402f', waz: '#6f4f96', mam: '#4f6f86', sub: '#3f7f78', kai: '#8b7d55' };
 function cpHead(key) {
   const c = crewByKey[key], cs = chOf(key);
-  return `<span class="role big" style="background:${ROLE[c.role][1]}">${c.role}</span><b class="cpname">${esc(cname(key))}${isEvo(key) ? '<span class="evtag">進化</span>' : ''}</b>
+  return `<span class="role big" style="background:${ROLE[c.role][1]}">${c.role}</span><b class="cpname">${esc(cname(key))}</b>
     <span class="cplv"><small>レベル</small>${cs.lv}</span><span class="cprole" style="color:${ROLE[c.role][1]}">${ROLE[c.role][0]}</span>`;
 }
 function cpStats(key, next) {
@@ -3194,7 +3123,7 @@ const MEDAL_IN = { fire: '#fbb1b2', water: '#b4d1fb', thunder: '#ffebad', earth:
 const MEDAL_FR = {};
 for (const k of ['', 'lock']) { const im = new Image(); im.onload = () => { for (const id in MEDAL_CACHE) delete MEDAL_CACHE[id]; if (S.cur === 'zukan') renderScreen(); }; im.src = `img/medal/frame${k ? '_' + k : ''}.png?v=${ASSET_V}`; MEDAL_FR[k] = im; }
 function medalURL(key, opt = {}) {
-  const evo = !!opt.evo, lock = !!opt.lock, gray = !!opt.gray, id = key + (evo ? ':e' : '') + (lock ? ':l' : '') + (gray ? ':g' : '');
+  const lock = !!opt.lock, gray = !!opt.gray, id = key + (lock ? ':l' : '') + (gray ? ':g' : '');
   if (MEDAL_CACHE[id]) return MEDAL_CACHE[id];
   const M2 = MEDAL[key], c = crewByKey[key], im = F[c.img], pk = lock || gray ? 'lock' : M2.e, fr = MEDAL_FR[pk === 'lock' ? 'lock' : ''];
   const cv = document.createElement('canvas'); cv.width = cv.height = 320; const g = cv.getContext('2d'); g.scale(2, 2);
@@ -3205,7 +3134,6 @@ function medalURL(key, opt = {}) {
   g.restore();
   const ok = fr && fr.complete && fr.naturalWidth;
   if (ok) g.drawImage(fr, 0, 0, 160, 160);
-  if (evo) { g.globalAlpha = .9; starP(g, C - 46, C - 46, 7, '#fffbe0'); starP(g, C + 48, C - 32, 5, '#fffbe0'); g.globalAlpha = 1; }
   const url = cv.toDataURL(); if (ok) MEDAL_CACHE[id] = url;
   return url;
 }
@@ -3235,9 +3163,9 @@ const dexPages = (st) => st === 2 ? 3 : 1;
 function dexDetail(i) {
   const Z = S.zk, c = dexList()[i];
   if (!c) return { head: '', body: '' };
-  const k = c.key, st = dexState(k), M2 = MEDAL[k], T = TRIBES[M2.t], E = ELEMS[M2.e], ev = st === 2 && isEvo(k), R = ROLE[c.role];
+  const k = c.key, st = dexState(k), M2 = MEDAL[k], T = TRIBES[M2.t], E = ELEMS[M2.e], R = ROLE[c.role];
   const pages = dexPages(st), pg = Math.max(0, Math.min(Z.pg, pages - 1));
-  const rank = st ? DEX_RANK[Math.min(4, CREW_RARE[k] + (ev ? 1 : 0))] : '？';
+  const rank = st ? DEX_RANK[Math.min(4, CREW_RARE[k])] : '？';
   const nm = st ? esc(st === 2 ? cname(k) : c.name) : '？？？';
   const head = `<span class="dtr" style="background:${st ? T.col : '#6a6480'}">${st ? T.name.replace('族', '') : '？'}</span>
     <span class="nm">${nm}</span>
@@ -3259,8 +3187,7 @@ function dexDetail(i) {
       <div class="card2"><div class="skl"><span>種族</span><b>${T.name}</b></div><p style="font-size:17px">${T.desc}</p></div>`;
   } else {
     const ts = totalStats(k), mx = (s) => Math.max(...Object.values(BASE).map(b => b[s][1])) * 1.15;
-    box = `<div class="card2 grow"><div class="hrow"><h4>ステータス</h4><span style="font-size:20px">Lv ${chOf(k).lv}</span></div><div class="sts">${STAT_NAMES.map(([s, n]) => `<div><span>${n}</span><span class="bar2"><i style="width:${Math.min(100, ts[s] / mx(s) * 100).toFixed(1)}%;background:${STAT_COL[s]}"></i></span><b>${ts[s]}</b></div>`).join('')}</div></div>
-      <div class="card2"><div class="skl"><span>進化</span><b>${ev ? esc(cname(k)) : esc(EVO[k].name)}</b></div><p style="font-size:17px">${ev ? '進化して、すがたと 必殺わざが 強くなった。' : '進化の玉で 進化すると、この すがたに なる。'}</p></div>`;
+    box = `<div class="card2 grow"><div class="hrow"><h4>ステータス</h4><span style="font-size:20px">Lv ${chOf(k).lv}</span></div><div class="sts">${STAT_NAMES.map(([s, n]) => `<div><span>${n}</span><span class="bar2"><i style="width:${Math.min(100, ts[s] / mx(s) * 100).toFixed(1)}%;background:${STAT_COL[s]}"></i></span><b>${ts[s]}</b></div>`).join('')}</div></div>`;
   }
   const isNew = st === 2 && !save.seen['v_' + k];
   const stage = `<div class="dstage">${st ? '<canvas id="dxPv"></canvas>' : '<span class="q">？</span>'}${st === 1 ? '<span class="st1tag">発見のみ</span>' : ''}${isNew ? '<span class="newtag">NEW!</span>' : ''}</div>`;
@@ -3284,7 +3211,7 @@ function dexScreen() {
     if (i >= N) return '<div class="slot none"><div class="c"></div></div>';
     const c = L[i], st = dexState(c.key), T = TRIBES[MEDAL[c.key].t];
     const md = Z.view === 'medal' && st;   // メダルで ならべる（発見のみは 灰色の メダル）
-    return `<div class="slot st${st} ${md ? 'md' : ''} ${i === Z.dsel ? 'on' : ''}" style="--tc:${T.col}" data-dx="sel:${i}" title="No.${dexNo(i)}"><div class="c">${md ? `<img src="${medalURL(c.key, { evo: st === 2 && isEvo(c.key), gray: st === 1 })}" alt="">` : st ? `<img src="${F[c.img].src}" alt="">` : `<em>${i + 1}</em>`}</div>${st === 2 && !save.seen['v_' + c.key] ? '<span class="nw">NEW!</span>' : ''}</div>`;
+    return `<div class="slot st${st} ${md ? 'md' : ''} ${i === Z.dsel ? 'on' : ''}" style="--tc:${T.col}" data-dx="sel:${i}" title="No.${dexNo(i)}"><div class="c">${md ? `<img src="${medalURL(c.key, { gray: st === 1 })}" alt="">` : st ? `<img src="${F[c.img].src}" alt="">` : `<em>${i + 1}</em>`}</div>${st === 2 && !save.seen['v_' + c.key] ? '<span class="nw">NEW!</span>' : ''}</div>`;
   };
   const page = (o) => Array.from({ length: DEX_HALF }, (_, j) => slot(base + o + j)).join('');
   const own = L.filter(c => dexState(c.key) === 2).length, seen = L.filter(c => dexState(c.key) === 1).length;
@@ -4447,7 +4374,7 @@ function hqPanelTick() {
   const show = document.body.classList.contains('game') && !state.ui && !BT.on && !titleOn;
   el.classList.toggle('off', !show);
   if (!show) { HQP.stamp = false; return; }
-  const sig = [state.floor, save.team.join(), save.team.map(k => k && isEvo(k)).join(), save.settings.panelMini, HQP.stamp].join('|');
+  const sig = [state.floor, save.team.join(), save.settings.panelMini, HQP.stamp].join('|');
   if (sig !== HQP.sig) { HQP.sig = sig; hqPanelRender(); }
 }
 $('hqPanel').addEventListener('click', (e) => {
@@ -4515,148 +4442,6 @@ function stamDraw(pos, h = 1.3) {
   // まん中の白い丸
   g.fillStyle = '#5a6a3a'; g.beginPath(); g.arc(c, c, 10, 0, 7); g.fill();
   g.fillStyle = s.tired ? '#ffd6cc' : '#fffbea'; g.beginPath(); g.arc(c, c, 7.5, 0, 7); g.fill();
-}
-
-// =====================================================================
-//  ごうせい・しんか
-//  合成：素材やアイテムを組み合わせて、べつの物をつくる（★素材アップ・アイテム・進化の玉）
-//  進化：Lv30 ＋ 進化の玉 ＋ 朕玉 で、隊員が進化する（名前・必殺技・見た目が変わり、能力が 1.2 倍）
-// =====================================================================
-// 入れる物：{ mat } 決まった素材／{ item } 決まったアイテム／{ anyR } その★の素材どれでも／{ anyItem } アイテムどれでも
-// できる物：{ mat }／{ item }／{ randMat: ★ } その★の素材がランダムで1つ
-const RECIPES = [
-  { key: 'orb', grp: '特別', out: { mat: 'x_evo', n: 1 }, ins: [{ anyR: 3, n: 2 }, { anyR: 2, n: 4 }], coins: 1000 },
-  { key: 'orb2', grp: '特別', out: { mat: 'x_evo', n: 1 }, ins: [{ anyR: 2, n: 10 }], coins: 3000 },
-  { key: 'mix2', grp: 'まぜる', out: { randMat: 2, n: 1 }, ins: [{ anyR: 1, n: 4 }], coins: 50 },
-  { key: 'mix3', grp: 'まぜる', out: { randMat: 3, n: 1 }, ins: [{ anyR: 2, n: 4 }], coins: 200 },
-  { key: 'onigiri', grp: 'アイテム', out: { item: 'onigiri', n: 2 }, ins: [{ anyR: 1, n: 3 }], coins: 0 },
-  { key: 'ume', grp: 'アイテム', out: { item: 'ume', n: 2 }, ins: [{ anyR: 1, n: 2 }], coins: 0 },
-  { key: 'bakuchiku', grp: 'アイテム', out: { item: 'bakuchiku', n: 2 }, ins: [{ anyR: 1, n: 3 }], coins: 0 },
-  { key: 'drink', grp: 'アイテム', out: { item: 'drink', n: 1 }, ins: [{ anyR: 1, n: 2 }, { anyR: 2, n: 1 }], coins: 0 },
-  { key: 'gum', grp: 'アイテム', out: { item: 'gum', n: 1 }, ins: [{ anyR: 1, n: 2 }, { anyR: 2, n: 1 }], coins: 0 },
-  { key: 'curry', grp: 'アイテム', out: { item: 'curry', n: 1 }, ins: [{ item: 'onigiri', n: 2 }, { anyR: 1, n: 2 }], coins: 0 },
-  { key: 'curry2', grp: 'アイテム', out: { item: 'curry', n: 1 }, ins: [{ item: 'onigiri', n: 3 }], coins: 0 },
-  { key: 'sashi', grp: 'アイテム', out: { item: 'sashi', n: 1 }, ins: [{ item: 'curry', n: 1 }, { item: 'onigiri', n: 2 }], coins: 0 },
-  { key: 'yakisoba', grp: 'アイテム', out: { item: 'yakisoba', n: 1 }, ins: [{ item: 'onigiri', n: 1 }, { item: 'ume', n: 1 }, { anyR: 1, n: 2 }], coins: 0 },
-  { key: 'candy', grp: 'アイテム', out: { item: 'candy', n: 1 }, ins: [{ item: 'drink', n: 1 }, { item: 'gum', n: 1 }], coins: 0 },
-  { key: 'candy2', grp: 'アイテム', out: { item: 'candy', n: 1 }, ins: [{ anyR: 2, n: 3 }], coins: 100 },
-  { key: 'candy3', grp: 'アイテム', out: { item: 'candy', n: 1 }, ins: [{ anyItem: true, n: 3 }], coins: 0 },
-  { key: 'minibers', grp: 'アイテム', out: { item: 'minibers', n: 1 }, ins: [{ anyR: 2, n: 2 }, { item: 'drink', n: 1 }], coins: 100 },
-  { key: 'clock', grp: 'アイテム', out: { item: 'clock', n: 1 }, ins: [{ anyR: 2, n: 3 }, { anyItem: true, n: 1 }], coins: 100 },
-  { key: 'clock2', grp: 'アイテム', out: { item: 'clock', n: 1 }, ins: [{ anyR: 3, n: 1 }, { anyR: 1, n: 3 }], coins: 100 },
-  { key: 'assist', grp: 'アイテム', out: { item: 'assist', n: 1 }, ins: [{ item: 'bakuchiku', n: 2 }, { item: 'candy', n: 1 }], coins: 200 },
-  { key: 'assist2', grp: 'アイテム', out: { item: 'assist', n: 1 }, ins: [{ anyR: 3, n: 2 }], coins: 200 },
-];
-// 素材アップ：同じ素材の ★n を3つで ★n+1 を1つ（持っている素材だけ出す）
-function matUpRecipes() {
-  return Object.values(MATS).filter(m => m.r < 3 && m.id !== 'x_evo' && have(m.id) > 0).map(m => {
-    const nid = m.id.slice(0, -1) + (m.r + 1);
-    return MATS[nid] ? { key: 'up:' + m.id, grp: '素材アップ', out: { mat: nid, n: 1 }, ins: [{ mat: m.id, n: 3 }], coins: 50 * m.r } : null;
-  }).filter(Boolean);
-}
-const allRecipes = () => [...RECIPES, ...matUpRecipes()];
-const anyMats = (r) => Object.keys(save.mats).filter(id => MATS[id] && MATS[id].r === r && id !== 'x_evo' && have(id) > 0);
-const anyCount = (r) => anyMats(r).reduce((a, id) => a + have(id), 0);
-const anyItems = (except) => ITEMS.filter(i => i.key !== except && (save.items[i.key] || 0) > 0).sort((a, b) => a.price - b.price);
-const inHave = (x, rc) => x.anyR ? anyCount(x.anyR) : x.anyItem ? anyItems(rc && rc.out.item).reduce((a, i) => a + save.items[i.key], 0) : x.mat ? have(x.mat) : (save.items[x.item] || 0);
-const recOk = (rc) => save.coins >= rc.coins && rc.ins.every(x => inHave(x, rc) >= x.n);
-const recName = (o) => o.randMat ? `★${o.randMat}素材（ランダム）` : o.mat ? MATS[o.mat].name : itemByKey[o.item].name;
-const recIcon = (o, size) => o.mat ? icMat(o.mat, size) : o.item ? icIt(o.item, size) : o.anyItem ? `<span class="anyic it" style="width:${size}px;height:${size}px">？</span>` : anyIcon(o.anyR || o.randMat, size);
-const anyIcon = (r, size) => `<span class="anyic r${r}" style="width:${size}px;height:${size}px">★${r}</span>`;
-const inLabel = (x) => x.anyR ? `★${x.anyR}素材（どれでも）` : x.anyItem ? 'アイテム（どれでも）' : recName(x);
-function recPay(rc) {
-  save.coins -= rc.coins;
-  for (const x of rc.ins) {
-    if (x.mat) save.mats[x.mat] = have(x.mat) - x.n;
-    else if (x.item) save.items[x.item] -= x.n;
-    else if (x.anyItem) { let n = x.n; for (const it of anyItems(rc.out.item)) { const t = Math.min(n, save.items[it.key]); save.items[it.key] -= t; n -= t; if (!n) break; } }   // 安いアイテムから使う
-    else { let n = x.n; for (const id of anyMats(x.anyR).sort((a, b) => have(b) - have(a))) { const t = Math.min(n, have(id)); save.mats[id] -= t; n -= t; if (!n) break; } }
-  }
-  const o = rc.out;
-  if (o.randMat) { const en = ENEMIES[Math.floor(Math.random() * ENEMIES.length)], id = en.key + o.randMat; save.mats[id] = have(id) + o.n; return id; }
-  if (o.mat) save.mats[o.mat] = have(o.mat) + o.n; else save.items[o.item] = (save.items[o.item] || 0) + o.n;
-}
-const canEvo = (k) => !isEvo(k) && chOf(k).lv >= EVO_NEED.lv && have('x_evo') >= EVO_NEED.orb && save.coins >= EVO_NEED.coins;
-S.gs = { tab: 0, sel: 0, key: null };
-SCREENS.gousei = () => {
-  const G = S.gs;
-  const tabs = `<div style="display:flex;gap:6px;align-items:center">${['合成', '進化'].map((t, i) => `<button class="pill ${G.tab === i ? 'on' : ''}" data-act="gsTab:${i}">${t}</button>`).join('')}<span class="mono" style="margin-left:auto">L／R でタブ</span></div>`;
-  if (G.tab === 0) {
-    const L = allRecipes(); G.sel = Math.min(G.sel, L.length - 1); const rc = L[G.sel], ok = recOk(rc);
-    let grp = '';
-    const rows = L.map((r, i) => { const h = r.grp !== grp ? `<div class="gshd">${(grp = r.grp)}</div>` : ''; return h + `<div class="row ${i === G.sel ? 'on' : ''} ${recOk(r) ? '' : 'ng'}" data-act="gsSel:${i}">${recIcon(r.out, 32)}<b>${recName(r.out)}${r.out.n > 1 ? ' ×' + r.out.n : ''}</b><span class="small" style="margin-left:auto">${r.ins.map(x => inLabel(x) + '×' + x.n).join('＋')}</span></div>`; }).join('');
-    return {
-      title: 'ごうせい・しんか', sub: 'FUSION / 素材とアイテムを組み合わせる', cols: '1.05fr 1fr',
-      html: `<div class="card gsbox">
-          <div class="gspot" id="gsPot">${rc.ins.map(x => `<div class="gsin ${inHave(x, rc) >= x.n ? 'ok' : 'ng'}">${recIcon(x, 56)}<small>${inLabel(x)}</small><b>${inHave(x, rc)}/${x.n}</b></div>`).join('<span class="gsplus">＋</span>')}
-            <span class="gsarrow">▶</span><div class="gsout">${recIcon(rc.out, 84)}<b>${recName(rc.out)}${rc.out.n > 1 ? ' ×' + rc.out.n : ''}</b></div></div>
-          <div class="b15" style="margin-top:6px">${rc.out.randMat ? `ブスイの★${rc.out.randMat}素材のどれかが1つできます（なにが出るかはお楽しみ）` : rc.out.mat ? (rc.out.mat === 'x_evo' ? '隊員を進化させるのに使う、ふしぎな玉。「進化」タブで使います' : `素材 ${'★'.repeat(MATS[rc.out.mat].r)}（${MATS[rc.out.mat].src}）`) : itemByKey[rc.out.item].desc}</div>
-          <div class="mono" style="margin-top:4px">合成の費用 ${rc.coins ? fmt(rc.coins) + ' 朕玉' : 'なし'}　／　持っている数 ${rc.out.randMat ? anyCount(rc.out.randMat) + '（★' + rc.out.randMat + 'ぜんぶ）' : rc.out.mat ? have(rc.out.mat) : save.items[rc.out.item] || 0}</div>
-          <button class="btn go huge" style="margin-top:auto" data-act="gsMake" ${ok ? '' : 'disabled'}><span class="key">Enter</span>${ok ? '合成する！' : '材料が足りない'}</button>
-        </div>
-        <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0">${tabs}<div class="rows">${rows}</div></div>`,
-      desc: '「どれでも」の材料は、持っている素材やアイテムのどれを使ってもOK（多く持っている素材・安いアイテムから使います）。★の素材は同じもの3つか、どれでも4つで1つ上の★に',
-      foot: '',
-    };
-  }
-  // ---- 進化 ----
-  const list = ownedCrew(); if (!G.key || !owned(G.key)) G.key = list[0].key;
-  const k = G.key, c = crewByKey[k], cs = chOf(k), ev = isEvo(k);
-  const need = [[`レベル ${EVO_NEED.lv} 以上`, cs.lv >= EVO_NEED.lv, `いま Lv${cs.lv}`], [`進化の玉 ×${EVO_NEED.orb}`, have('x_evo') >= EVO_NEED.orb, `持っている ${have('x_evo')}`], [`朕玉 ${fmt(EVO_NEED.coins)}`, save.coins >= EVO_NEED.coins, '']];
-  return {
-    title: 'ごうせい・しんか', sub: 'EVOLUTION / 隊員を進化させる', cols: '1.12fr 1fr',
-    html: charPanel(k) + `<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0">${tabs}
-      <div class="rows" style="flex:1">${list.map(x => `<div class="row ${x.key === k ? 'on' : ''}" data-act="gsPick:${x.key}" data-pv="${x.key}">${faceImg(x.key, 32)}<b>${esc(cname(x.key))}</b><span class="small" style="margin-left:auto">${isEvo(x.key) ? '<span class="evtag">進化ずみ</span>' : canEvo(x.key) ? '<span class="evtag can">進化できる！</span>' : 'Lv' + chOf(x.key).lv}</span></div>`).join('')}</div>
-      <div class="evbox">${ev ? `<b>${esc(EVO[k].name)}</b><div class="small">進化ずみ。必殺技「${esc(EVO[k].ult)}」・能力 1.2 倍</div>`
-        : `<div class="evarrow"><b>${esc(c.name)}</b><span>▶</span><b class="to">${esc(EVO[k].name)}</b></div>
-           <div class="evneed">${need.map(([t, o, n]) => `<span class="${o ? 'ok' : 'ng'}">${o ? '✔' : '✖'} ${t}<small>${n}</small></span>`).join('')}</div>
-           <button class="btn go huge" data-act="gsEvo" ${canEvo(k) ? '' : 'disabled'}><span class="key">Enter</span>進化する！</button>`}</div></div>`,
-    desc: ev ? '進化した隊員は、名前と必殺技が変わり、背中に光る輪がつきます' : '進化すると能力が 1.2 倍になり、必殺技が強い技に変わります。進化の玉は「合成」タブでつくれます（ガシャやボスからも出ます）',
-    foot: '',
-    after() { pvShow(k, $('pv3d')); },
-  };
-};
-Object.assign(ACT, {
-  gsTab(i) { S.gs.tab = +i; S.gs.sel = 0; Snd.move(); renderScreen(); },
-  gsSel(i) { S.gs.sel = +i; Snd.move(); renderScreen(); },
-  gsPick(k) { S.gs.key = k; Snd.move(); renderScreen(); },
-  gsMake() {
-    const rc = allRecipes()[S.gs.sel]; if (!rc) return;
-    if (!recOk(rc)) { Snd.err(); toast('材料が足りません'); return; }
-    const ins = rc.ins.map(x => recIcon(x, 64));
-    const got = recPay(rc); dirty(); writeSave(); updateCoins();
-    const out = got ? icMat(got, 110) : recIcon(rc.out, 110), name = got ? MATS[got].name : recName(rc.out) + (rc.out.n > 1 ? ' ×' + rc.out.n : '');
-    fuseFx(ins, out, name);
-  },
-  gsEvo() {
-    const k = S.gs.key; if (!canEvo(k)) { Snd.err(); toast('進化の条件がそろっていません'); return; }
-    const before = crewByKey[k].name;
-    save.coins -= EVO_NEED.coins; save.mats.x_evo = have('x_evo') - EVO_NEED.orb; chOf(k).evo = 1; dirty(); writeSave(); updateCoins();
-    PV.key = null;                                              // 3Dモデルを作り直す
-    if (save.team[0] === k && typeof setPlayer === 'function') setPlayer(k);
-    evoFx(k, before);
-  },
-});
-// ---- 合成の演出：材料がまん中に吸いこまれて光り、できた物がポンと出る ----
-function fuseFx(ins, out, name) {
-  const el = $('fxLayer'); el.className = 'fuse';
-  el.innerHTML = `<div class="fxc">${ins.map((h, i) => `<div class="fin" style="--a:${i / ins.length * 360}deg">${h}</div>`).join('')}<div class="fflash"></div><div class="fout">${out}<b>${esc(name)}</b><small>合成成功！</small></div></div>`;
-  void el.offsetWidth; el.classList.add('on');
-  [523, 659, 784].forEach((f, i) => setTimeout(() => Snd.beep(f, .08, 'triangle', .7), 150 + i * 120));
-  setTimeout(() => { Snd.up(); }, 820);
-  S.fxClose = window.__fxClose = () => { el.classList.remove('on'); S.fxClose = null; renderScreen(); };
-  setTimeout(() => el.classList.add('done'), 900);
-}
-// ---- 進化の演出：顔のまわりに光が回って、白く光ってから新しい名前 ----
-function evoFx(k, before) {
-  const c = crewByKey[k], el = $('fxLayer'); el.className = 'evo';
-  el.innerHTML = `<div class="fxc"><div class="erays"></div><div class="eface"><img src="${F[c.img].src}"></div><div class="fflash"></div>
-    <div class="etxt"><small>しんか！</small><div><span>${esc(before)}</span> ▶ <b>${esc(EVO[k].name)}</b></div><em>能力 1.2 倍　／　必殺技「${esc(EVO[k].ult)}」</em><i>Enter／クリック</i></div></div>`;
-  void el.offsetWidth; el.classList.add('on');
-  for (let i = 0; i < 12; i++) setTimeout(() => Snd.beep(300 + i * 70, .06, 'square', .4), i * 110);
-  setTimeout(() => { Snd.up(); setTimeout(() => Snd.up(), 240); setTimeout(() => [1047, 1319, 1568, 2093].forEach((f, i) => setTimeout(() => Snd.beep(f, .12, 'triangle', .9), i * 90)), 500); }, 1400);
-  S.fxClose = window.__fxClose = () => { el.classList.remove('on'); S.fxClose = null; renderScreen(); };
-  setTimeout(() => el.classList.add('done'), 1500);
 }
 
 // =====================================================================
@@ -5228,7 +5013,7 @@ function applyBattleResult() {
   let coins = r.orbs || 0; const mats = [], got = [];
   if (win && q) {
     const bk = q.boss; coins += q.reward; if (r.kills >= 15) coins += 500;
-    mats.push('b_' + bk + 1, 'b_' + bk + 1, 'b_' + bk + 1); if (Math.random() < .6) mats.push('b_' + bk + 2); if (Math.random() < .15) mats.push('b_' + bk + 3); if (Math.random() < .3) mats.push('x_evo');
+    mats.push('b_' + bk + 1, 'b_' + bk + 1, 'b_' + bk + 1); if (Math.random() < .6) mats.push('b_' + bk + 2); if (Math.random() < .15) mats.push('b_' + bk + 3);
     save.seen['b_' + bk] = (save.seen['b_' + bk] || 0) + 1; save.cleared = save.cleared || {}; save.cleared[q.key] = (save.cleared[q.key] || 0) + 1; save.quest = null;
   }
   for (const [k, n] of Object.entries(r.killsBy || {})) { const ek = { mimawari: 'bukuro' }[k]; if (ek) save.seen['e_' + ek] = (save.seen['e_' + ek] || 0) + n; }
@@ -5800,7 +5585,7 @@ function btResult(win) {
   let coins = BT.bonusCoins || 0; const mats = [...BT.loot];
   if (win) {
     coins += q.reward; if (BT.kills >= 15) coins += 500;
-    mats.push('b_' + bk + 1, 'b_' + bk + 1, 'b_' + bk + 1); if (Math.random() < .6) mats.push('b_' + bk + 2); if (Math.random() < .15) mats.push('b_' + bk + 3); if (Math.random() < .3) mats.push('x_evo');
+    mats.push('b_' + bk + 1, 'b_' + bk + 1, 'b_' + bk + 1); if (Math.random() < .6) mats.push('b_' + bk + 2); if (Math.random() < .15) mats.push('b_' + bk + 3);
     save.seen['b_' + bk] = (save.seen['b_' + bk] || 0) + 1; save.cleared = save.cleared || {}; save.cleared[q.key] = (save.cleared[q.key] || 0) + 1; save.quest = null;
   }
   save.coins += coins;
@@ -5995,7 +5780,6 @@ addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) { if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); return; }
   if (titleOn) { if (e.code === 'Enter' || e.code === 'Space') startGame(); return; }
   if (MV.on) { e.preventDefault(); if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') mvSkip(); return; }
-  if (S.fxClose) { if (['Enter', 'Space', 'Escape', 'KeyE'].includes(e.code)) { e.preventDefault(); if ($('fxLayer').classList.contains('done')) S.fxClose(); } return; }
   if (BT.on) { if (state.ui === 'talk') { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); advanceTalk(); } return; } battleKey(e); return; }
   if (state.busy) return;
   const k = e.code;
@@ -6016,8 +5800,8 @@ addEventListener('keydown', (e) => {
       const foot = [...$('scrFoot').querySelectorAll('[data-act]')];
       const byKey = (label) => foot.find(b => (b.querySelector('.key') || {}).textContent === label);
       const map = { Enter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift', KeyX: 'X', KeyQ: 'Q', KeyR: 'R', KeyY: 'Y', KeyZ: 'Z', KeyC: 'C' };
-      if (S.cur === 'mochi' || S.cur === 'workshop' || S.cur === 'gousei') {
-        const tabKey = S.cur === 'mochi' ? 'mo' : S.cur === 'gousei' ? 'gs' : 'ws', n = S.cur === 'gousei' ? 2 : 3;
+      if (S.cur === 'mochi' || S.cur === 'workshop') {
+        const tabKey = S.cur === 'mochi' ? 'mo' : 'ws', n = 3;
         if (k === 'KeyL' || k === 'KeyR' && S.cur !== 'multi') { const T = S[tabKey]; T.tab = (T.tab + (k === 'KeyR' ? 1 : n - 1)) % n; if (tabKey !== 'ws') T.sel = 0; if (tabKey === 'mo') { T.pop = null; S.focusKey = null; } Snd.move(); renderScreen(); return; }
       }
       if (S.cur === 'gacha' && !S.gc.pop && (k === 'Enter' || k === 'Space')) return ACT.gcSpin();
