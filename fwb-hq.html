@@ -1072,20 +1072,44 @@ function equipStats(eq) {
 }
 
 // ---- お助けアイテム ----
-const ITEMS = [
-  { key: 'onigiri', name: 'おにぎり', price: 50, desc: '自分のHPを30%回復', note: '現場の定番。具はその日の気分で、だれかが勝手に決める。' },
-  { key: 'curry', name: '特製カレー', price: 150, desc: 'HPを60%回復し、そのあと10秒かけて少しずつ回復', note: '本部の台所で三日煮こんだ。' },
-  { key: 'sashi', name: 'みんなの差し入れ', price: 300, desc: 'まわりの仲間全員のHPを30%回復', note: 'のしには「風情」と書いてある。' },
-  { key: 'ume', name: 'どくけし梅干し', price: 80, desc: '毒・やけど・操作反転を治す', note: 'すっぱさで目が覚める。' },
-  { key: 'clock', name: '目覚まし時計', price: 500, desc: '近くでダウンしている仲間1人を、すぐ起こす', note: 'ネボスケとは別物。たぶん。' },
-  { key: 'drink', name: 'エナジードリンク', price: 120, desc: '30秒間、ちから＋20%', note: '一日一本まで、と缶に書いてある。' },
-  { key: 'gum', name: '集中ガム', price: 120, desc: '30秒間、わざ＋20%', note: 'かむほど集中できる気がする。' },
-  { key: 'candy', name: 'ゲージあめ', price: 200, desc: '必殺技ゲージを30%ためる', note: '金色の包み紙。' },
-  { key: 'bakuchiku', name: '爆竹', price: 100, desc: '投げると、まわりにダメージ。ザコは1秒気絶', note: '使うときは周りに声をかけよう。' },
-  { key: 'yakisoba', name: 'にんにく臭の焼きそば', price: 200, desc: '8秒間、口からにおいを吐いて前の敵にダメージ', note: '口をしばったレジ袋に入っている。' },
-  { key: 'minibers', name: 'ミニバーサーカー', price: 400, desc: '10秒間、小さなバーサーカーが一緒に戦ってくれる', note: 'えさは不要。' },
-  { key: 'assist', name: 'アシストフィギュア', price: 600, desc: '10秒間、まわりの敵の動きを遅くする（ボスには半分）', note: '金の台座つき。' },
+const ITEMS = [   // r：ランク（1 ふつう・2 いい・3 すごい）。at：img/items.webp の マス（左上から 0）
+  { key: 'choco', at: 0, r: 1, name: 'チョコバー', price: 30, desc: 'HPを20%回復し、足どめ（スロー）を治す', note: '包み紙の ねこ顔が 目じるし。' },
+  { key: 'onigiri', at: 1, r: 1, name: '梅おにぎり', price: 50, desc: 'HPを30%回復', note: '現場の定番。すっぱさで目が覚める。' },
+  { key: 'tenmusu', at: 2, r: 2, name: '天むす', price: 150, desc: 'HPを60%回復', note: 'えびが はみ出している ほど 当たり。' },
+  { key: 'ikura', at: 3, r: 3, name: '特上いくらむすび', price: 500, desc: '近くの仲間全員のHPを60%回復', note: '紅白の ひもで しばった お祝い用。' },
+  { key: 'drink', at: 4, r: 1, name: 'げんきドリンク', price: 100, desc: '必殺技ゲージを25%ためる', note: '一日一本まで、と びんに書いてある。' },
+  { key: 'drinkL', at: 5, r: 2, name: 'げんきドリンクL', price: 250, desc: '必殺技ゲージを50%ためる', note: '大びん。のどが かわく。' },
+  { key: 'drinkK', at: 6, r: 3, name: '王様ドリンク', price: 700, desc: '必殺技ゲージを満タンにする', note: '王冠の ふたは 記念に とっておく人が 多い。' },
+  { key: 'chi1', at: 7, r: 1, name: 'ちからの札', price: 120, desc: '30秒間、ちから＋15%', note: '力こぶの 絵が かいてある。' },
+  { key: 'chi2', at: 8, r: 2, name: '金のちからの札', price: 300, desc: '30秒間、ちから＋30%', note: 'さわると 手が あつい。' },
+  { key: 'chi3', at: 9, r: 3, name: '怪力の札', price: 700, desc: '30秒間、近くの仲間全員 ちから＋40%', note: '紫の 炎が 消えない。' },
+  { key: 'waz1', at: 10, r: 1, name: 'わざの札', price: 120, desc: '30秒間、わざ＋15%', note: '青い 火の玉の 絵が ゆれて見える。' },
+  { key: 'waz2', at: 11, r: 2, name: '蒼火のわざの札', price: 300, desc: '30秒間、わざ＋30%', note: 'ふちの 金が 本物らしい。' },
+  { key: 'waz3', at: 12, r: 3, name: '秘伝のわざの札', price: 700, desc: '30秒間、近くの仲間全員 わざ＋40%', note: '書いた人は 不明。' },
+  { key: 'mam1', at: 13, r: 1, name: 'まもりの札', price: 120, desc: '30秒間、受けるダメージ−15%', note: '木の盾の 絵。気休め程度。' },
+  { key: 'mam2', at: 14, r: 2, name: '青盾のまもりの札', price: 300, desc: '30秒間、受けるダメージ−30%', note: '雨の日も 使える。' },
+  { key: 'mam3', at: 15, r: 3, name: '王者のまもり', price: 700, desc: '30秒間、近くの仲間全員 受けるダメージ−40%', note: '翼つきの 額に 入っている。' },
+  { key: 'wara', at: 16, r: 2, name: 'みがわりわら人形', price: 500, desc: '近くでダウンしている仲間1人を、すぐ起こす', note: '的が かいてあるのは 気にしない。' },
+  { key: 'nuigurumi', at: 17, r: 3, name: 'ねこのパペット', price: 600, desc: '10秒間、まわりの敵の動きを遅くする（ボスには半分）', note: 'しゃべっているのは 持っている人。' },
+  { key: 'daruma', at: 18, r: 3, name: 'ねこだるま', price: 600, desc: '6秒間、ダメージを受けない', note: '何度 たおしても 起きあがる。' },
+  { key: 'trap1', at: 19, r: 1, name: 'しびれ床', price: 150, desc: 'まわりの敵に小ダメージ。ザコは1.5秒しびれる', note: '足元に 置いて ふむ。' },
+  { key: 'trap2', at: 20, r: 2, name: 'トゲしびれ床', price: 350, desc: 'まわりの敵にダメージ。ザコは2.5秒しびれる', note: 'トゲは 飾り。' },
+  { key: 'trap3', at: 21, r: 3, name: '紫電の床', price: 750, desc: '広いはんいの敵に大ダメージ。ザコは3.5秒しびれる', note: '玉が 光ったら 離れること。' },
+  { key: 'bomb1', at: 22, r: 1, name: 'ばくだん', price: 100, desc: '前に投げて、まわりにダメージ。ザコは1秒気絶', note: '使うときは周りに声をかけよう。' },
+  { key: 'bomb2', at: 23, r: 2, name: '大ばくだん', price: 300, desc: '前に投げて、広くダメージ。ザコは1.5秒気絶', note: 'びょう打ちの 鉄の帯つき。' },
+  { key: 'bomb3', at: 24, r: 3, name: '業火ばくだん', price: 700, desc: '前に投げて、広く大ダメージ。ザコは2秒気絶', note: '投げる前から あつい。' },
+  { key: 'mega1', at: 25, r: 1, name: 'メガホン', price: 120, desc: '前方に大声。敵をふきとばして ダメージ', note: '「風情ー！」と さけぶのが きまり。' },
+  { key: 'mega2', at: 26, r: 2, name: 'ハイパーメガホン', price: 320, desc: '前方に大声。広くふきとばして ダメージ', note: '耳せんは 別売り。' },
+  { key: 'mega3', at: 27, r: 3, name: '轟音メガホン', price: 720, desc: '前方に大声。遠くまで ふきとばして 大ダメージ', note: '紫の 音が 目に見える。' },
+  { key: 'paw1', at: 28, r: 1, name: 'ねこパンチ砲', price: 150, desc: 'まっすぐ前の敵に 強いパンチ', note: '肉球は やわらかい。' },
+  { key: 'paw2', at: 29, r: 2, name: 'ねこパンチ砲・改', price: 380, desc: 'まっすぐ前の敵に とても強いパンチ', note: '電気で 二度うち。' },
+  { key: 'paw3', at: 30, r: 3, name: '黄金ねこパンチ砲', price: 800, desc: 'まっすぐ遠くまで ものすごいパンチ', note: '金の 肉球は 縁起物。' },
+  { key: 'pad1', at: 31, r: 1, name: 'いやしの床', price: 150, desc: '足元に置く。10秒間、上にいる仲間のHPが少しずつ回復', note: 'ぐるぐるを 見ていると ねむくなる。' },
+  { key: 'pad2', at: 32, r: 2, name: 'いやしの床L', price: 380, desc: '足元に置く。10秒間、広いはんいの仲間のHPが回復', note: '光の 柱が 立つ。' },
+  { key: 'pad3', at: 33, r: 3, name: '紫雲の床', price: 800, desc: '足元に置く。12秒間、広いはんいの仲間のHPが大きく回復', note: '雲に 乗っている 気分になる。' },
 ];
+// 前の アイテムは 近い ものに 入れかえる（セーブの 読みこみで 使う）
+const ITEM_OLD = { curry: 'tenmusu', sashi: 'ikura', ume: 'choco', clock: 'wara', gum: 'waz1', candy: 'drinkL', bakuchiku: 'bomb1', yakisoba: 'mega1', minibers: 'chi2', assist: 'nuigurumi' };
 const itemByKey = Object.fromEntries(ITEMS.map(i => [i.key, i]));
 
 // ---- クエスト（ヘンリー隊長から受理） ----
@@ -1146,111 +1170,12 @@ const EQUIP_ICON = {
   core(g) { rot(g, -.7, () => { rr(g, 28, 20, 8, 40, 2, '#8b9188'); poly(g, [[20, 4], [26, 4], [28, 12], [36, 12], [38, 4], [44, 4], [44, 16], [36, 22], [28, 22], [20, 16]], '#8b9188'); }); circ(g, 44, 44, 9, '#9fe28c'); circ(g, 44, 44, 4, '#e6ffd8'); },
 };
 // ---- お助けアイテム ----
-const ITEM_ICON = {   // アイテムの 絵（64×64。太い 線・グラデーションの かげ・つや）
-  onigiri(g) {   // 丸みのある 三角の ご飯（白 → かげ）・下に つやのある 海苔・上に 梅干し
-    const rice = () => { g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(37, 6, 41, 10, 44, 15); g.lineTo(57, 39); g.bezierCurveTo(61, 48, 57, 57, 47, 57); g.lineTo(17, 57); g.bezierCurveTo(7, 57, 3, 48, 7, 39); g.lineTo(20, 15); g.bezierCurveTo(23, 10, 27, 6, 32, 6); g.closePath(); };
-    rice(); g.fillStyle = grad(g, 20, 10, 50, 58, ['#ffffff', '#f7f3e6', '#e2dac4']); g.fill();
-    g.save(); rice(); g.clip(); g.fillStyle = 'rgba(180,168,138,.35)'; for (let i = 0; i < 26; i++) { const x = 12 + (i * 37) % 40, y = 16 + (i * 23) % 34; g.beginPath(); g.ellipse(x, y, 1.6, .9, i, 0, 7); g.fill(); } g.restore();
-    rice(); g.stroke();
-    g.save(); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(22, 27, 2.6, 7, .5, 0, 7); g.fill(); g.restore();
-    g.beginPath(); g.roundRect(18, 36, 28, 22, 3); g.fillStyle = grad(g, 18, 36, 46, 58, ['#36503f', '#1d3026', '#142219']); g.fill(); g.stroke();
-    g.save(); g.globalAlpha = .45; line(g, [[22, 40], [22, 54]], 2.2, '#6f9a7c'); line(g, [[27, 40], [27, 46]], 1.6, '#6f9a7c'); g.restore();
-    g.beginPath(); g.arc(32, 26, 7, 0, 7); g.fillStyle = grad(g, 27, 20, 37, 33, ['#ff6a5a', '#d9332b', '#8e1a14']); g.fill(); g.stroke();
-    g.save(); g.fillStyle = 'rgba(255,235,225,.95)'; g.beginPath(); g.ellipse(29.5, 23.5, 2, 1.4, -.6, 0, 7); g.fill(); g.restore();
-  },
-  curry(g) {     // 白い お皿・ごはん・つやのある ルウ・にんじんと じゃがいも・ゆげ
-    g.beginPath(); g.ellipse(32, 41, 28, 15, 0, 0, 7); g.fillStyle = grad(g, 32, 26, 32, 56, ['#ffffff', '#dcd6c6']); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(32, 39, 21, 10, 0, 0, 7); g.fillStyle = '#efe9da'; g.fill();
-    g.beginPath(); g.ellipse(37, 39, 16, 8, 0, 0, 7); g.fillStyle = grad(g, 26, 32, 50, 46, ['#d98a3a', '#a8601c', '#7a3e0e']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
-    g.beginPath(); g.ellipse(21, 37, 10, 7, 0, 0, 7); g.fillStyle = grad(g, 12, 30, 28, 44, ['#ffffff', '#ece6d4']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
-    for (const [x, y, c] of [[34, 37, '#f08a2a'], [42, 40, '#f6d466'], [38, 43, '#f08a2a']]) { g.beginPath(); g.roundRect(x - 3, y - 2.5, 6, 5, 1.5); g.fillStyle = c; g.fill(); g.lineWidth = 1.6; g.stroke(); g.lineWidth = 3.5; }
-    g.save(); g.fillStyle = 'rgba(255,240,210,.7)'; g.beginPath(); g.ellipse(41, 35, 5, 1.4, -.1, 0, 7); g.fill(); g.restore();
-    for (const x of [22, 32, 42]) { g.save(); g.lineWidth = 2.6; g.strokeStyle = 'rgba(150,146,130,.85)'; g.beginPath(); g.moveTo(x, 25); g.bezierCurveTo(x - 4, 20, x + 4, 15, x, 9); g.stroke(); g.restore(); }
-  },
-  sashi(g) {     // ふろしきで つつんだ お重（結び目・のし紙）
-    g.beginPath(); g.roundRect(9, 24, 46, 32, 5); g.fillStyle = grad(g, 9, 24, 55, 56, ['#6f9ad8', '#3f6fb8', '#28508e']); g.fill(); g.stroke();
-    g.save(); g.globalAlpha = .35; g.strokeStyle = '#fff'; g.lineWidth = 1.5; for (const [x, y] of [[18, 34], [44, 46], [20, 50], [46, 32]]) { g.beginPath(); g.arc(x, y, 3.5, .3, 5.4); g.stroke(); } g.restore();
-    g.beginPath(); g.moveTo(22, 24); g.bezierCurveTo(16, 10, 28, 10, 32, 20); g.bezierCurveTo(36, 10, 48, 10, 42, 24); g.closePath(); g.fillStyle = grad(g, 22, 10, 42, 24, ['#86aee6', '#3f6fb8']); g.fill(); g.stroke();
-    circ(g, 32, 22, 5, '#3f6fb8');
-    g.beginPath(); g.rect(24, 30, 16, 22); g.fillStyle = '#fbf6e6'; g.fill(); g.lineWidth = 2.2; g.stroke(); g.lineWidth = 3.5;
-    g.fillStyle = '#b8342a'; g.font = '900 9px sans-serif'; g.textAlign = 'center'; g.fillText('差', 32, 40); g.fillText('入', 32, 50);
-  },
-  ume(g) {       // 小皿に のった しわしわの 梅干し・しその 葉
-    g.beginPath(); g.ellipse(32, 48, 24, 9, 0, 0, 7); g.fillStyle = grad(g, 32, 40, 32, 57, ['#ffffff', '#c9d6e6']); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(32, 46, 16, 4.5, 0, 0, 7); g.fillStyle = 'rgba(90,120,170,.25)'; g.fill();
-    g.beginPath(); g.ellipse(43, 36, 10, 5, -.6, 0, 7); g.fillStyle = grad(g, 35, 30, 52, 42, ['#8a3a8a', '#5a1f5e']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
-    g.beginPath(); g.arc(30, 33, 15, 0, 7); g.fillStyle = grad(g, 20, 20, 42, 48, ['#ff7a7a', '#d23b45', '#8e1b2a']); g.fill(); g.stroke();
-    g.save(); g.strokeStyle = 'rgba(120,20,30,.55)'; g.lineWidth = 1.6; for (const [a, b, c, d] of [[22, 30, 28, 36], [33, 24, 37, 32], [26, 40, 33, 42]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2 + 2, (b + d) / 2 - 2, c, d); g.stroke(); } g.restore();
-    g.save(); g.fillStyle = 'rgba(255,235,235,.9)'; g.beginPath(); g.ellipse(24, 25, 4, 2.4, -.6, 0, 7); g.fill(); g.restore();
-  },
-  clock(g) {     // 赤い 目覚まし時計（ベル 2つ・ハンマー・足）
-    for (const s of [-1, 1]) { g.beginPath(); g.arc(32 + s * 15, 14, 7.5, Math.PI, 0); g.closePath(); g.fillStyle = grad(g, 32 + s * 15 - 7, 7, 32 + s * 15 + 7, 14, ['#ffe98a', '#d9a62a']); g.fill(); g.stroke(); }
-    line(g, [[32, 9], [32, 16]], 3); circ(g, 32, 8, 2.5, '#d9a62a');
-    for (const s of [-1, 1]) line(g, [[32 + s * 12, 50], [32 + s * 17, 58]], 3.5);
-    g.beginPath(); g.arc(32, 35, 20, 0, 7); g.fillStyle = grad(g, 18, 18, 46, 54, ['#ff7a6a', '#d8342c', '#8e1a14']); g.fill(); g.stroke();
-    g.beginPath(); g.arc(32, 35, 14, 0, 7); g.fillStyle = grad(g, 22, 25, 42, 47, ['#ffffff', '#ebe4d0']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r0 = i % 3 ? 11.5 : 10; g.save(); g.lineWidth = i % 3 ? 1.2 : 2; g.beginPath(); g.moveTo(32 + Math.sin(a) * r0, 35 - Math.cos(a) * r0); g.lineTo(32 + Math.sin(a) * 13, 35 - Math.cos(a) * 13); g.stroke(); g.restore(); }
-    line(g, [[32, 35], [32, 26]], 2.8); line(g, [[32, 35], [39, 38]], 2.8, '#d8342c'); circ(g, 32, 35, 2, IK);
-    g.save(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(22, 24, 4, 2, -.7, 0, 7); g.fill(); g.restore();
-  },
-  drink(g) {     // 金属の 青い 缶（いなずま）
-    const can = () => { g.beginPath(); g.moveTo(19, 13); g.lineTo(45, 13); g.lineTo(46, 17); g.lineTo(46, 52); g.quadraticCurveTo(46, 58, 40, 58); g.lineTo(24, 58); g.quadraticCurveTo(18, 58, 18, 52); g.lineTo(18, 17); g.closePath(); };
-    can(); g.fillStyle = grad(g, 18, 0, 46, 0, ['#1f4f8e', '#4f9ae0', '#2f6fb8', '#163a6e']); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(32, 12, 13, 4, 0, 0, 7); g.fillStyle = grad(g, 19, 8, 45, 16, ['#f4f6f8', '#9aa4ae']); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(36, 11.5, 4, 1.6, 0, 0, 7); g.fillStyle = '#6a737c'; g.fill();
-    g.beginPath(); g.rect(18, 26, 28, 18); g.fillStyle = grad(g, 18, 26, 18, 44, ['#ffe25a', '#f2b21c']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
-    boltP(g, 32, 35, .55, '#e0342c');
-    g.save(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(22, 17, 3, 36); g.restore();
-  },
-  gum(g) {       // ガムの つつみ（3まい・ピンクと 紫）
-    for (const [i, c1, c2] of [[0, '#c97aa8', '#8a3a6e'], [1, '#e8a2c8', '#b25a8e'], [2, '#ffd0e6', '#e88ab8']]) {
-      g.save(); g.translate(32, 36); g.rotate((i - 1) * .32);
-      g.beginPath(); g.roundRect(-9, -22, 18, 40, 3); g.fillStyle = grad(g, -9, 0, 9, 0, [c1, c2]); g.fill(); g.stroke();
-      g.beginPath(); g.rect(-9, -6, 18, 9); g.fillStyle = '#fff8fc'; g.fill(); g.lineWidth = 2; g.stroke(); g.restore();
-    }
-    g.save(); g.fillStyle = '#8a3a6e'; g.font = '900 7px sans-serif'; g.textAlign = 'center'; g.translate(32, 36); g.rotate(.32); g.fillText('GUM', 0, 1); g.restore();
-  },
-  candy(g) {     // つつみ紙の あめ（金色・うずまき・ねじった 両はし）
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(32 + s * 11, 32); g.lineTo(32 + s * 27, 19); g.quadraticCurveTo(32 + s * 22, 32, 32 + s * 27, 45); g.closePath(); g.fillStyle = grad(g, 32 + s * 11, 20, 32 + s * 27, 44, ['#fff2a8', '#e8b22a']); g.fill(); g.stroke();
-      g.save(); g.globalAlpha = .45; line(g, [[32 + s * 15, 30], [32 + s * 23, 24]], 1.6, '#a87a10'); line(g, [[32 + s * 15, 34], [32 + s * 23, 40]], 1.6, '#a87a10'); g.restore(); }
-    g.beginPath(); g.arc(32, 32, 14, 0, 7); g.fillStyle = grad(g, 22, 20, 42, 46, ['#fff6b0', '#ffc928', '#e08a1a']); g.fill(); g.stroke();
-    g.save(); g.beginPath(); g.arc(32, 32, 12, 0, 7); g.clip(); g.strokeStyle = '#ff6a3a'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(32, 32, 4 + i * 4, i, i + 3.4); g.stroke(); } g.restore();
-    g.save(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(26, 25, 3.5, 2, -.7, 0, 7); g.fill(); g.restore();
-  },
-  bakuchiku(g) { // 赤い 爆竹（3本たば・金の 帯・火花）
-    g.beginPath(); g.moveTo(32, 18); g.quadraticCurveTo(38, 10, 44, 9); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
-    g.lineWidth = 2; starP(g, 46, 8, 7, '#ffd23c'); g.lineWidth = 3.5;
-    for (let i = 0; i < 3; i++) { const x = 13 + i * 13; g.beginPath(); g.roundRect(x, 20, 12, 36, 3); g.fillStyle = grad(g, x, 0, x + 12, 0, ['#ff6a5a', '#d8342c', '#8e1a14']); g.fill(); g.stroke();
-      g.fillStyle = grad(g, x, 0, x + 12, 0, ['#fff2a8', '#d9a62a']); g.fillRect(x + 1.5, 28, 9, 4); g.fillRect(x + 1.5, 44, 9, 4);
-      g.save(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x + 2.5, 22, 2, 32); g.restore(); }
-  },
-  yakisoba(g) {  // 白い 容器に 焼きそば（めん・青のり・紅しょうが）と においの もや
-    g.beginPath(); g.moveTo(8, 34); g.lineTo(56, 34); g.lineTo(50, 56); g.lineTo(14, 56); g.closePath(); g.fillStyle = grad(g, 8, 34, 8, 56, ['#ffffff', '#d8d4c8']); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(32, 33, 23, 9, 0, Math.PI, 0); g.fillStyle = '#b9772e'; g.fill(); g.stroke();
-    g.save(); g.strokeStyle = '#7a4410'; g.lineWidth = 1.8; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(13 + i * 7, 32); g.bezierCurveTo(16 + i * 7, 25, 10 + i * 7, 24, 15 + i * 7, 29); g.stroke(); } g.restore();
-    for (const [x, y] of [[20, 28], [30, 26], [40, 27], [26, 31], [44, 31]]) { g.fillStyle = '#3f8a3a'; g.fillRect(x, y, 2, 2); }
-    g.beginPath(); g.ellipse(36, 28, 4, 2, .3, 0, 7); g.fillStyle = '#e8484c'; g.fill(); g.lineWidth = 1.5; g.stroke(); g.lineWidth = 3.5;
-    for (const [x, d] of [[22, 1], [42, -1]]) { g.save(); g.lineWidth = 2.6; g.strokeStyle = 'rgba(120,160,80,.85)'; g.beginPath(); g.moveTo(x, 18); g.bezierCurveTo(x + 4 * d, 13, x - 4 * d, 9, x + 2 * d, 4); g.stroke(); g.restore(); }
-  },
-  minibers(g) {  // ミニバーサーカー（ちびの 力持ちの 人形）
-    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(32 + s * 17, 34, 7, 9, s * .4, 0, 7); g.fillStyle = grad(g, 25 + s * 17, 26, 39 + s * 17, 42, ['#e8b890', '#b57a52']); g.fill(); g.stroke(); circ(g, 32 + s * 20, 44, 5.5, '#c69c78'); }
-    g.beginPath(); g.roundRect(20, 24, 24, 22, 8); g.fillStyle = grad(g, 20, 24, 44, 46, ['#e8b890', '#b57a52']); g.fill(); g.stroke();
-    g.beginPath(); g.roundRect(21, 42, 22, 9, 3); g.fillStyle = '#d8342c'; g.fill(); g.stroke();
-    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(32 + s * 6 - 4, 50, 8, 9, 3); g.fillStyle = '#b57a52'; g.fill(); g.stroke(); }
-    g.beginPath(); g.arc(32, 15, 9, 0, 7); g.fillStyle = grad(g, 24, 7, 40, 23, ['#f0c49a', '#c69c78']); g.fill(); g.stroke();
-    g.beginPath(); g.arc(32, 12, 9, Math.PI * 1.05, Math.PI * 1.95); g.lineTo(38, 9); g.fillStyle = '#2a2420'; g.fill();
-    line(g, [[28, 16], [30, 15]], 2); line(g, [[34, 15], [36, 16]], 2); line(g, [[29, 20], [35, 20]], 2);
-  },
-  assist(g) {    // アシストフィギュア（台に のって ポーズ・星）
-    g.beginPath(); g.ellipse(32, 52, 21, 6, 0, 0, 7); g.fillStyle = grad(g, 11, 46, 53, 58, ['#ffe98a', '#c99a28']); g.fill(); g.stroke();
-    g.beginPath(); g.roundRect(13, 46, 38, 6, 2); g.fillStyle = '#d9a62a'; g.fill();
-    for (const s of [-1, 1]) line(g, [[32 + s * 5, 47], [32 + s * 6, 39]], 4.5);
-    g.beginPath(); g.roundRect(24, 24, 16, 17, 5); g.fillStyle = grad(g, 24, 24, 40, 41, ['#7fb0e0', '#3f6fb8']); g.fill(); g.stroke();
-    line(g, [[25, 28], [16, 18]], 4.5); line(g, [[39, 28], [46, 16]], 4.5);
-    circ(g, 32, 16, 7.5, '#f6e6d0');
-    g.lineWidth = 2; starP(g, 48, 11, 8, '#ffd23c'); g.lineWidth = 3.5; g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(46.5, 9.5, 1.4, 0, 7); g.fill(); g.restore();
-  },
-};
+// アイテムの 絵：img/items.webp（6×6 マス・1マス 192px）から 切りぬいて かく。ITEMS の at が マスの 番号
+const ITEM_ATLAS = new Image();
+ITEM_ATLAS.onload = () => { for (const id in ICON_CACHE) if (id.startsWith('it:')) delete ICON_CACHE[id]; try { if (S.cur) renderScreen(); } catch (e) { } };
+ITEM_ATLAS.src = 'img/items.webp?v=34a';   // 絵を かえたら v も かえる
+const ITEM_ICON = new Proxy({}, { get: (_, k) => { const it = itemByKey[k]; if (!it) return undefined;
+  return (g) => { if (!ITEM_ATLAS.complete || !ITEM_ATLAS.naturalWidth) return; const c = 192, x = (it.at % 6) * c, y = Math.floor(it.at / 6) * c; g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(ITEM_ATLAS, x, y, c, c, -1, -1, 66, 66); g.restore(); }; } });
 function grad(g, x0, y0, x1, y1, stops) { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
 // ---- 素材（ここは絵の種類。レア度で背景色と金色が変わる） ----
 const MAT_ICON = {
@@ -1311,7 +1236,7 @@ function iconURL(kind, key, size, bg, r, sc = 2) {   // sc：解像度の 倍率
   return (ICON_CACHE[id] = c.toDataURL());
 }
 const icEq = (type, r, size = 48) => `<img class="ic" style="width:${size}px;height:${size}px" src="${iconURL('eq', type, size, RAR_BG[r - 1], r)}">`;
-const icIt = (key, size = 48) => `<img class="ic" style="width:${size}px;height:${size}px" src="${iconURL('it', key, size, '#cdbf92')}">`;
+const icIt = (key, size = 48) => `<img class="ic" style="width:${size}px;height:${size}px" src="${iconURL('it', key, size, RAR_BG[(itemByKey[key] ? itemByKey[key].r : 1) - 1])}">`;
 const icMat = (id, size = 48) => { const m = MATS[id]; return `<img class="ic" style="width:${size}px;height:${size}px" src="${iconURL('mat', m.draw, size, RAR_BG[m.r - 1], m.r)}">`; };
 // 持ち物の 絵：背景なし（透明）・高解像度。大きさは CSS で きめる
 const moPic = (kind, key, r) => `<img class="mo-img" alt="" draggable="false" src="${iconURL(kind, kind === 'mat' ? MATS[key].draw : key, 0, null, r || (kind === 'mat' ? MATS[key].r : 0), 4)}">`;
@@ -1510,7 +1435,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202it1';
+const ASSET_V = '20261202it2';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2474,7 +2399,7 @@ async function boot() {
   uiInit();
   tcv.style.display = 'none'; startGame();
   document.body.dataset.ready = '1';
-  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), iconURL: (...a) => iconURL(...a), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, CREW, animate, STAM};
+  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), iconURL: (...a) => iconURL(...a), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, ITEMS, btUseItem: (i) => btUseItem(i), CREW, animate, STAM};
 }
 
 // =====================================================================
@@ -2522,6 +2447,9 @@ const save = (() => {
   delete s.joinTetsuja; delete s.joinNiko; delete s.joinOke; delete s.joinYofu;
   // 合成・進化は なくなった：進化の玉と 進化ずみの しるしを 消す
   if (s.mats) delete s.mats.x_evo; if (s.chars) for (const k in s.chars) if (s.chars[k]) delete s.chars[k].evo;
+  // アイテムを 新しい 34しゅるいに：前の アイテムは 近い ものへ。ないものは 消す
+  if (s.items) { for (const [o, n] of Object.entries(ITEM_OLD)) if (s.items[o]) { s.items[n] = (s.items[n] || 0) + s.items[o]; delete s.items[o]; } for (const k in s.items) if (!itemByKey[k]) delete s.items[k]; }
+  if (s.set) s.set = s.set.map(k => k ? (itemByKey[k] ? k : itemByKey[ITEM_OLD[k]] ? ITEM_OLD[k] : null) : null);
   if (DIARY.name) s.name = DIARY.name;
   return s;
 })();
@@ -3768,13 +3696,13 @@ function lineupToday() {
 function omItem(p, big) {
   let ic, nm;
   if (p.type === 'char') { const c = crewByKey[p.id], o = owned(p.id); ic = `<span class="face ${o ? '' : 'sil'}"><img src="${F[c.img].src}" alt=""></span>${o ? '' : '<span class="q">？</span>'}`; nm = o ? esc(c.name) : '？？？'; }
-  else if (p.type === 'item') { const it = itemByKey[p.id]; ic = `<img src="${iconURL('it', it.key, 64, '#cdbf92')}" alt="">`; nm = `${esc(it.name)} ×${p.count}`; }
+  else if (p.type === 'item') { const it = itemByKey[p.id]; ic = `<img src="${iconURL('it', it.key, 64, RAR_BG[it.r - 1])}" alt="">`; nm = `${esc(it.name)} ×${p.count}`; }
   else { const m = MATS[p.id]; ic = `<img src="${iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r)}" alt="">`; nm = `${esc(m.name)} ×${p.count}`; }
   const spk = big ? '<span class="spk" style="left:-6px;top:6px">✦</span><span class="spk" style="right:-2px;top:-6px;font-size:16px">✦</span><span class="spk" style="right:-10px;bottom:30px;font-size:14px">✦</span>' : '';
   return `<div class="it"><div class="ic">${ic}</div><div class="nm">${nm}</div>${spk}</div>`;
 }
 const omMini = (p) => p.type === 'char' ? faceImg(p.id, 22, !owned(p.id))
-  : `<img class="mini" src="${p.type === 'item' ? iconURL('it', p.id, 64, '#cdbf92') : (m => iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r))(MATS[p.id])}" alt="">`;
+  : `<img class="mini" src="${p.type === 'item' ? iconURL('it', p.id, 64, RAR_BG[itemByKey[p.id].r - 1]) : (m => iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r))(MATS[p.id])}" alt="">`;
 const OM_BOW = (c1, c2) => `<svg class="bow" viewBox="0 0 78 92"><g stroke="#3a0a0a" stroke-width="2.5" stroke-linejoin="round">
   <path d="M39 22 C20 4 4 10 8 24 C12 36 30 32 39 22 Z" fill="${c1}"/><path d="M39 22 C58 4 74 10 70 24 C66 36 48 32 39 22 Z" fill="${c1}"/>
   <path d="M36 26 L26 60 L32 58 L34 66 Z" fill="${c2}"/><path d="M42 26 L52 60 L46 58 L44 66 Z" fill="${c2}"/>
@@ -3808,7 +3736,7 @@ function gcRoll(amt) {
     }
   } else if (e.type === 'item') {
     const it = itemByKey[e.id]; save.items[it.key] = (save.items[it.key] || 0) + e.count;
-    Object.assign(res, { it: it.key, n: e.count, name: it.name, src: iconURL('it', it.key, 64, '#cdbf92'), big: iconURL('it', it.key, 0, null, 0, 4) });
+    Object.assign(res, { it: it.key, n: e.count, name: it.name, src: iconURL('it', it.key, 64, RAR_BG[it.r - 1]), big: iconURL('it', it.key, 0, null, 0, 4) });
   } else {
     const id = e.type === 'mat' ? e.id : (() => { const en = ENEMIES[Math.floor(Math.random() * ENEMIES.length)]; return e.rarity <= 3 ? en.key + e.rarity : en.key + 1; })();
     const m = MATS[id]; save.mats[id] = have(id) + e.count;
@@ -4648,7 +4576,7 @@ function interact(n) {
       save.gift = true; save.coins += 3000;
       for (const e of ENEMIES) { save.mats[e.key + 1] = have(e.key + 1) + 15; save.mats[e.key + 2] = have(e.key + 2) + 5; save.mats[e.key + 3] = have(e.key + 3) + 2; }
       for (const b of BOSSES) { save.mats['b_' + b.key + 1] = have('b_' + b.key + 1) + 3; save.mats['b_' + b.key + 2] = have('b_' + b.key + 2) + 1; }
-      for (const [k, v] of [['onigiri', 3], ['bakuchiku', 2], ['drink', 1]]) save.items[k] = (save.items[k] || 0) + v;
+      for (const [k, v] of [['onigiri', 3], ['bomb1', 2], ['drink', 1]]) save.items[k] = (save.items[k] || 0) + v;
       save.daily = today(); dirty(); Snd.buy();
       showTalk('受付', `風情ウォッチバスターズへようこそ、${save.name}さん！ 入隊祝いに 3,000朕玉と、素材セット、お助けアイテムをお渡しします。素材は工房の職人ヘンリーへ、レベル上げは Hu-jo Pad（Esc）の「いくせい」からどうぞ。`);
     } else if (save.daily !== today()) {
@@ -5392,7 +5320,7 @@ function btSpawnParty() {
     const c = crewByKey[k], a = makeChar(c), st = totalStats(k), lv = chOf(k).lv;
     a.pos = new Vec3(KZ.start[0] + 1.5 + [0, -1.2, -1.2, -2.4][i], 0, KZ.start[1] + [0, -1.4, 1.4, 0][i]); a.face = Math.PI / 2;
     const m = { kind: 'ally', i, key: k, c, a, pos: a.pos, role: c.role, st, lv, ml: moveLv(lv), hp: st.hp, hpMax: st.hp, cpu: i > 0, down: false, rev: 0,
-      cd: [0, 0, 0, 0], gauge: 0, combo: 0, comboT: 0, act: 0, swing: 0, swingKind: 'melee', dodge: null, dash: null, inv: 0, buf: { atk: 0, waz: 0, guard: 0, shield: 0, regen: 0, slow: 0 }, think: rand(0, .3), aim: Math.PI, face: Math.PI };
+      cd: [0, 0, 0, 0], gauge: 0, combo: 0, comboT: 0, act: 0, swing: 0, swingKind: 'melee', dodge: null, dash: null, inv: 0, buf: { atk: 0, waz: 0, def: 0, guard: 0, shield: 0, regen: 0, slow: 0 }, bv: { atk: 0, waz: 0, def: 0 }, think: rand(0, .3), aim: Math.PI, face: Math.PI };
     // 足もとの役割の色の輪（リーダーは黄色）
     m.ring = piece(app.root, torusMesh(.55, i ? .04 : .07), fxMat(i ? ROLE[c.role][1] : '#ffd84a', 1, .8), [a.pos.x, .05, a.pos.z]); m.ring.render.castShadows = false;
     m.bub = document.createElement('div'); m.bub.className = 'bbub'; $('btTags').appendChild(m.bub);
@@ -5415,7 +5343,7 @@ function btMove(o, vx, vz, dt) {
 // ---- こうげきの計算 ----
 function btPow(m, kind = 'chi') {
   let v = kind === 'waz' ? m.st.waz : kind === 'mix' ? (m.st.chi + m.st.waz) / 2 : m.st.chi;
-  if (m.buf.atk > 0) v *= 1.2; if (kind === 'waz' && m.buf.waz > 0) v *= 1.2;
+  if (m.buf.atk > 0) v *= 1 + ((m.bv && m.bv.atk) || .2); if (kind === 'waz' && m.buf.waz > 0) v *= 1 + ((m.bv && m.bv.waz) || .2);
   return v * (1 + (m.ml - 1) * .06);
 }
 function btHitEnemy(e, m, mult, kind = 'chi', o = {}) {
@@ -5446,7 +5374,7 @@ function btHitCircle(m, cx, cz, r, mult, kind, o) {
 function btHurt(m, raw, o = {}) {
   if (m.down || m.inv > 0) return;
   let dmg = raw * BT.f * (100 / (100 + m.st.mam));
-  if (m.buf.guard > 0) dmg *= .5; if (m.buf.shield > 0) dmg *= .3;
+  if (m.buf.guard > 0) dmg *= .5; if (m.buf.shield > 0) dmg *= .3; if (m.buf.def > 0 && m.bv) dmg *= 1 - (m.bv.def || 0);
   dmg = Math.max(1, Math.round(dmg * rand(.9, 1.1)));
   m.hp -= dmg; m.hurt = .2; if (m.a && m.a.anim && m.hp > 0) clipOnce(m.a, 'dmg_light', 1.3); m.gauge = Math.min(100, m.gauge + dmg / m.hpMax * 35);
   if (o.slow) m.buf.slow = Math.max(m.buf.slow, o.slow);
@@ -5723,7 +5651,7 @@ function btSearch(k) {
   const r = Math.random();
   if (r < .5) { const en = ENEMIES[Math.floor(Math.random() * ENEMIES.length)], id = en.key + (Math.random() < .3 ? 2 : 1); BT.loot.push(id); btNum(new Vec3(k.x, 0, k.z), MATS[id].name + ' を見つけた', '#fff4b0', 1.4, false, true); }
   else if (r < .8) { const c = 100 + Math.floor(Math.random() * 5) * 50; BT.bonusCoins = (BT.bonusCoins || 0) + c; btNum(new Vec3(k.x, 0, k.z), c + '朕玉 を見つけた', '#ffd84a', 1.4, false, true); }
-  else { const it = ITEMS[Math.floor(Math.random() * 6)]; save.items[it.key] = (save.items[it.key] || 0) + 1; btNum(new Vec3(k.x, 0, k.z), it.name + ' を見つけた', '#c8f08a', 1.4, false, true); }
+  else { const com = ITEMS.filter(x => x.r === 1), it = com[Math.floor(Math.random() * com.length)]; save.items[it.key] = (save.items[it.key] || 0) + 1; btNum(new Vec3(k.x, 0, k.z), it.name + ' を見つけた', '#c8f08a', 1.4, false, true); }
 }
 
 // ---------------------------------------------------------------------
@@ -5935,6 +5863,7 @@ function battleUpdate(dt) {
   for (const m of BT.party) {
     for (let i = 0; i < 4; i++) m.cd[i] = Math.max(0, m.cd[i] - dt);
     for (const k in m.buf) m.buf[k] = Math.max(0, m.buf[k] - dt);
+    for (const k in m.bv) if (!(m.buf[k] > 0)) m.bv[k] = 0;
     m.act = Math.max(0, m.act - dt); m.comboT = Math.max(0, m.comboT - dt); m.inv = Math.max(0, m.inv - dt); m.swing = Math.max(0, m.swing - dt); m.hurt = Math.max(0, (m.hurt || 0) - dt);
     if (m.buf.regen > 0 && !m.down && Math.floor(BT.t * 2) !== Math.floor((BT.t - dt) * 2)) btHeal(m, m.hpMax * .04);
     let mv = false;
@@ -6003,17 +5932,30 @@ function btUseItem(i) {
   const m = BT.leader, k = save.set[i]; if (!k || m.down || BT.phase !== 'play') return;
   if ((save.items[k] || 0) <= 0) { Snd.err(); btLog('その アイテムは もう ない'); return; }
   const it = itemByKey[k]; save.items[k]--; dirty(); se('release1', .4); btNum(m.pos, it.name, '#c8f08a', 2.8, false, true);
-  if (k === 'onigiri') btHeal(m, m.hpMax * .3);
-  else if (k === 'curry') { btHeal(m, m.hpMax * .6); m.buf.regen = 10; }
-  else if (k === 'sashi') alive().forEach(o => d2(o.pos, m.pos) < 9 && btHeal(o, o.hpMax * .3));
-  else if (k === 'ume') { m.buf.slow = 0; btHeal(m, m.hpMax * .1); }
-  else if (k === 'clock') { const d = BT.party.filter(o => o.down).sort((a, b) => d2(a.pos, m.pos) - d2(b.pos, m.pos))[0]; if (d) btRevive(d, .5); else btLog('ダウンしている仲間がいない（アイテムは使ってしまった）'); }
-  else if (k === 'drink' || k === 'minibers') m.buf.atk = 30;
-  else if (k === 'gum') m.buf.waz = 30;
-  else if (k === 'candy') m.gauge = Math.min(100, m.gauge + 30);
-  else if (k === 'bakuchiku') { btHitCircle(m, m.pos.x + Math.sin(m.face) * 2.5, m.pos.z + Math.cos(m.face) * 2.5, 4, 3, 'chi', { stun: 1, kb: .8 }); btRing(m.pos.x + Math.sin(m.face) * 2.5, m.pos.z + Math.cos(m.face) * 2.5, 4, '#ffb347', .4); se('boom1', .6); BT.quake = .4; }
-  else if (k === 'yakisoba') { for (let i = 0; i < 16; i++) btLater(i * .5, () => !m.down && (btAutoAim(m), btHitArc(m, 3.5, 70, .8, 'chi', { g: .5 }), btArc(m, 3.5, '#d9b070'))); }
-  else if (k === 'assist') { BT.slowAll = 10; btRing(m.pos.x, m.pos.z, 12, '#dcbc55', .7); }
+  const fx = m.pos.x + Math.sin(m.face) * 3, fz = m.pos.z + Math.cos(m.face) * 3;
+  const buff = (kind, v, all, col, word) => { for (const o of all ? alive().filter(o => d2(o.pos, m.pos) < 9) : [m]) { o.buf[kind] = 30; o.bv[kind] = Math.max(v, o.bv[kind] > 0 && o.buf[kind] > 0 ? o.bv[kind] : 0); btNum(o.pos, word, col, 2.6); } btRing(m.pos.x, m.pos.z, all ? 9 : 1.6, col, .5); };
+  const boom = (r, mult, stun) => { btHitCircle(m, fx, fz, r, mult, 'chi', { stun, kb: .8 }); btRing(fx, fz, r, '#ffb347', .4); se('boom1', .6); BT.quake = .3 + r * .05; };
+  const trap = (r, mult, stun, col) => { btHitCircle(m, m.pos.x, m.pos.z, r, mult, 'waz', { stun, kb: .2 }); btRing(m.pos.x, m.pos.z, r, col, .6); se('glass2', .5); };
+  const shout = (range, deg, mult) => { m.aim = m.face; btHitArc(m, range, deg, mult, 'waz', { kb: 1.6, stun: .5 }); btArc(m, range, '#bfe6ff'); BT.quake = .2; };
+  const punch = (range, mult) => { btAutoAim(m); btHitArc(m, range, 26, mult, 'chi', { kb: 1.2 }); btArc(m, range, '#ffd6e0'); se('boom1', .4); };
+  const pad = (r, t, pct, col) => { const x = m.pos.x, z = m.pos.z; btRing(x, z, r, col, .8); for (let i = 1; i <= t * 2; i++) btLater(i * .5, () => { for (const o of alive()) if (Math.hypot(o.pos.x - x, o.pos.z - z) < r) btHeal(o, o.hpMax * pct); if (i % 2 === 0) btRing(x, z, r, col, .5); }); };
+  const heal = (v) => btHeal(m, m.hpMax * v), gauge = (v) => { m.gauge = Math.min(100, m.gauge + v); btNum(m.pos, 'ゲージ↑', '#ffd84a', 2.6); };
+  ({
+    choco: () => { heal(.2); m.buf.slow = 0; }, onigiri: () => heal(.3), tenmusu: () => heal(.6),
+    ikura: () => { alive().forEach(o => d2(o.pos, m.pos) < 9 && btHeal(o, o.hpMax * .6)); btRing(m.pos.x, m.pos.z, 9, '#8fe08a', .6); },
+    drink: () => gauge(25), drinkL: () => gauge(50), drinkK: () => gauge(100),
+    chi1: () => buff('atk', .15, 0, '#ff8a6a', 'ちから↑'), chi2: () => buff('atk', .3, 0, '#ffc23a', 'ちから↑↑'), chi3: () => buff('atk', .4, 1, '#c27bff', 'ちから↑↑↑'),
+    waz1: () => buff('waz', .15, 0, '#7fc8ff', 'わざ↑'), waz2: () => buff('waz', .3, 0, '#4fa8ff', 'わざ↑↑'), waz3: () => buff('waz', .4, 1, '#c27bff', 'わざ↑↑↑'),
+    mam1: () => buff('def', .15, 0, '#d8b48a', 'まもり↑'), mam2: () => buff('def', .3, 0, '#6aa8ff', 'まもり↑↑'), mam3: () => buff('def', .4, 1, '#ffd84a', 'まもり↑↑↑'),
+    wara: () => { const d = BT.party.filter(o => o.down).sort((a, b) => d2(a.pos, m.pos) - d2(b.pos, m.pos))[0]; if (d) btRevive(d, .5); else btLog('ダウンしている仲間がいない（アイテムは使ってしまった）'); },
+    nuigurumi: () => { BT.slowAll = 10; btRing(m.pos.x, m.pos.z, 12, '#ffb35a', .7); },
+    daruma: () => { m.inv = Math.max(m.inv, 6); btNum(m.pos, 'むてき！', '#ff7a5a', 2.6); btRing(m.pos.x, m.pos.z, 1.8, '#ff7a5a', .6); },
+    trap1: () => trap(3, .6, 1.5, '#ffe04a'), trap2: () => trap(4, 1.1, 2.5, '#6ab0ff'), trap3: () => trap(5.5, 1.8, 3.5, '#c27bff'),
+    bomb1: () => boom(3.2, 3, 1), bomb2: () => boom(4.2, 5, 1.5), bomb3: () => boom(5.5, 8, 2),
+    mega1: () => shout(6, 70, 1), mega2: () => shout(7.5, 80, 1.8), mega3: () => shout(9, 90, 3),
+    paw1: () => punch(7, 4), paw2: () => punch(8.5, 7), paw3: () => punch(10, 12),
+    pad1: () => pad(3, 10, .03, '#7fe0b0'), pad2: () => pad(4.2, 10, .04, '#5fe0d8'), pad3: () => pad(5, 12, .06, '#c79bff'),
+  })[k]?.();
 }
 // CPU の隊員：近くの敵をねらい、役割どおりに動く。ダウンした仲間は起こしに行く
 function btCpu(m, dt) {

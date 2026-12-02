@@ -102,9 +102,75 @@
         },
         {
           "type": "item",
-          "id": "assist",
-          "count": 3,
-          "weight": 4
+          "id": "ikura",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "drinkK",
+          "count": 1,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "chi3",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "waz3",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "mam3",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "nuigurumi",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "daruma",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "trap3",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "type": "item",
+          "id": "bomb3",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "type": "item",
+          "id": "mega3",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "type": "item",
+          "id": "paw3",
+          "count": 2,
+          "weight": 1
+        },
+        {
+          "type": "item",
+          "id": "pad3",
+          "count": 2,
+          "weight": 1
         }
       ],
       "note": "激レア隊員・特別アイテム など"
@@ -165,22 +231,76 @@
           "weight": 3
         },
         {
-          "type": "item",
-          "id": "clock",
-          "count": 2,
-          "weight": 6
-        },
-        {
-          "type": "item",
-          "id": "candy",
-          "count": 3,
-          "weight": 6
-        },
-        {
           "type": "matRandom",
           "rarity": 3,
           "count": 1,
           "weight": 8
+        },
+        {
+          "type": "item",
+          "id": "tenmusu",
+          "count": 3,
+          "weight": 3
+        },
+        {
+          "type": "item",
+          "id": "drinkL",
+          "count": 2,
+          "weight": 3
+        },
+        {
+          "type": "item",
+          "id": "chi2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "waz2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "mam2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "wara",
+          "count": 2,
+          "weight": 3
+        },
+        {
+          "type": "item",
+          "id": "trap2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "bomb2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "mega2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "paw2",
+          "count": 2,
+          "weight": 2
+        },
+        {
+          "type": "item",
+          "id": "pad2",
+          "count": 2,
+          "weight": 2
         }
       ],
       "note": "レア隊員・べんりな アイテム など"
@@ -201,42 +321,6 @@
       },
       "pool": [
         {
-          "type": "item",
-          "id": "onigiri",
-          "count": 3,
-          "weight": 20
-        },
-        {
-          "type": "item",
-          "id": "curry",
-          "count": 1,
-          "weight": 10
-        },
-        {
-          "type": "item",
-          "id": "ume",
-          "count": 2,
-          "weight": 10
-        },
-        {
-          "type": "item",
-          "id": "drink",
-          "count": 2,
-          "weight": 10
-        },
-        {
-          "type": "item",
-          "id": "gum",
-          "count": 2,
-          "weight": 10
-        },
-        {
-          "type": "item",
-          "id": "bakuchiku",
-          "count": 2,
-          "weight": 10
-        },
-        {
           "type": "matRandom",
           "rarity": 1,
           "count": 4,
@@ -247,6 +331,72 @@
           "rarity": 2,
           "count": 2,
           "weight": 15
+        },
+        {
+          "type": "item",
+          "id": "onigiri",
+          "count": 3,
+          "weight": 14
+        },
+        {
+          "type": "item",
+          "id": "choco",
+          "count": 3,
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "id": "drink",
+          "count": 2,
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "id": "chi1",
+          "count": 2,
+          "weight": 6
+        },
+        {
+          "type": "item",
+          "id": "waz1",
+          "count": 2,
+          "weight": 6
+        },
+        {
+          "type": "item",
+          "id": "mam1",
+          "count": 2,
+          "weight": 6
+        },
+        {
+          "type": "item",
+          "id": "trap1",
+          "count": 2,
+          "weight": 5
+        },
+        {
+          "type": "item",
+          "id": "bomb1",
+          "count": 2,
+          "weight": 8
+        },
+        {
+          "type": "item",
+          "id": "mega1",
+          "count": 2,
+          "weight": 5
+        },
+        {
+          "type": "item",
+          "id": "paw1",
+          "count": 2,
+          "weight": 5
+        },
+        {
+          "type": "item",
+          "id": "pad1",
+          "count": 2,
+          "weight": 5
         }
       ],
       "note": "おにぎり・回復アイテム など"
