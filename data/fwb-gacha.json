@@ -36,6 +36,14 @@
   "dailyLimit": 10,
   "_newCharBonus": "まだ仲間でないキャラの重みを何倍にするか",
   "newCharBonus": 2,
+  "_lineup": "本日のお品書き：毎日 0:00 に 大当たり・中当たり・小当たりの 中身を ランダムで えらぶ数。ガシャは その中から 出る（pool の weight の 割合で）",
+  "lineup": {
+    "counts": {
+      "jackpot": 1,
+      "rare": 3,
+      "normal": 3
+    }
+  },
   "capsules": {
     "gray": {
       "name": "灰色",

@@ -403,6 +403,43 @@
   #dex .find .res button:hover, #dex .find .res button.on { border-color:#ffc928; }
   #dex .find .res img { width:34px; height:34px; border-radius:50%; object-fit:cover; object-position:50% 10%; background:#3e3360; }
   #dex .find .hint { font-family:'FWBMaru', sans-serif; font-size:13px; color:#b9b4dc; }
+  /* ---- 本日のお品書き（朕銭ガシャの きょうの 中身） ---- */
+  .om { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(780px, calc(100% - 24px)); box-sizing:border-box; padding:46px 26px 18px; border-radius:18px;
+    border:8px solid #6b3a16; box-shadow:inset 0 0 0 3px #e6b54a, 0 10px 0 #2a1406, 0 18px 40px #000a; color:#3a2208; font-family:'FWB', sans-serif;
+    background:radial-gradient(ellipse at 85% 100%, #9cc4e855 0, transparent 40%), linear-gradient(#fbf2da,#f1dfb6); }
+  .om::before { content:''; position:absolute; inset:0; border-radius:10px; pointer-events:none; opacity:.18;
+    background:radial-gradient(circle at 50% 100%, transparent 0 14px, #5a86c0 15px 17px, transparent 18px 24px, #5a86c0 25px 27px, transparent 28px) 0 0/40px 20px;
+    -webkit-mask:linear-gradient(135deg, transparent 55%, #000 85%); mask:linear-gradient(135deg, transparent 55%, #000 85%); }
+  .om .bow { position:absolute; top:-26px; width:78px; height:92px; } .om .bow.l { left:-24px; } .om .bow.r { right:-24px; transform:scaleX(-1); }
+  .om .plq { position:absolute; left:50%; top:-30px; transform:translateX(-50%); padding:6px 40px 8px; border-radius:10px; white-space:nowrap; font-size:34px; letter-spacing:.08em;
+    background:linear-gradient(#fffaf0,#f3e2bc); border:4px solid #7a1c18; box-shadow:inset 0 0 0 3px #e6b54a, 0 4px 0 #3a0a0a; }
+  .om .plq::before, .om .plq::after { content:''; position:absolute; top:50%; width:14px; height:14px; background:#e6b54a; border:3px solid #7a1c18; transform:translateY(-50%) rotate(45deg); }
+  .om .plq::before { left:-12px; } .om .plq::after { right:-12px; }
+  .om .omr { position:relative; display:grid; grid-template-columns:170px 1fr; align-items:center; gap:12px; padding:10px 0; }
+  .om .omr + .omr { border-top:2px dashed #c9a86a; }
+  .om .rib { justify-self:start; padding:6px 18px 8px; font-size:24px; color:#fff; -webkit-text-stroke:5px #241010; paint-order:stroke fill; transform:rotate(-5deg) skewX(-6deg);
+    border:3px solid #241010; border-radius:6px; box-shadow:inset 0 2px 0 #fff6, 0 4px 0 #241010; white-space:nowrap; }
+  .om .rib.t2 { background:linear-gradient(#e8443c,#b81e22); } .om .rib.t1 { background:linear-gradient(#3fae4a,#22792c); } .om .rib.t0 { background:linear-gradient(#3f7fe0,#1f4fb0); }
+  .om .its { display:flex; gap:14px; align-items:flex-end; min-height:96px; }
+  .om .it { position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:104px; }
+  .om .it .ic { position:relative; width:72px; height:72px; display:grid; place-items:center; }
+  .om .it .ic img { width:64px; height:64px; filter:drop-shadow(0 3px 0 #3a220833); }
+  .om .it .nm { font-family:'FWBMaru', sans-serif; font-size:12px; line-height:1.3; text-align:center; color:#5a3a18; }
+  .om .it .face { width:66px; height:66px; border-radius:50%; overflow:hidden; border:3px solid #3a2208; background:#f6e3b0; }
+  .om .it .face img { width:100%; height:100%; object-fit:cover; object-position:50% 25%; filter:none; }
+  .om .it .face.sil img { filter:brightness(0) opacity(.8); }
+  .om .it .q { position:absolute; inset:0; display:grid; place-items:center; font-size:34px; color:#fff; -webkit-text-stroke:6px #3a2208; paint-order:stroke fill; }
+  .om .omr.big .it { width:150px; } .om .omr.big .it .ic { width:108px; height:108px; }
+  .om .omr.big .it .ic::before { content:''; position:absolute; inset:-18px; border-radius:50%; background:radial-gradient(circle, #fff6b0 0, #ffd23c88 38%, transparent 70%); animation:omGlow 1.6s ease-in-out infinite alternate; }
+  .om .omr.big .it .ic img { position:relative; width:92px; height:92px; } .om .omr.big .it .face { position:relative; width:96px; height:96px; }
+  .om .omr.big .spk { position:absolute; color:#f2b21c; font-size:22px; -webkit-text-stroke:2px #7a4a0e; paint-order:stroke fill; }
+  @keyframes omGlow { to { transform:scale(1.12); opacity:.75; } }
+  .om .empty { font-family:'FWBMaru', sans-serif; font-size:14px; color:#8a6a3a; }
+  .om .note { margin:10px auto 0; width:max-content; max-width:100%; padding:6px 22px; border-radius:20px; background:#fff8e6; border:2px solid #c9a86a; font-size:17px; }
+  .om .note em { font-style:normal; color:#d02a2a; }
+  .om .ft { display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-family:'FWBMaru', sans-serif; font-size:13px; color:#7a5a2a; }
+  .om .ft .btn { font-family:'FWB', sans-serif; }
+  .gcRate .fc img.mini { width:22px; height:22px; border-radius:5px; }
   /* ずかん */
   .photo { position:relative; border:4px solid var(--ink); background:#16210f; height:170px; transform:rotate(-1.5deg); box-shadow:0 4px 0 var(--ink); display:grid; place-items:center; color:#2f6b2a; font:900 70px sans-serif; overflow:visible; }
   .photo img { max-width:92%; max-height:92%; }
@@ -1233,7 +1270,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202dx1';
+const ASSET_V = '20261202om1';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2580,7 +2617,7 @@ function navEnter() {
 }
 function screenBack() {
   stopHold(); stopCharge(); Snd.back();
-  const st = { nakama: S.nk, ikusei: S.ik, quest: S.qs }[S.cur];
+  const st = { nakama: S.nk, ikusei: S.ik, quest: S.qs, gacha: S.gc }[S.cur];
   if (st && st.pop) { closePop(st); renderScreen(); return; }
   if (S.cur === 'nakama' && S.nk.mode === 'list') { S.nk.mode = 'circle'; S.focusKey = 'nkSlot:' + S.nk.slot; renderScreen(); return; }
   if (S.retTo) { const r = S.retTo; S.retTo = null; S.cur = r.name; S.fromPad = r.fromPad; S.focusKey = r.focus; S.pvKey = null; renderScreen(); return; }
@@ -3513,13 +3550,64 @@ const pickW = (arr, w) => { let x = Math.random() * w.reduce((a, b) => a + b, 0)
 // きょうのガシャ回数
 function gachaToday() { if (!save.gday || save.gday.d !== today()) save.gday = { d: today(), n: 0 }; return save.gday; }
 const gachaLeft = () => save.settings.demo ? Infinity : Math.max(0, GDATA.dailyLimit - gachaToday().n);
+// ---- 本日のお品書き：毎日 0:00 に 大当たり・中当たり・小当たりの 中身を ランダムで えらびなおす（ガシャは この中から 出る）----
+//  えらぶ数は data/fwb-gacha.json の lineup.counts。日付と 団で 決まるので、同じ日なら 何回 開いても 同じ
+function seedRng(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+}
+let LINEUP = null;
+const gcPool = (tier) => GDATA.tiers[tier].pool.filter(p => p.type !== 'char' || CREW_KEYS.has(p.id));
+function lineupToday() {
+  const d = today(); if (LINEUP && LINEUP.d === d) return LINEUP;
+  const rnd = seedRng('fwb-lineup|' + d + '|' + TEAM_ID), cnt = (GDATA.lineup && GDATA.lineup.counts) || { jackpot: 1, rare: 3, normal: 3 }, out = { d };
+  for (const tier of TIERS) {
+    const pool = gcPool(tier).map(p => ({ ...p })), pick = [];
+    while (pick.length < (cnt[tier] || 0) && pool.length) {
+      let x = rnd() * pool.reduce((a, p) => a + p.weight, 0), i = 0;
+      for (; i < pool.length - 1; i++) { x -= pool[i].weight; if (x < 0) break; }
+      const p = pool.splice(i, 1)[0];
+      if (p.type === 'matRandom') { const en = ENEMIES[Math.floor(rnd() * ENEMIES.length)]; pick.push({ type: 'mat', id: en.key + Math.min(3, p.rarity), count: p.count, weight: p.weight }); }
+      else pick.push(p);
+    }
+    out[tier] = pick;
+  }
+  return (LINEUP = out);
+}
+// お品書きの 1つぶん（絵と 名前）。まだ 仲間でない 隊員は かげ（？）
+function omItem(p, big) {
+  let ic, nm;
+  if (p.type === 'char') { const c = crewByKey[p.id], o = owned(p.id); ic = `<span class="face ${o ? '' : 'sil'}"><img src="${F[c.img].src}" alt=""></span>${o ? '' : '<span class="q">？</span>'}`; nm = o ? esc(c.name) : '？？？'; }
+  else if (p.type === 'item') { const it = itemByKey[p.id]; ic = `<img src="${iconURL('it', it.key, 64, '#cdbf92')}" alt="">`; nm = `${esc(it.name)} ×${p.count}`; }
+  else { const m = MATS[p.id]; ic = `<img src="${iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r)}" alt="">`; nm = `${esc(m.name)} ×${p.count}`; }
+  const spk = big ? '<span class="spk" style="left:-6px;top:6px">✦</span><span class="spk" style="right:-2px;top:-6px;font-size:16px">✦</span><span class="spk" style="right:-10px;bottom:30px;font-size:14px">✦</span>' : '';
+  return `<div class="it"><div class="ic">${ic}</div><div class="nm">${nm}</div>${spk}</div>`;
+}
+const omMini = (p) => p.type === 'char' ? faceImg(p.id, 22, !owned(p.id))
+  : `<img class="mini" src="${p.type === 'item' ? iconURL('it', p.id, 64, '#cdbf92') : (m => iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r))(MATS[p.id])}" alt="">`;
+const OM_BOW = (c1, c2) => `<svg class="bow" viewBox="0 0 78 92"><g stroke="#3a0a0a" stroke-width="2.5" stroke-linejoin="round">
+  <path d="M39 22 C20 4 4 10 8 24 C12 36 30 32 39 22 Z" fill="${c1}"/><path d="M39 22 C58 4 74 10 70 24 C66 36 48 32 39 22 Z" fill="${c1}"/>
+  <path d="M36 26 L26 60 L32 58 L34 66 Z" fill="${c2}"/><path d="M42 26 L52 60 L46 58 L44 66 Z" fill="${c2}"/>
+  <circle cx="39" cy="23" r="7" fill="${c2}"/><path d="M30 64 h18 l-3 22 h-12 z" fill="${c1}"/><path d="M33 86 v4 M39 86 v5 M45 86 v4" /></g></svg>`;
+function omHtml() {
+  const L = lineupToday(), now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), mins = Math.ceil((next - now) / 60000);
+  const rows = [[2, '大当たり！'], [1, '中当たり！'], [0, '小当たり！']].map(([t, lab]) => {
+    const list = L[TIERS[t]];
+    return `<div class="omr ${t === 2 ? 'big' : ''}"><span class="rib t${t}">${lab}</span><div class="its">${list.length ? list.map(p => omItem(p, t === 2)).join('') : '<span class="empty">きょうは ありません</span>'}</div></div>`;
+  }).join('');
+  return `<div class="om">${OM_BOW('#d23a2a', '#e6b54a')}${OM_BOW('#d23a2a', '#e6b54a').replace('class="bow"', 'class="bow r"')}<div class="plq">本日のお品書き</div>
+    ${rows}
+    <div class="note">※ ラインナップは<em>毎日ランダム</em>で変わります！</div>
+    <div class="ft"><span>つぎの 入れかえ（0:00）まで あと ${Math.floor(mins / 60)}時間${mins % 60}分</span>${B('gcMenuClose', 'ガシャにもどる', 'Esc')}</div></div>`.replace('class="bow" viewBox', 'class="bow l" viewBox');
+}
 // 抽選
 function gcRoll(amt) {
   const R = tierRates(amt); let x = Math.random() * 100, ti = 2;
   if (x < R[2]) ti = 2; else if (x < R[2] + R[1]) ti = 1; else ti = 0;
   const tier = TIERS[ti], T = GDATA.tiers[tier];
   const cap = pickW(T.capsules, T.capsules.map(c => c.weight)).color;
-  const pool = T.pool.filter(p => p.type !== 'char' || CREW_KEYS.has(p.id));
+  const today_ = lineupToday()[tier], pool = today_.length ? today_ : gcPool(tier);   // 本日のお品書きの 中から 出る
   const e = pickW(pool, pool.map(p => p.type === 'char' && !owned(p.id) ? p.weight * GDATA.newCharBonus : p.weight));
   const res = { tier, ti, cap, rate: R[2] };
   if (e.type === 'char') {
@@ -3539,7 +3627,7 @@ function gcRoll(amt) {
   }
   return res;
 }
-S.gc = { amt: 100, shown: .1, res: null, last: null };
+S.gc = { amt: 100, shown: .1, res: null, last: null, pop: null };
 function gcResultText(res) {
   if (!res) return '';
   const lab = GDATA.tiers[res.tier].label;
@@ -3550,15 +3638,15 @@ function gcResultText(res) {
 SCREENS.gacha = () => {
   if (!GDATA) return { title: '朕銭ガシャ', html: '<div class="card"><div class="empty">ガシャの設定（data/fwb-gacha.json）が読めませんでした。GitHub Pages かローカルサーバーで開いてください</div></div>', desc: '', foot: '' };
   const G = S.gc, R = tierRates(G.amt), L = investLadder(), gi = Math.max(0, L.indexOf(G.amt)), day = gachaToday();
-  const faces = (tier) => GDATA.tiers[tier].pool.filter(p => p.type === 'char' && CREW_KEYS.has(p.id)).map(p => faceImg(p.id, 22, !owned(p.id))).join('');
-  const rows = [[2, `<i>●</i> 大当たり`, faces('jackpot') + '<span>激レアアイテム</span>'], [1, `<i>●</i> 中当たり`, faces('rare')], [0, `<i>●</i> 小当たり`, 'アイテム・素材']];
+  const LU = lineupToday(), minis = (tier) => LU[tier].map(omMini).join('');   // 本日のお品書きの 中身（小さい絵）
+  const rows = [[2, `<i>●</i> 大当たり`, minis('jackpot')], [1, `<i>●</i> 中当たり`, minis('rare')], [0, `<i>●</i> 小当たり`, minis('normal')]];
   const capBg = (cd) => cd.rainbow ? 'linear-gradient(135deg,#ff6b6b,#ffd84a,#6be07a,#5cc0ff,#b77cff)' : cd.hex;
   const capDot = (tier) => GDATA.tiers[tier].capsules.map(c => `<span class="capdot" style="background:${capBg(GDATA.capsules[c.color])}" title="${GDATA.capsules[c.color].name}"></span>`).join('');
   return {
     title: '朕銭ガシャ', sub: 'GACHA / 投入した朕銭で大当たり確率が変わる', cols: '1.2fr 1fr',
     html: `<div class="card gcStage"><div class="gcBanner"><small>大当たり確率</small><b id="gcMul">${pct1(G.shown).replace('%', '')}</b><span>%</span></div><canvas id="gcCv"></canvas></div>
       <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;min-height:0">
-        <div style="display:flex;align-items:center;gap:6px"><span class="lbl">投入する朕銭</span><span style="margin-left:auto"></span><button class="pill" data-act="gcMin">最小</button><button class="pill" data-act="gcMax">MAX</button></div>
+        <div style="display:flex;align-items:center;gap:6px"><span class="lbl">投入する朕銭</span><span style="margin-left:auto"></span><button class="pill" data-act="gcMenu">本日のお品書き</button><button class="pill" data-act="gcMin">最小</button><button class="pill" data-act="gcMax">MAX</button></div>
         <div class="gcAmt"><button class="gcArrow" data-act="hold:gcDown">◀</button><div class="val"><span class="coin"></span><span id="gcAmt">${fmt(G.amt)}</span></div><button class="gcArrow" data-act="hold:gcUp">▶</button></div>
         <input type="range" class="gcRange" id="gcRange" min="0" max="${L.length - 1}" step="1" value="${gi}">
         <div class="mono" style="display:flex;justify-content:space-between"><span>${fmt(GDATA.invest.min)}</span><span>${fmt(GDATA.invest.max)}</span></div>
@@ -3569,7 +3657,8 @@ SCREENS.gacha = () => {
         </div>
       </div>`,
     desc: G.last ? '前の結果：' + gcResultText(G.last) : `投入する朕銭が多いほど大当たり確率が上がります（${fmt(GDATA.invest.min)}で${pct1(jackpotRate(GDATA.invest.min))}・500で${pct1(jackpotRate(500))}・${fmt(GDATA.invest.max)}で${pct1(jackpotRate(GDATA.invest.max))}）。黒いカプセルが出たら大当たり確定！`,
-    foot: B('hold:gcDown', 'へらす', '◀') + B('hold:gcUp', 'ふやす', '▶') + B('gcMax', 'MAX', 'Y'),
+    foot: B('hold:gcDown', 'へらす', '◀') + B('hold:gcUp', 'ふやす', '▶') + B('gcMax', 'MAX', 'Y') + B('gcMenu', 'お品書き', 'Q'),
+    pop: G.pop === 'menu' ? omHtml() : '',
     after() {
       const rg = $('gcRange');
       rg.oninput = () => gcSetAmt(investLadder()[+rg.value], true);
@@ -3599,6 +3688,8 @@ const gcStep = (d) => { const L = investLadder(), i = L.indexOf(S.gc.amt); gcSet
 Object.assign(ACT, {
   gcUp() { gcStep(1); },
   gcDown() { gcStep(-1); },
+  gcMenu() { S.gc.pop = 'menu'; S.retFocus = S.focusKey; S.focusKey = 'gcMenuClose'; renderScreen(); },
+  gcMenuClose() { closePop(S.gc); renderScreen(); },
   gcMin() { gcSetAmt(GDATA.invest.min); },
   gcMax() { const L = investLadder(); gcSetAmt([...L].reverse().find(v => v <= save.coins) ?? L[0]); },
   gcSpin() {
@@ -5863,7 +5954,7 @@ addEventListener('keydown', (e) => {
         const tabKey = S.cur === 'mochi' ? 'mo' : S.cur === 'zukan' ? 'zk' : S.cur === 'gousei' ? 'gs' : 'ws', n = S.cur === 'mochi' || S.cur === 'gousei' ? 2 : S.cur === 'zukan' ? 4 : 3;
         if (k === 'KeyL' || k === 'KeyR' && S.cur !== 'multi') { const T = S[tabKey]; T.tab = (T.tab + (k === 'KeyR' ? 1 : n - 1)) % n; if (tabKey !== 'ws') T.sel = 0; Snd.move(); renderScreen(); return; }
       }
-      if (S.cur === 'gacha' && (k === 'Enter' || k === 'Space')) return ACT.gcSpin();
+      if (S.cur === 'gacha' && !S.gc.pop && (k === 'Enter' || k === 'Space')) return ACT.gcSpin();
       const b = map[k] && byKey(map[k]);
       if (b) { const [a, ...g] = b.dataset.act.split(':'); setFocus(b, true); doAct(a === 'hold' ? g[0] : a, a === 'hold' ? g.slice(1) : g); return; }
       if (k === 'Digit1' && S.cur === 'nakama') return;
