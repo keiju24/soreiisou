@@ -1354,7 +1354,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202md3';
+const ASSET_V = '20261202md4';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -3188,15 +3188,15 @@ const MEDAL = {
   shima: { t: 'misty', e: 'water', desc: '額に青い火をともす、ふしぎな隊員。背中の風呂敷の中身は、だれも見たことがない。' },
 };
 const MEDAL_CACHE = {};
-// メダルの絵（キャンバス）：もらった お手本の わく（img/medal/frame_<属性>.png。tools/medal/medal_frames.py で 作る）の 下に、属性の 色の 地と 顔を 入れる
-//  まだ 仲間でない ときは 灰色の わくと かげ。わくの 絵が 読めるまでは 作りおきしない
-const MEDAL_IN = { fire: '#fb9e9f', water: '#a1c6fb', thunder: '#ffe696', earth: '#dcb9a1', wind: '#9ff3ab', ice: '#adf6ff', lock: '#e6e6e6' };
+// メダルの絵（キャンバス）：もらった お手本の わく（img/medal/frame.png。色も お手本の まま。tools/medal/medal_frames.py で 作る）の 下に、属性の 色の 地と 顔を 入れる
+//  まだ 仲間でない ときは 灰色の わく（frame_lock.png）と かげ。わくの 絵が 読めるまでは 作りおきしない
+const MEDAL_IN = { fire: '#fbb1b2', water: '#b4d1fb', thunder: '#ffebad', earth: '#dcc1af', wind: '#b2f3bb', ice: '#c4f8ff', lock: '#e6e6e6' };
 const MEDAL_FR = {};
-for (const k of Object.keys(MEDAL_IN)) { const im = new Image(); im.onload = () => { for (const id in MEDAL_CACHE) delete MEDAL_CACHE[id]; if (S.cur === 'zukan') renderScreen(); }; im.src = `img/medal/frame_${k}.png?v=${ASSET_V}`; MEDAL_FR[k] = im; }
+for (const k of ['', 'lock']) { const im = new Image(); im.onload = () => { for (const id in MEDAL_CACHE) delete MEDAL_CACHE[id]; if (S.cur === 'zukan') renderScreen(); }; im.src = `img/medal/frame${k ? '_' + k : ''}.png?v=${ASSET_V}`; MEDAL_FR[k] = im; }
 function medalURL(key, opt = {}) {
   const evo = !!opt.evo, lock = !!opt.lock, gray = !!opt.gray, id = key + (evo ? ':e' : '') + (lock ? ':l' : '') + (gray ? ':g' : '');
   if (MEDAL_CACHE[id]) return MEDAL_CACHE[id];
-  const M2 = MEDAL[key], c = crewByKey[key], im = F[c.img], pk = lock || gray ? 'lock' : M2.e, fr = MEDAL_FR[pk];
+  const M2 = MEDAL[key], c = crewByKey[key], im = F[c.img], pk = lock || gray ? 'lock' : M2.e, fr = MEDAL_FR[pk === 'lock' ? 'lock' : ''];
   const cv = document.createElement('canvas'); cv.width = cv.height = 320; const g = cv.getContext('2d'); g.scale(2, 2);
   const C = 80, R = 60.4;
   g.fillStyle = MEDAL_IN[pk]; g.beginPath(); g.arc(C, C, R + 1, 0, 7); g.fill();
