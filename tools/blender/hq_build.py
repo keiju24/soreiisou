@@ -677,15 +677,7 @@ def hose_tower(x0, z0, w, h, y):
     yy = y + .35
     while yy < y + h: bar(M['steel'], ((x0 + x1) / 2 - .28, yy, z1 + .12), ((x0 + x1) / 2 + .28, yy, z1 + .12), .022); yy += .35
 def gacha(x, z, y):
-    box(M['red'], x - 1.1, x + 1.1, y, y + 1.25, z - .9, z + .9, bevel=.08)
-    box(M['yellow'], x - 1.12, x + 1.12, y + 1.15, y + 1.3, z - .92, z + .92, bevel=.04)
-    ball(glass_mat('gacha_glass', hexc('#d8f0fa'), .3), x, y + 2.05, z, .95, .8, .78, 28)
-    for k in range(22):
-        a = rnd.random() * math.tau; r = rnd.random() * .7; yy = y + 1.45 + rnd.random() * .45
-        ball(C(rnd.choice(['#e0503c', '#3c7fd6', '#f0c048', '#5fbf5a', '#9a5fd0', '#f4f1ea']), .4), x + math.cos(a) * r, yy, z + math.sin(a) * r * .8, .14, .14, .14, 10)
-    cyl(M['yellow'], x, y + 2.9, z, .3, .12); ball(M['lampR'], x, y + 3.05, z, .14, .14, .14)
-    cyl(M['chrome'], x, y + .8, z + .91, .24, .08, 'z', 24); box(M['chrome'], x - .2, x + .2, y + .76, y + .84, z + .95, z + 1.0)
-    box(M['dark'], x - .3, x + .3, y + .15, y + .45, z + .85, z + .92); box(M['steel2'], x + .55, x + .8, y + .85, y + 1.0, z + .9, z + .93)
+    # 機械は ゲームが models/gacha_machine.glb を 置く（tools/blender/gacha_stone_build.py）。ここは 看板と 柱だけ
     sign('朕銭ガシャ', x, y + 4.05, z - 1.65, 3.4, .8, '+z', bg='#2a211c', fg='#f0c048', border='#c9a545')
     for xx in (x - 1.6, x + 1.6): bar(M['wood2'], (xx, y, z - 1.7), (xx, y + 4.4, z - 1.7), .07)
 def buildRoof():

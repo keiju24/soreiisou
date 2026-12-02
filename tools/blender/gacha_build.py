@@ -169,7 +169,10 @@ def cylinder(m, a, b, r, r2=None, seg=24, group='machine'):
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=L)
     me = bpy.data.meshes.new('cy'); bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new('cy', me))
     o.location = (a + b) / 2; o.rotation_euler = (b - a).to_track_quat('Z', 'Y').to_euler(); apply(o)
-    return add(o, m, group)
+    o = add(o, m, group); ax = (b - a).normalized()
+    for pl in o.data.polygons:                     # ふた（はしの まるい 面）は 平らに ぬる（まるく かげが つかないように）
+        if abs(pl.normal.dot(ax)) > .9: pl.use_smooth = False
+    return o
 def cone(m, base, tip, r, seg=16, group='machine', bend=None):
     o = cylinder(m, base, tip, r, .002, seg, group)
     if bend:                                   # 先を 少し 曲げる（角）
