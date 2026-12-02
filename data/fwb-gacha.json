@@ -40,28 +40,28 @@
     "gray": {
       "name": "灰色",
       "rank": 0,
-      "hex": "#9aa0a6"
+      "hex": "#a4a8b0"
     },
     "blue": {
       "name": "青色",
       "rank": 1,
-      "hex": "#3f8fe0"
+      "hex": "#3f5fe0"
     },
-    "red": {
-      "name": "赤色",
+    "purple": {
+      "name": "紫色",
       "rank": 2,
-      "hex": "#d8402f"
+      "hex": "#9a5ce0"
     },
     "gold": {
       "name": "金色",
       "rank": 3,
       "hex": "#f2c230"
     },
-    "black": {
-      "name": "黒色",
+    "rainbow": {
+      "name": "虹色",
       "rank": 4,
-      "hex": "#1b1519",
-      "glow": "#b23cff"
+      "hex": "#f08ad0",
+      "rainbow": true
     }
   },
   "_fakeUpgradeChance": "カプセルがゆれても色が変わらないフェイントの出やすさ（黒以外）",
@@ -74,7 +74,7 @@
       "omen": 1.0,
       "capsules": [
         {
-          "color": "black",
+          "color": "rainbow",
           "weight": 1
         }
       ],
@@ -133,7 +133,7 @@
           "weight": 1
         },
         {
-          "color": "red",
+          "color": "purple",
           "weight": 2
         }
       ],
