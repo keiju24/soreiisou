@@ -383,6 +383,9 @@
   #dex .slot.st1 .c { border-color:#8b88a0; background:radial-gradient(circle at 45% 35%, #b8b6c4, #6c6a7c); }
   #dex .slot.st1 .c img { filter:grayscale(1) brightness(.62) contrast(1.2); }
   #dex .slot .nw { position:absolute; top:calc(50% + 21px); left:50%; transform:translateX(-50%); font-size:10px; color:#fff; padding:0 5px; border-radius:6px; background:#e0338a; border:1.5px solid #fff; white-space:nowrap; }
+  #dex .slot.md .c { width:68px; height:68px; border:none; background:none; box-shadow:none; overflow:visible; }
+  #dex .slot.md .c img { inset:-2px; width:calc(100% + 4px); height:calc(100% + 4px); object-fit:contain; filter:drop-shadow(0 3px 0 #000a); }
+  #dex .slot.md.on .c { border-radius:50%; }
   #dex .slot.none { pointer-events:none; } #dex .slot.none .c { background:none; box-shadow:none; border:2.5px dashed #4a4658; }
   #dex .slot.on .c { border-color:#ffd23c; box-shadow:0 0 0 3px #7a4a0e, 0 0 16px 5px #ffb000aa; animation:dexGlow 1.2s ease-in-out infinite alternate; }
   @keyframes dexGlow { to { box-shadow:0 0 0 3px #7a4a0e, 0 0 24px 9px #ffd23c66; } }
@@ -396,7 +399,7 @@
   #dex .btn2:active { box-shadow:inset 0 3px 0 #fff8, 0 2px 0 #241a3c; translate:0 2px; }
   #dex .btn2 kbd { font:900 11px monospace; min-width:28px; height:24px; padding:0 6px; box-sizing:border-box; display:grid; place-items:center; border-radius:12px; background:#241a3c; color:#fff; }
   #dex .btn2.b { background:linear-gradient(#e4d6ff,#b49ef0); } #dex .btn2.y { background:linear-gradient(#d6f6ff,#7fd6e8); } #dex .btn2.x { background:linear-gradient(#d6ecff,#86bdf6); }
-  #dex .veil { position:absolute; inset:0; background:#060a20cc; display:grid; place-items:center; }
+  #dex .veil { position:absolute; z-index:10; inset:0; background:#060a20cc; display:grid; place-items:center; }
   #dex .find { width:560px; padding:18px; border-radius:16px; border:3px solid #e6b54a; background:linear-gradient(#17225a,#0e1640); display:flex; flex-direction:column; gap:12px; }
   #dex .find h3 { margin:0; font-weight:normal; font-size:24px; }
   #dex .find input { font:20px 'FWBMaru', sans-serif; padding:8px 14px; border-radius:10px; border:3px solid #241a3c; background:#fff8e6; color:#241a3c; outline:none; }
@@ -1274,7 +1277,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202dx3';
+const ASSET_V = '20261202md1';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2549,7 +2552,7 @@ function openPad() { if (padSorting) padSort(false, true); if ($('popLayer')) $(
 function closePad(silent) { stopCharge(); pvHide(); S.retTo = null; if (!silent && $('pad').classList.contains('on')) Snd.back(); $('pad').classList.remove('on'); state.ui = null; S.cur = null; stopHold(); writeSave(); }
 
 // ---- 画面の共通の枠 ----
-const S = { cur: null, fromPad: false, nk: { slot: 0, pick: null, filter: 'all' }, ik: { key: null }, sb: { key: null, pick: null }, mo: { tab: 0, sel: 0 }, zk: { tab: 0, sel: 0, dsel: 0, pg: 0, pop: null, q: '' }, mu: { mode: 'search', quest: 0, cmt: 0, open: 'pub', code: '' }, ws: { tab: 0, type: 'tongs', pick: null }, qs: { sel: 0 }, st: { row: 0 } };
+const S = { cur: null, fromPad: false, nk: { slot: 0, pick: null, filter: 'all' }, ik: { key: null }, sb: { key: null, pick: null }, mo: { tab: 0, sel: 0 }, zk: { dsel: 0, pg: 0, pop: null, q: '', view: 'medal' }, mu: { mode: 'search', quest: 0, cmt: 0, open: 'pub', code: '' }, ws: { tab: 0, type: 'tongs', pick: null }, qs: { sel: 0 }, st: { row: 0 } };
 const SCREENS = {};
 function openScreen(name, fromPad) {
   S.retTo = null; S.pvKey = null; S.nk.mode = 'circle'; S.nk.pop = null; S.ik.pop = null; S.qs.pop = null;
@@ -3067,78 +3070,55 @@ const MEDAL = {
   shima: { t: 'misty', e: 'water', desc: '額に青い火をともす、ふしぎな隊員。背中の風呂敷の中身は、だれも見たことがない。' },
 };
 const MEDAL_CACHE = {};
-// メダルの絵（キャンバス）：種族の色のふち・ギザギザ・顔・属性のしるし・★
+// メダルの絵（キャンバス）：属性の 色の 金属の わく・真珠の びょう・上下の かざり・顔。まだ 仲間でない ときは 灰色と かげ
+const MEDAL_PAL = {
+  fire: { lt: '#ffd2c4', md: '#e0503c', dk: '#5a1410', in: '#ffc9bc' }, water: { lt: '#d0e4ff', md: '#3f7fe0', dk: '#10305e', in: '#bcd6ff' },
+  thunder: { lt: '#fff4b8', md: '#e2ae1c', dk: '#5a420a', in: '#ffeea0' }, earth: { lt: '#f2dcc0', md: '#a06a34', dk: '#3e2410', in: '#ecd2b0' },
+  wind: { lt: '#d4f6d8', md: '#3fa45e', dk: '#124a22', in: '#c2eec8' }, ice: { lt: '#e0f8ff', md: '#5cc0e4', dk: '#124c60', in: '#cdf2fc' },
+  lock: { lt: '#d8d6e0', md: '#7a7888', dk: '#26242e', in: '#a8a6b4' },
+};
 function medalURL(key, opt = {}) {
-  const evo = !!opt.evo, lock = !!opt.lock, id = key + (evo ? ':e' : '') + (lock ? ':l' : '');
+  const evo = !!opt.evo, lock = !!opt.lock, gray = !!opt.gray, id = key + (evo ? ':e' : '') + (lock ? ':l' : '') + (gray ? ':g' : '');
   if (MEDAL_CACHE[id]) return MEDAL_CACHE[id];
-  const M2 = MEDAL[key], T = TRIBES[M2.t], E = ELEMS[M2.e], c = crewByKey[key], im = F[c.img];
+  const M2 = MEDAL[key], c = crewByKey[key], im = F[c.img], P = lock || gray ? MEDAL_PAL.lock : MEDAL_PAL[M2.e];
   const cv = document.createElement('canvas'); cv.width = cv.height = 320; const g = cv.getContext('2d'); g.scale(2, 2);
-  const C = 80, rim = evo ? '#e8c24a' : lock ? '#5a5650' : T.col;
-  // 外のふち（コインのギザギザ）
-  g.fillStyle = '#1d1b19'; g.beginPath();
-  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, r = i % 2 ? 76 : 79; g.lineTo(C + Math.cos(a) * r, C + Math.sin(a) * r); } g.closePath(); g.fill();
-  const gr = g.createRadialGradient(C - 20, C - 24, 10, C, C, 76); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.25, rim); gr.addColorStop(1, '#1d1b19');
-  g.fillStyle = gr; g.beginPath(); g.arc(C, C, 72, 0, 7); g.fill();
-  g.globalAlpha = .35; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(C, C, 66, Math.PI * 1.05, Math.PI * 1.6); g.stroke(); g.globalAlpha = 1;
-  // 内がわ
-  g.fillStyle = lock ? '#3a3834' : '#f4ecd2'; g.beginPath(); g.arc(C, C, 58, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = '#1d1b19'; g.stroke();
-  g.save(); g.beginPath(); g.arc(C, C, 54, 0, 7); g.clip();
-  g.fillStyle = lock ? '#2a2826' : T.col + '33'; g.fillRect(0, 0, 160, 160);
-  if (im && im.width) { const s = 112 / im.height; if (lock) g.filter = 'brightness(0) opacity(.6)'; g.drawImage(im, C - im.width * s / 2, C - 54, im.width * s, im.height * s); g.filter = 'none'; }
+  const C = 80, TAU = Math.PI * 2, rnd = seedRng('medal|' + key);
+  const metal = () => { const gr = g.createLinearGradient(10, 10, 150, 150); gr.addColorStop(0, P.lt); gr.addColorStop(.3, P.md); gr.addColorStop(.5, P.lt); gr.addColorStop(.72, P.md); gr.addColorStop(1, P.lt); return gr; };
+  const poly = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(C + x, C + y) : g.moveTo(C + x, C + y)); g.closePath(); };
+  // 外の わく（金属の 帯。ななめの 光と キラキラ）
+  g.fillStyle = P.dk; g.beginPath(); g.arc(C, C, 79, 0, TAU); g.fill();
+  g.fillStyle = metal(); g.beginPath(); g.arc(C, C, 76, 0, TAU); g.fill();
+  g.save(); g.beginPath(); g.arc(C, C, 76, 0, TAU); g.arc(C, C, 61, 0, TAU, true); g.clip();
+  g.fillStyle = '#ffffff70'; for (let i = -3; i < 6; i++) { const x = i * 34; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 12, 0); g.lineTo(x + 12 + 160, 160); g.lineTo(x + 160, 160); g.fill(); }
+  g.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { const a = rnd() * TAU, r = 62 + rnd() * 13; g.globalAlpha = .4 + rnd() * .6; g.fillRect(C + Math.cos(a) * r, C + Math.sin(a) * r, .9, .9); } g.globalAlpha = 1;
   g.restore();
-  if (lock) { g.fillStyle = '#e6dcc0'; g.font = '900 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('？', C, C + 4); }
-  // 属性のしるし（右下）
-  if (!lock) {
-    g.fillStyle = '#1d1b19'; g.beginPath(); g.arc(C + 46, C + 46, 17, 0, 7); g.fill();
-    g.fillStyle = E.col; g.beginPath(); g.arc(C + 46, C + 46, 14, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.font = `900 17px ${JP}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(E.name, C + 46, C + 47);
-    // ★（下）
-    const n = CREW_RARE[key] + (evo ? 1 : 0);
-    for (let i = 0; i < n; i++) { const x = C - (n - 1) * 9 + i * 18, y = C + 64; g.fillStyle = '#1d1b19'; starP(g, x, y, 8.5, '#1d1b19'); starP(g, x, y, 6.5, evo ? '#fff3b0' : '#ffd84a'); }
+  // 内がわ（ふちの 黒い 線 → うすい 色の 地）
+  g.fillStyle = P.dk; g.beginPath(); g.arc(C, C, 61, 0, TAU); g.fill();
+  g.fillStyle = P.in; g.beginPath(); g.arc(C, C, 57.5, 0, TAU); g.fill();
+  // 顔
+  g.save(); g.beginPath(); g.arc(C, C, 57.5, 0, TAU); g.clip();
+  if (im && im.width) { const s = 128 / im.height; if (lock) g.filter = 'brightness(0) opacity(.55)'; else if (gray) g.filter = 'grayscale(1) brightness(.8)'; g.drawImage(im, C - im.width * s / 2, C - 50, im.width * s, im.height * s); g.filter = 'none'; }
+  g.restore();
+  // 上と 下の かざり（わくから 内がわへ はみ出す）
+  const notch = (pts) => { poly(pts); g.fillStyle = metal(); g.fill(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = P.dk; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#ffffffb0'; poly(pts.map(([x, y]) => [x * .93, y > 0 ? y - 1.6 : y + 1.6])); g.stroke(); };
+  notch([[-35, -72], [35, -72], [27, -47], [17, -55], [-17, -55], [-27, -47]]);
+  poly([[0, -70], [8.5, -59], [-8.5, -59]]); g.fillStyle = P.dk; g.fill(); poly([[0, -66.5], [5, -60.6], [-5, -60.6]]); g.fillStyle = '#fff'; g.fill();
+  notch([[-35, 72], [35, 72], [29, 50], [-29, 50]]);
+  g.strokeStyle = P.dk; g.lineWidth = 2.2; for (const x of [-15, 3, 21]) { g.beginPath(); g.moveTo(C + x - 4, C + 69); g.lineTo(C + x + 4, C + 53); g.stroke(); }
+  // まわりの 真珠の びょう（10こ）
+  for (const d of [38, 62, 90, 118, 142, -38, -62, -90, -118, -142]) {
+    const a = (d - 90) * Math.PI / 180, x = C + Math.cos(a) * 68.5, y = C + Math.sin(a) * 68.5;
+    g.fillStyle = P.dk; g.beginPath(); g.arc(x, y, 5.2, 0, TAU); g.fill();
+    const pr = g.createRadialGradient(x - 1.4, y - 1.6, .4, x, y, 4.2); pr.addColorStop(0, '#fff'); pr.addColorStop(.6, '#e4e2ee'); pr.addColorStop(1, '#9a96aa');
+    g.fillStyle = pr; g.beginPath(); g.arc(x, y, 3.9, 0, TAU); g.fill();
   }
-  if (evo) { g.globalAlpha = .8; starP(g, C - 50, C - 50, 9, '#fffbe0'); starP(g, C + 54, C - 36, 6, '#fffbe0'); g.globalAlpha = 1; }
+  if (evo) { g.globalAlpha = .9; starP(g, C - 48, C - 44, 7, '#fffbe0'); starP(g, C + 50, C - 30, 5, '#fffbe0'); g.globalAlpha = 1; }
   return (MEDAL_CACHE[id] = cv.toDataURL());
 }
 const medalImg = (key, size, opt) => `<img class="medal" style="width:${size}px;height:${size}px" src="${medalURL(key, opt)}">`;
 
-SCREENS.zukan = () => {
-  const Z = S.zk;
-  if (Z.tab === 0) return dexScreen();
-  const tab = Z.tab - 1;   // 1 ブスイ・2 ボス・3 装備
-  const list = tab === 0 ? ENEMIES : tab === 1 ? BOSSES : Object.keys(EQUIPS);
-  Z.sel = Math.min(Z.sel, list.length - 1);
-  let left, right, count;
-  if (tab < 2) {
-    const pre = tab === 0 ? 'e_' : 'b_';
-    count = list.filter(e => save.seen[pre + e.key]).length;
-    left = list.map((e, i) => { const ok = save.seen[pre + e.key]; return `<div class="row ${i === Z.sel ? 'on' : ''} ${ok ? '' : 'unk'}" data-act="zkSel:${i}"><span class="mono" style="width:50px">No.${String(i + 1).padStart(2, '0')}</span><b>${ok ? e.name : '？？？'}</b><span class="mono" style="margin-left:auto">${ok ? '討伐 ' + ok : '未調査'}</span></div>`; }).join('');
-    const e = list[Z.sel], ok = save.seen[pre + e.key];
-    right = `<div style="display:grid;grid-template-columns:190px 1fr;gap:14px">
-        <div class="photo">${tab === 1 && ok ? `<img src="${F[bossOf(e.key).img].src}" style="filter:grayscale(1) sepia(1) hue-rotate(40deg) saturate(2)">` : '<span>？</span>'}${ok ? '<span class="stamp">調査済</span>' : ''}</div>
-        <div><div class="h3">No.${String(Z.sel + 1).padStart(2, '0')} ${ok ? e.name : '？？？'}</div>
-          <div class="b15">${ok ? (tab === 0 ? '出現：' + e.where + '　／　' : 'ボス　／　') + '討伐数 ' + ok : 'まだ出会っていません'}</div>
-          <p class="small" style="font-size:14px;line-height:1.6">${ok ? e.desc : '出動して倒すと、くわしい情報が記録されます。'}</p></div></div>
-      <div class="card dark" style="padding:8px 12px"><span class="lbl">落とす素材</span>
-        <div class="drops">${e.mats.map((n, i) => { const id = (tab === 1 ? 'b_' : '') + e.key + (i + 1); const known = ok || have(id) > 0; return `<div class="drop">${known ? icMat(id, 44) : '<span class="q">？</span>'}<div><b>${known ? n : '？？？'}</b><div class="mono">${'★'.repeat(i + 1)}　所持${have(id)}</div></div></div>`; }).join('')}</div></div>`;
-  } else {
-    count = list.filter(t => [1, 2, 3].some(r => save.crafted[t + r])).length;
-    left = list.map((t, i) => `<div class="row ${i === Z.sel ? 'on' : ''}" data-act="zkSel:${i}">${icEq(t, 1, 30)}<b>${EQUIPS[t].name}</b><span style="margin-left:auto">${[1, 2, 3].map(r => `<span class="rk ${save.crafted[t + r] ? 'on' : ''}">★${r}</span>`).join('')}</span></div>`).join('');
-    const t = list[Z.sel], E = EQUIPS[t];
-    right = `<div class="h3">${E.name}</div><div class="small">材料：${E.src.map(s => s.startsWith('b_') ? BOSSES.find(b => 'b_' + b.key === s).name + '（ボス）' : ENEMIES.find(e => e.key === s).name).join('・')} の素材</div>
-      <div class="tiers">${[1, 2, 3].map(r => `<div class="tier ${save.crafted[t + r] ? '' : 'unk'}">${icEq(t, r, 56)}<div><b>★${r}</b>${save.crafted[t + r] ? ' <span class="tape">作った</span>' : ''}<div class="small">${eqStatText(E.s[r - 1])}${E.t[r - 1] ? '・' + E.t[r - 1] : ''}</div></div></div>`).join('')}</div>`;
-  }
-  return {
-    title: '風情大辞典', sub: 'FILES / ブスイ調査ファイル', cols: '1fr 1.25fr',
-    html: `<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:0">
-        <div style="display:flex;gap:6px;align-items:center">${ZK_TABS.map((t, i) => `<button class="pill ${Z.tab === i ? 'on' : ''}" data-act="zkTab:${i}">${t}</button>`).join('')}<span style="margin-left:auto;font-weight:900">${tab < 2 ? '調査済' : '作った'} ${count} / ${list.length}</span></div>
-        <div class="rows">${left}</div></div>
-      <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px;min-height:0">${right}</div>`,
-    desc: tab < 2 ? '倒した敵と、手に入れた素材が記録されます' : '工房で作った装備が記録されます',
-    foot: '',
-  };
-};
-Object.assign(ACT, { zkTab(i) { S.zk.tab = +i; S.zk.sel = 0; Snd.move(); renderScreen(); }, zkSel(i) { S.zk.sel = +i; Snd.move(); renderScreen(); } });
-const ZK_TABS = ['大辞典', 'ブスイ', 'ボス', '装備'];
+// ずかん ＝ 風情大辞典（前の ブスイ・ボス・装備の 調査ファイルは なくした）
+SCREENS.zukan = () => dexScreen();
 // =====================================================================
 //  風情大辞典：隊員を 番号順に ならべる。1ページ 横3×縦4（見開き 24 わく）。左に 大きな ページ（3Dの すがた・せつめい）
 //   入手済み（仲間にした）＝絵と色　／　発見のみ（出会ったが まだ仲間でない）＝灰色　／　未発見＝番号だけ
@@ -3209,7 +3189,8 @@ function dexScreen() {
   const slot = (i) => {
     if (i >= N) return '<div class="slot none"><div class="c"></div></div>';
     const c = L[i], st = dexState(c.key), T = TRIBES[MEDAL[c.key].t];
-    return `<div class="slot st${st} ${i === Z.dsel ? 'on' : ''}" style="--tc:${T.col}" data-dx="sel:${i}" title="No.${dexNo(i)}"><div class="c">${st ? `<img src="${F[c.img].src}" alt="">` : `<em>${i + 1}</em>`}</div>${st === 2 && !save.seen['v_' + c.key] ? '<span class="nw">NEW!</span>' : ''}</div>`;
+    const md = Z.view === 'medal' && st;   // メダルで ならべる（発見のみは 灰色の メダル）
+    return `<div class="slot st${st} ${md ? 'md' : ''} ${i === Z.dsel ? 'on' : ''}" style="--tc:${T.col}" data-dx="sel:${i}" title="No.${dexNo(i)}"><div class="c">${md ? `<img src="${medalURL(c.key, { evo: st === 2 && isEvo(c.key), gray: st === 1 })}" alt="">` : st ? `<img src="${F[c.img].src}" alt="">` : `<em>${i + 1}</em>`}</div>${st === 2 && !save.seen['v_' + c.key] ? '<span class="nw">NEW!</span>' : ''}</div>`;
   };
   const page = (o) => Array.from({ length: DEX_HALF }, (_, j) => slot(base + o + j)).join('');
   const own = L.filter(c => dexState(c.key) === 2).length, seen = L.filter(c => dexState(c.key) === 1).length;
@@ -3228,7 +3209,7 @@ function dexScreen() {
         <div class="cnt"><div><span class="dot" style="background:radial-gradient(#fff,#e06a8a);border:2px solid #ffd23c"></span>入手済み<b>${own}</b></div>
           <div><span class="dot" style="background:#8b88a0;border:2px solid #c8c6d4"></span>発見のみ<b>${seen}</b></div>
           <div><span class="dot" style="background:#2f2550;border:2px solid #a49cc4"></span>未発見<b>${N - own - seen}</b></div></div>
-        <div class="btns"><button class="btn2 b" data-dx="back"><kbd>Esc</kbd>もどる</button><button class="btn2 y" data-dx="find"><kbd>F</kbd>けんさく</button><button class="btn2 x" data-dx="swap"><kbd>Tab</kbd>きりかえ</button></div>
+        <div class="btns"><button class="btn2 b" data-dx="back"><kbd>Esc</kbd>もどる</button><button class="btn2 y" data-dx="find"><kbd>F</kbd>けんさく</button><button class="btn2 x" data-dx="swap"><kbd>Tab</kbd>${Z.view === 'medal' ? 'かお' : 'メダル'}へ</button></div>
       </div>
       ${pop}
     </div></div>`,
@@ -3263,14 +3244,13 @@ function dexAct(a, v) {
   else if (a === 'find') { Z.pop = 'find'; Snd.ok(); }
   else if (a === 'close') { Z.pop = null; Snd.back(); }
   else if (a === 'jump') { Z.dsel = v; Z.pg = 0; Z.pop = null; Snd.ok(); }
-  else if (a === 'swap') { Z.tab = 1; Z.sel = 0; Z.pop = null; Snd.ok(); }
+  else if (a === 'swap') { Z.view = Z.view === 'medal' ? 'face' : 'medal'; Snd.ok(); }   // きりかえ：一覧を 顔 ⇔ メダル
   renderScreen();
 }
 // 大辞典の キー操作（Hu-jo Pad の 入力から よぶ。つかったら true）
 //  ← → ↑ ↓ えらぶ（はしで 次の 見開きへ）・Q / E ページ（Enter でも 次の ページ）・F けんさく・Tab きりかえ・Esc もどる
 function dexKey(k) {
   const Z = S.zk; if (S.cur !== 'zukan') return false;
-  if (Z.tab !== 0) { if (k !== 'Tab') return false; Z.tab = 0; Snd.ok(); renderScreen(); return true; }   // 調査ファイル → 大辞典
   if (Z.pop) { if (k === 'Escape' || k === 'KeyM') dexAct('close'); return true; }
   const N = dexList().length, i = Z.dsel, sp = Math.floor(i / DEX_PER), o = i % DEX_PER, side = o >= DEX_HALF ? 1 : 0, j = o % DEX_HALF, r = Math.floor(j / DEX_COLS), c = j % DEX_COLS;
   const to = (s, sd, rr, cc) => s * DEX_PER + sd * DEX_HALF + rr * DEX_COLS + cc;
@@ -5942,8 +5922,8 @@ addEventListener('keydown', (e) => {
       const foot = [...$('scrFoot').querySelectorAll('[data-act]')];
       const byKey = (label) => foot.find(b => (b.querySelector('.key') || {}).textContent === label);
       const map = { Enter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift', KeyX: 'X', KeyQ: 'Q', KeyR: 'R', KeyY: 'Y', KeyZ: 'Z', KeyC: 'C' };
-      if (S.cur === 'mochi' || S.cur === 'zukan' || S.cur === 'workshop' || S.cur === 'gousei') {
-        const tabKey = S.cur === 'mochi' ? 'mo' : S.cur === 'zukan' ? 'zk' : S.cur === 'gousei' ? 'gs' : 'ws', n = S.cur === 'mochi' || S.cur === 'gousei' ? 2 : S.cur === 'zukan' ? 4 : 3;
+      if (S.cur === 'mochi' || S.cur === 'workshop' || S.cur === 'gousei') {
+        const tabKey = S.cur === 'mochi' ? 'mo' : S.cur === 'gousei' ? 'gs' : 'ws', n = S.cur === 'mochi' || S.cur === 'gousei' ? 2 : 3;
         if (k === 'KeyL' || k === 'KeyR' && S.cur !== 'multi') { const T = S[tabKey]; T.tab = (T.tab + (k === 'KeyR' ? 1 : n - 1)) % n; if (tabKey !== 'ws') T.sel = 0; Snd.move(); renderScreen(); return; }
       }
       if (S.cur === 'gacha' && !S.gc.pop && (k === 'Enter' || k === 'Space')) return ACT.gcSpin();
