@@ -87,9 +87,12 @@
   .hp-grid { position:absolute; left:calc(144 * var(--u)); top:calc(134 * var(--u)); width:calc(1634 * var(--u)); height:calc(560 * var(--u)); display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); column-gap:calc(80 * var(--u)); row-gap:calc(21 * var(--u)); }
   .hp-tile { position:relative; cursor:pointer; transition:transform .08s ease-out; filter:drop-shadow(0 calc(6 * var(--u)) 0 rgba(150,60,0,.3)); }
   .hp-tile .hp-frame { position:absolute; inset:0; width:100%; height:100%; }
-  .hp-tile .hp-art { position:absolute; left:16%; right:16%; top:7%; height:57%; display:flex; align-items:center; justify-content:center; }
+  .hp-tile .hp-art { position:absolute; left:15%; right:15%; top:8%; height:66%; display:flex; align-items:center; justify-content:center; }
   .hp-tile .hp-art svg { height:100%; width:auto; max-width:100%; overflow:visible; }
   .hp-tile .hp-art img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+  .hp-tile[data-k="ikusei"] .hp-art { top:7%; height:59%; }   /* メーターの「Lv UP」が 名前に かくれないように */
+  .hp-pic { position:relative; height:100%; max-width:100%; }
+  .hp-pic .mpScreen { position:absolute; left:53.2%; top:43.7%; width:30%; height:15%; transform:translate(-50%, -50%) rotate(9deg); display:grid; place-items:center; background:#0c6c12; border-radius:8%; color:#f6fff2; font:calc(26 * var(--u))/1 'FWB', sans-serif; letter-spacing:.06em; }
   .hp-label { position:absolute; left:3%; right:3%; bottom:7%; height:28%; display:flex; align-items:center; justify-content:center; font-size:calc(66 * var(--u)); line-height:1; white-space:nowrap; filter:drop-shadow(0 calc(4 * var(--u)) 0 rgba(58,36,22,.45)); }
   .hp-label.two { letter-spacing:.12em; text-indent:.12em; }
   .hp-label.long { font-size:calc(58 * var(--u)); letter-spacing:calc(-1 * var(--u)); }
@@ -1125,7 +1128,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202h';
+const ASSET_V = '20261202i';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2323,7 +2326,7 @@ function padList() {
 }
 const PAD_SORT_DESC = '入れかえるボタンを2つえらんでください';
 // ---- Hu-jo Pad の メニュー：八角形の ボタン（枠・絵・名前は べつべつの 部品）と 動く 選択枠 ----
-const HP_ICON = { nakama: 'icon_members.png', ikusei: 'icon_training', gousei: 'icon_fusion.png', soubi: 'icon_equipment.png', mochi: 'icon_inventory.png', zukan: 'icon_dictionary.png', multi: 'icon_multiplayer', settei: 'icon_settings' };   // .png は 絵の 画像、それ以外は SVG を 埋めこむ
+const HP_ICON = { nakama: 'icon_members.png', ikusei: 'icon_training.png', gousei: 'icon_fusion.png', soubi: 'icon_equipment.png', mochi: 'icon_inventory.png', zukan: 'icon_dictionary.png', multi: 'icon_multiplayer.png', settei: 'icon_settings.png' };   // .png は 絵の 画像（切りとらずに そのまま）、.png でなければ SVG を 埋めこむ
 const HP_BG = { nakama: ['#fdfbb0', '#f4ea52'], ikusei: ['#ffd8e2', '#f6a2ba'], gousei: ['#ece2ff', '#c8b4f2'], soubi: ['#d4eeff', '#8cc8f2'], mochi: ['#d2f8e2', '#86e2b0'], zukan: ['#fff0cc', '#fcd394'], multi: ['#ece2ff', '#c8b4f2'], settei: ['#f0e8ff', '#d6c8f4'] };
 const HPW = 380, HPH = 302, HPC = 50;   // HPC：角の 丸みの 半径
 const hpRect = (w, h, r, d) => `x="${d}" y="${d}" width="${w - d * 2}" height="${h - d * 2}" rx="${Math.max(0, r - d)}"`;
@@ -2336,7 +2339,10 @@ function hpFrame(k) {   // 枠：角を すこし 丸めた 四角（こげ茶�
 const HP_SVG = {};
 function hpArt(el, k) {   // 絵は SVG を 埋めこむ（フォントの 文字「風情」「Lv UP」「人数」も きれいに）
   const name = HP_ICON[k], put = (t) => { el.innerHTML = t; if (k === 'multi') hpMulti(); };
-  if (name.endsWith('.png')) return put(`<img src="img/hujo_pad/${name}?v=${ASSET_V}" alt="" draggable="false">`);
+  const img = `<img src="img/hujo_pad/${name}?v=${ASSET_V}" alt="" draggable="false">`;
+  // マルチ募集：絵の 緑の 画面の 上に いまの 人数を 重ねる（絵の「2/4」を かくす）
+  if (k === 'multi') return put(`<div class="hp-pic" style="aspect-ratio:325/380">${img}<span class="mpCount mpScreen">1/4</span></div>`);
+  if (name.endsWith('.png')) return put(img);
   if (HP_SVG[name]) return put(HP_SVG[name]);
   fetch(`img/hujo_pad/${name}.svg?v=${ASSET_V}`).then(r => r.ok ? r.text() : Promise.reject()).then(t => { HP_SVG[name] = t; put(t); }).catch(() => { el.innerHTML = `<img src="img/hujo_pad/${name}.svg" alt="">`; });
 }
