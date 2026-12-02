@@ -37,7 +37,7 @@ def colmat(name, hexs, rough=.75, emit=0.):
     b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = 0
     if emit: b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = emit
     return m
-MATS = [colmat('shima_body', '#f2ece0'), colmat('shima_skin', '#f0b48a'), colmat('shima_hair', '#283452', .6), colmat('shima_cloth', '#5d8a2c'), colmat('shima_fire', '#7fd6ff', .4, 3.0)]
+MATS = [colmat('shima_body', '#f2ece0'), colmat('shima_skin', '#f0b48a'), colmat('shima_hair', '#1c2130', .55), colmat('shima_cloth', '#587a28')]
 mesh.data.materials.clear()
 for m in MATS: mesh.data.materials.append(m)
 for pl in mesh.data.polygons:
@@ -46,28 +46,133 @@ for pl in mesh.data.polygons:
         hair = z > 1.47 or y > .04 or (z > 1.32 and y > -.22) or (abs(x) > .27 and z > 1.2 and y > -.3)
         pl.material_index = 2 if hair else 1
     elif z > .7:    # かたの 風呂敷（前で 結んだ ところを 手で にぎっている）
-        hand = y < -.24 and z < .8 and abs(x) < .22
+        hand = y < -.24 and z < .74 and abs(x) < .22
         pl.material_index = 0 if hand else 3
     else:
         pack = y > .17 and z > .22      # 背中の つつみ
         hand = y < -.24 and z > .55 and abs(x) < .22
         pl.material_index = 3 if pack and not hand else 0
-# 額の 青い火（左右 2つ。頭に くっつけて 光らせる）
+# ---- 設定画（models/src/shima_sheet.png）の かざり：体の 表面に レイを とばして はりつける ----
+#   光る 目・額の 青い 火の もよう（角のような もよう）・ほおの 赤い うず・おなかの 水色の うず・こしの 赤い うず
+#   マントの うすい 緑の うず・しっぽ（青い 火の 形）
 import bmesh
-fires = []
+from mathutils.bvhtree import BVHTree
+dg = bpy.context.evaluated_depsgraph_get(); BVH = BVHTree.FromObject(mesh, dg)
+EXTRA = []
+def lnk(o): bpy.context.scene.collection.objects.link(o); EXTRA.append(o); return o
+def hit(p, d):   # p から d の 向きに とばして 当たった ところ（なければ None）
+    r = BVH.ray_cast(p, d.normalized(), 6)
+    return (r[0], r[1]) if r[0] is not None else (None, None)
+def frame(az):   # az：前（−Y）から 横への 角度（度）。とばす 向き d と、面の 横・上の 向き
+    a = math.radians(az); d = Vector((-math.sin(a), math.cos(a), 0)); return d, Vector((math.cos(a), math.sin(a), 0)), Vector((0, 0, 1))
+def on_surf(cx, cz, az, u, v, off=.006):   # (cx, cz) を 中心に (u, v) ずらした 点を 体の 表面へ（もとの 単位）
+    d, tu, tv = frame(az); a = math.radians(az)
+    c = Vector((math.sin(a) * cx if False else cx, 0, cz))
+    p0 = Vector((cx * S, 0, cz * S)) + (tu * u + tv * v) * S - d * 3
+    h, n = hit(p0, d)
+    return (h + n * off * S) if h is not None else None
+def tube(name, m, pts, r, taper=None):
+    pts = [p for p in pts if p is not None]
+    if len(pts) < 2: return
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r * S; cu.bevel_resolution = 3; cu.use_fill_caps = True
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (*p, 1); sp.points[i].radius = taper(i / (len(pts) - 1)) if taper else 1
+    o = lnk(bpy.data.objects.new(name, cu)); cu.materials.append(m)
+def spiral(turns, r1, n=48, start=0., cw=1, r0=.004):
+    return [((r0 + (r1 - r0) * i / n) * math.cos(start + cw * turns * math.tau * i / n), (r0 + (r1 - r0) * i / n) * math.sin(start + cw * turns * math.tau * i / n)) for i in range(n + 1)]
+def swirl(name, m, cx, cz, az, size, r=.009, turns=2.0, cw=1, tail=None):
+    pts = spiral(turns, size, 50, 0, cw) + (tail or [])
+    tube(name, m, [on_surf(cx, cz, az, u, v) for u, v in pts], r, taper=lambda t: .6 + .4 * math.sin(min(1, t * 1.3) * math.pi * .5))
+def patch(name, m, cx, cz, az, rx, rz, off=.004, n=14):   # 体に そった まるい 板（おなかの 水色 など）
+    bm = bmesh.new(); ring = []
+    ctr = on_surf(cx, cz, az, 0, 0, off)
+    for i in range(n * 2):
+        a = i / (n * 2) * math.tau; ring.append(on_surf(cx, cz, az, math.cos(a) * rx, math.sin(a) * rz, off))
+    if ctr is None or any(p is None for p in ring): bm.free(); return
+    vc = bm.verts.new(ctr); vs = [bm.verts.new(p) for p in ring]
+    # 中の 輪も 足して 曲面に そわせる
+    inner = [on_surf(cx, cz, az, math.cos(i / (n * 2) * math.tau) * rx * .55, math.sin(i / (n * 2) * math.tau) * rz * .55, off) for i in range(n * 2)]
+    vi = [bm.verts.new(p) for p in inner]
+    for i in range(n * 2):
+        j = (i + 1) % (n * 2)
+        bm.faces.new((vc, vi[i], vi[j])); bm.faces.new((vi[i], vs[i], vs[j], vi[j]))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    for p in me.polygons: p.use_smooth = True
+    lnk(bpy.data.objects.new(name, me))
+def blob(name, m, pts_r, seg=10):   # 点と 半径の 列で 作る ふくらんだ 形（火・しっぽ）
+    bm = bmesh.new(); rings = []
+    for (p, r) in pts_r:
+        rings.append([bm.verts.new(p + Vector((math.cos(a) * r, math.sin(a) * r * .55, 0)) if False else p + Vector((math.cos(a) * r, 0, math.sin(a) * r))) for a in [i / seg * math.tau for i in range(seg)]])
+    return bm, rings
+M_EYE = colmat('shima_eye', '#d4f6ff', .3, 6.0)
+M_FIRE = colmat('shima_fire', '#7fd0f4', .4, 1.4)
+M_FIRE2 = colmat('shima_fire_line', '#2f8fd0', .4, .8)
+M_RED = colmat('shima_red', '#d8342c', .55)
+M_BELLY = colmat('shima_belly', '#8cc6ec', .6)
+M_BELLY2 = colmat('shima_belly_line', '#3a86c8', .6)
+M_CAPE2 = colmat('shima_cape_line', '#bcd48a', .7)
+M_TAIL = colmat('shima_tail', '#2f7fc8', .5, .25)
+# 光る 目（細い 横長。左右）
 for sx in (1, -1):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
-    for v in bm.verts:
-        t = (v.co.z + 1) / 2
-        v.co.x *= .045 * (1 - t * .7); v.co.y *= .03 * (1 - t * .7); v.co.z *= .075
-        v.co.x += sx * .012 * t; v.co.z += .075
-    me = bpy.data.meshes.new('fire'); bm.to_mesh(me); bm.free(); me.materials.append(MATS[4])
-    o = bpy.data.objects.new('fire', me); bpy.context.scene.collection.objects.link(o)
-    o.location = (sx * .12 * S, -.33 * S, 1.27 * S); o.rotation_euler = (math.radians(-12), 0, math.radians(sx * -12)); fires.append(o)
-for o in fires:
-    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    p = on_surf(sx * .118, 1.27, 0, 0, 0, .004)
+    if p is None: continue
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1)
+    for v in bm.verts: v.co = Vector((v.co.x * .062 * S, v.co.y * .02 * S, v.co.z * .016 * S)) + p
+    me = bpy.data.meshes.new('eye'); bm.to_mesh(me); bm.free(); me.materials.append(M_EYE); lnk(bpy.data.objects.new('eye', me))
+# 額の 青い 火（しずく形で 先が くるんと。中に こい 青の うず）
+for sx in (1, -1):
+    base = on_surf(sx * .105, 1.315, 0, 0, 0, .004)
+    if base is None: continue
+    n0 = Vector((0, -1, .15)).normalized()
+    pr = []
+    for i in range(9):
+        t = i / 8; r = .062 * math.sin(math.pi * min(1, (t + .12) * .95)) ** .8 * (1 - t * .55)
+        p = base + Vector((sx * -.04 * t * t, -.012 * math.sin(t * math.pi), .2 * t)) * S
+        pr.append((p, r * S))
+    bm = bmesh.new(); seg = 14; rings = []
+    for p, r in pr:
+        rings.append([bm.verts.new(p + Vector((math.cos(a) * r, -abs(math.sin(a)) * r * .35 - .002, math.sin(a) * r * .25))) for a in [i / seg * math.tau for i in range(seg)]])
+    for a_, b_ in zip(rings, rings[1:]):
+        for i in range(seg): bm.faces.new((a_[i], a_[(i + 1) % seg], b_[(i + 1) % seg], b_[i]))
+    bm.faces.new(list(reversed(rings[0]))); tip = bm.verts.new(pr[-1][0] + Vector((sx * -.035, -.004, .04)) * S)
+    for i in range(seg): bm.faces.new((rings[-1][i], rings[-1][(i + 1) % seg], tip))
+    me = bpy.data.meshes.new('flame'); bm.to_mesh(me); bm.free(); me.materials.append(M_FIRE)
+    for pl in me.polygons: pl.use_smooth = True
+    lnk(bpy.data.objects.new('flame', me))
+    c = base + Vector((0, -.03, .06)) * S
+    tube('flame_line', M_FIRE2, [c + Vector((x, 0, z)) * S for x, z in spiral(1.5, .028, 34, 0, sx)], .006)
+# ほおの 赤い うず
+for sx in (1, -1): swirl('cheek', M_RED, sx * .15, 1.15, sx * 12, .038, .0072, 2.0, sx)
+# おなかの 水色の うず（板 ＋ こい 青の うず）
+patch('belly', M_BELLY, 0, .43, 0, .14, .12)
+swirl('belly_line', M_BELLY2, 0, .43, 0, .09, .008, 2.2, 1)
+# こしの 赤い うず（左右）
+for sx in (1, -1): swirl('hip', M_RED, sx * .23, .3, sx * 22, .055, .009, 2.0, sx)
+# マントの うすい 緑の うず（せなかと かた）
+for (cx, cz, az, sz) in [(0, .55, 180, .07), (-.16, .66, 180, .06), (.16, .66, 180, .06), (-.13, .42, 180, .065), (.14, .44, 180, .06), (0, .3, 180, .05), (.27, .55, 130, .05), (-.27, .55, -130, .05), (.24, .76, 60, .04), (-.24, .76, -60, .04)]:
+    swirl('cape', M_CAPE2, cx, cz, az, sz, .007, 1.8, 1 if cx >= 0 else -1, tail=[(sz * 1.2, -sz * .3)])
+# しっぽ：青い 火の 形（またの うしろから 下へ、先が 上に くるん）
+pr = []
+for i in range(11):
+    t = i / 10; r = .055 * (math.sin(math.pi * min(1, t * 1.15)) ** .7) * (1 - t * .5) + .004
+    pr.append((Vector((math.sin(t * 2.2) * .03, .17 + .1 * t, .2 - .14 * t + .1 * t * t * t)) * S, r * S))
+bm = bmesh.new(); seg = 12; rings = []
+for p, r in pr:
+    rings.append([bm.verts.new(p + Vector((math.cos(a) * r, 0, math.sin(a) * r))) for a in [i / seg * math.tau for i in range(seg)]])
+for a_, b_ in zip(rings, rings[1:]):
+    for i in range(seg): bm.faces.new((a_[i], a_[(i + 1) % seg], b_[(i + 1) % seg], b_[i]))
+bm.faces.new(list(reversed(rings[0]))); tip = bm.verts.new(pr[-1][0] + Vector((0, .02, .04)) * S)
+for i in range(seg): bm.faces.new((rings[-1][i], rings[-1][(i + 1) % seg], tip))
+me = bpy.data.meshes.new('tail'); bm.to_mesh(me); bm.free(); me.materials.append(M_TAIL)
+for pl in me.polygons: pl.use_smooth = True
+lnk(bpy.data.objects.new('tail', me))
+# まとめる（曲線は メッシュに してから）
 bpy.ops.object.select_all(action='DESELECT')
-for o in fires + [mesh]: o.select_set(True)
+for o in EXTRA:
+    if o.type == 'CURVE':
+        bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target='MESH'); o.select_set(False)
+EXTRA = [o for o in bpy.context.scene.objects if o.name.split('.')[0] in ('eye', 'flame', 'flame_line', 'cheek', 'belly', 'belly_line', 'hip', 'cape', 'tail')]
+for o in EXTRA + [mesh]: o.select_set(True)
 bpy.context.view_layer.objects.active = mesh; bpy.ops.object.join(); mesh = bpy.context.view_layer.objects.active; mesh.name = 'shima'
 
 # ---- 骨 ----
