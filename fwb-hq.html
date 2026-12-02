@@ -1354,7 +1354,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202md2';
+const ASSET_V = '20261202md3';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -3188,50 +3188,26 @@ const MEDAL = {
   shima: { t: 'misty', e: 'water', desc: '額に青い火をともす、ふしぎな隊員。背中の風呂敷の中身は、だれも見たことがない。' },
 };
 const MEDAL_CACHE = {};
-// メダルの絵（キャンバス）：属性の 色の 金属の わく・真珠の びょう・上下の かざり・顔。まだ 仲間でない ときは 灰色と かげ
-const MEDAL_PAL = {
-  fire: { lt: '#ffd2c4', md: '#e0503c', dk: '#5a1410', in: '#ffc9bc' }, water: { lt: '#d0e4ff', md: '#3f7fe0', dk: '#10305e', in: '#bcd6ff' },
-  thunder: { lt: '#fff4b8', md: '#e2ae1c', dk: '#5a420a', in: '#ffeea0' }, earth: { lt: '#f2dcc0', md: '#a06a34', dk: '#3e2410', in: '#ecd2b0' },
-  wind: { lt: '#d4f6d8', md: '#3fa45e', dk: '#124a22', in: '#c2eec8' }, ice: { lt: '#e0f8ff', md: '#5cc0e4', dk: '#124c60', in: '#cdf2fc' },
-  lock: { lt: '#d8d6e0', md: '#7a7888', dk: '#26242e', in: '#a8a6b4' },
-};
+// メダルの絵（キャンバス）：もらった お手本の わく（img/medal/frame_<属性>.png。tools/medal/medal_frames.py で 作る）の 下に、属性の 色の 地と 顔を 入れる
+//  まだ 仲間でない ときは 灰色の わくと かげ。わくの 絵が 読めるまでは 作りおきしない
+const MEDAL_IN = { fire: '#fb9e9f', water: '#a1c6fb', thunder: '#ffe696', earth: '#dcb9a1', wind: '#9ff3ab', ice: '#adf6ff', lock: '#e6e6e6' };
+const MEDAL_FR = {};
+for (const k of Object.keys(MEDAL_IN)) { const im = new Image(); im.onload = () => { for (const id in MEDAL_CACHE) delete MEDAL_CACHE[id]; if (S.cur === 'zukan') renderScreen(); }; im.src = `img/medal/frame_${k}.png?v=${ASSET_V}`; MEDAL_FR[k] = im; }
 function medalURL(key, opt = {}) {
   const evo = !!opt.evo, lock = !!opt.lock, gray = !!opt.gray, id = key + (evo ? ':e' : '') + (lock ? ':l' : '') + (gray ? ':g' : '');
   if (MEDAL_CACHE[id]) return MEDAL_CACHE[id];
-  const M2 = MEDAL[key], c = crewByKey[key], im = F[c.img], P = lock || gray ? MEDAL_PAL.lock : MEDAL_PAL[M2.e];
+  const M2 = MEDAL[key], c = crewByKey[key], im = F[c.img], pk = lock || gray ? 'lock' : M2.e, fr = MEDAL_FR[pk];
   const cv = document.createElement('canvas'); cv.width = cv.height = 320; const g = cv.getContext('2d'); g.scale(2, 2);
-  const C = 80, TAU = Math.PI * 2, rnd = seedRng('medal|' + key);
-  const metal = () => { const gr = g.createLinearGradient(10, 10, 150, 150); gr.addColorStop(0, P.lt); gr.addColorStop(.3, P.md); gr.addColorStop(.5, P.lt); gr.addColorStop(.72, P.md); gr.addColorStop(1, P.lt); return gr; };
-  const poly = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(C + x, C + y) : g.moveTo(C + x, C + y)); g.closePath(); };
-  // 外の わく（金属の 帯。ななめの 光と キラキラ）
-  g.fillStyle = P.dk; g.beginPath(); g.arc(C, C, 79, 0, TAU); g.fill();
-  g.fillStyle = metal(); g.beginPath(); g.arc(C, C, 76, 0, TAU); g.fill();
-  g.save(); g.beginPath(); g.arc(C, C, 76, 0, TAU); g.arc(C, C, 61, 0, TAU, true); g.clip();
-  g.fillStyle = '#ffffff70'; for (let i = -3; i < 6; i++) { const x = i * 34; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 12, 0); g.lineTo(x + 12 + 160, 160); g.lineTo(x + 160, 160); g.fill(); }
-  g.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { const a = rnd() * TAU, r = 62 + rnd() * 13; g.globalAlpha = .4 + rnd() * .6; g.fillRect(C + Math.cos(a) * r, C + Math.sin(a) * r, .9, .9); } g.globalAlpha = 1;
+  const C = 80, R = 60.4;
+  g.fillStyle = MEDAL_IN[pk]; g.beginPath(); g.arc(C, C, R + 1, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(C, C, R + .5, 0, 7); g.clip();
+  if (im && im.width) { const s = 134 / im.height; g.filter = lock ? 'brightness(0) opacity(.55)' : gray ? 'grayscale(1) brightness(.8)' : 'none'; g.drawImage(im, C - im.width * s / 2, C - 52, im.width * s, im.height * s); g.filter = 'none'; }
   g.restore();
-  // 内がわ（ふちの 黒い 線 → うすい 色の 地）
-  g.fillStyle = P.dk; g.beginPath(); g.arc(C, C, 61, 0, TAU); g.fill();
-  g.fillStyle = P.in; g.beginPath(); g.arc(C, C, 57.5, 0, TAU); g.fill();
-  // 顔
-  g.save(); g.beginPath(); g.arc(C, C, 57.5, 0, TAU); g.clip();
-  if (im && im.width) { const s = 128 / im.height; if (lock) g.filter = 'brightness(0) opacity(.55)'; else if (gray) g.filter = 'grayscale(1) brightness(.8)'; g.drawImage(im, C - im.width * s / 2, C - 50, im.width * s, im.height * s); g.filter = 'none'; }
-  g.restore();
-  // 上と 下の かざり（わくから 内がわへ はみ出す）
-  const notch = (pts) => { poly(pts); g.fillStyle = metal(); g.fill(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = P.dk; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#ffffffb0'; poly(pts.map(([x, y]) => [x * .93, y > 0 ? y - 1.6 : y + 1.6])); g.stroke(); };
-  notch([[-35, -72], [35, -72], [27, -47], [17, -55], [-17, -55], [-27, -47]]);
-  poly([[0, -70], [8.5, -59], [-8.5, -59]]); g.fillStyle = P.dk; g.fill(); poly([[0, -66.5], [5, -60.6], [-5, -60.6]]); g.fillStyle = '#fff'; g.fill();
-  notch([[-35, 72], [35, 72], [29, 50], [-29, 50]]);
-  g.strokeStyle = P.dk; g.lineWidth = 2.2; for (const x of [-15, 3, 21]) { g.beginPath(); g.moveTo(C + x - 4, C + 69); g.lineTo(C + x + 4, C + 53); g.stroke(); }
-  // まわりの 真珠の びょう（10こ）
-  for (const d of [38, 62, 90, 118, 142, -38, -62, -90, -118, -142]) {
-    const a = (d - 90) * Math.PI / 180, x = C + Math.cos(a) * 68.5, y = C + Math.sin(a) * 68.5;
-    g.fillStyle = P.dk; g.beginPath(); g.arc(x, y, 5.2, 0, TAU); g.fill();
-    const pr = g.createRadialGradient(x - 1.4, y - 1.6, .4, x, y, 4.2); pr.addColorStop(0, '#fff'); pr.addColorStop(.6, '#e4e2ee'); pr.addColorStop(1, '#9a96aa');
-    g.fillStyle = pr; g.beginPath(); g.arc(x, y, 3.9, 0, TAU); g.fill();
-  }
-  if (evo) { g.globalAlpha = .9; starP(g, C - 48, C - 44, 7, '#fffbe0'); starP(g, C + 50, C - 30, 5, '#fffbe0'); g.globalAlpha = 1; }
-  return (MEDAL_CACHE[id] = cv.toDataURL());
+  const ok = fr && fr.complete && fr.naturalWidth;
+  if (ok) g.drawImage(fr, 0, 0, 160, 160);
+  if (evo) { g.globalAlpha = .9; starP(g, C - 46, C - 46, 7, '#fffbe0'); starP(g, C + 48, C - 32, 5, '#fffbe0'); g.globalAlpha = 1; }
+  const url = cv.toDataURL(); if (ok) MEDAL_CACHE[id] = url;
+  return url;
 }
 const medalImg = (key, size, opt) => `<img class="medal" style="width:${size}px;height:${size}px" src="${medalURL(key, opt)}">`;
 
