@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><!-- 装備：ななめの 剣と きらめき -->
+<defs>
+ <linearGradient id="eqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset="1" stop-color="#e0960e"/></linearGradient>
+</defs>
+<g stroke="#3a2416" stroke-width="5" stroke-linejoin="round">
+ <path d="M40 66 l-22 -18 l7 -8 l22 18z M62 44 l-12 -26 l9 -4 l12 26z M92 34 l0 -28 l10 0 l0 28z" fill="#ffd82a"/>
+</g>
+<g transform="rotate(40 100 104)" stroke="#3a2416" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M84 124 V36 L100 2 L116 36 V124 Z" fill="#eef2f6"/>
+ <path d="M100 6 L116 36 V124 H100 Z" fill="#b6c0cc" stroke="none"/>
+ <path d="M84 124 V36 L100 2 L116 36 V124 Z" fill="none"/>
+ <path d="M100 22 V118" stroke="#ffffff" stroke-width="3" opacity=".9"/>
+ <path d="M62 122 h76 a8 8 0 0 1 0 16 h-76 a8 8 0 0 1 0 -16z" fill="url(#eqG)"/>
+ <rect x="90" y="138" width="20" height="40" rx="4" fill="#9c5424"/>
+ <path d="M90 148 l20 -6 M90 160 l20 -6 M90 172 l20 -6" stroke="#5e2e10" stroke-width="3"/>
+ <circle cx="100" cy="186" r="11" fill="url(#eqG)"/>
+</g>
+</svg>

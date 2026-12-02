@@ -223,7 +223,7 @@ app.root.addChild(camE);
 // =====================================================================
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
-const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202c';   // モデルを直したら かえる（古いキャッシュを 使わない）
+const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202d';   // モデルを直したら かえる（古いキャッシュを 使わない）
 const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes, ...memberRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),

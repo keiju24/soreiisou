@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><!-- きょうのガシャ：灰色の 四角い ガシャ機 -->
+<g stroke="#1b1612" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <rect x="14" y="8" width="92" height="20" rx="4" fill="#8e949b"/>
+ <rect x="18" y="28" width="84" height="56" fill="#f2f4f6"/>
+ <g stroke-width="3"><circle cx="38" cy="66" r="9" fill="#e8463c"/><circle cx="58" cy="70" r="9" fill="#3a9be8"/><circle cx="78" cy="64" r="9" fill="#f6d23a"/><circle cx="48" cy="50" r="8" fill="#47b35a"/><circle cx="70" cy="48" r="8" fill="#e98ad0"/></g>
+ <rect x="14" y="84" width="92" height="48" rx="4" fill="#a8aeb5"/>
+ <circle cx="44" cy="106" r="12" fill="#d7dbe0"/><path d="M44 96 v20" stroke-width="5"/>
+ <rect x="68" y="98" width="26" height="20" rx="3" fill="#3a3a40"/>
+</g>
+<path d="M26 36 v18" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+</svg>
