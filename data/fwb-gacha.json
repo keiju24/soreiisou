@@ -26,24 +26,21 @@
   },
   "jackpotCurve": {
     "_formula": "rate(%) = minRate + (maxRate - minRate) * ((invest - min) / (max - min)) ^ exponent。小数第1位で四捨五入した値で抽選する",
-    "minRate": 0.1,
+    "minRate": 0.2,
     "maxRate": 100.0,
     "exponent": 0.85
   },
-  "_rareShare": "大当たりに漏れた残り（100% - 大当たり確率）のうち、中当たりになる割合",
-  "rareShare": 0.25,
+  "_shares": "大当たりに もれた 残り（100% − 大当たり確率）を、この 比で ほかの 4つに 分ける。投入が 最小（大当たり 0.2%）のとき あたり 1.8%・中当たり 8%・小当たり 30%・はずれ 60% に なる",
+  "shares": {
+    "atari": 1.8,
+    "rare": 8,
+    "normal": 30,
+    "hazure": 60
+  },
   "_dailyLimit": "1日に回せる回数。デモ用の朕玉むげん中は数えない",
   "dailyLimit": 10,
   "_newCharBonus": "まだ仲間でないキャラの重みを何倍にするか",
   "newCharBonus": 2,
-  "_lineup": "本日のお品書き：毎日 0:00 に 大当たり・中当たり・小当たりの 中身を ランダムで えらぶ数。ガシャは その中から 出る（pool の weight の 割合で）",
-  "lineup": {
-    "counts": {
-      "jackpot": 1,
-      "rare": 3,
-      "normal": 3
-    }
-  },
   "capsules": {
     "gray": {
       "name": "灰色",
@@ -74,6 +71,17 @@
   },
   "_fakeUpgradeChance": "カプセルがゆれても色が変わらないフェイントの出やすさ（黒以外）",
   "fakeUpgradeChance": 0.5,
+  "_lineup": "本日のお品書き：毎日 0:00 に それぞれの 区分の 中身を ランダムで えらぶ数。ガシャは その中から 出る（pool の weight の 割合で）",
+  "lineup": {
+    "counts": {
+      "jackpot": 1,
+      "atari": 2,
+      "rare": 3,
+      "normal": 3,
+      "hazure": 3
+    }
+  },
+  "_tiers": "区分（ランクの 低い 順に hazure・normal・rare・atari・jackpot）。label 名前・cutin 開けたときの 帯の 文字・color 色・omen 前ぶれの 出やすさ・capsules カプセルの 色・duplicate 仲間の かさなり・note 景品一覧の 説明・pool 中身",
   "tiers": {
     "jackpot": {
       "label": "大当たり",
@@ -90,6 +98,7 @@
         "lv": 10,
         "coinsIfMax": 1000
       },
+      "note": "激レア隊員 など",
       "pool": [
         {
           "type": "char",
@@ -119,25 +128,22 @@
         }
       ]
     },
-    "rare": {
-      "label": "中当たり",
-      "cutin": "中当たり！",
-      "color": "#7fd3ff",
-      "omen": 0.2,
+    "atari": {
+      "label": "あたり",
+      "cutin": "あたり！",
+      "color": "#ff8ac8",
+      "omen": 0.4,
       "capsules": [
         {
           "color": "gold",
           "weight": 1
-        },
-        {
-          "color": "purple",
-          "weight": 2
         }
       ],
       "duplicate": {
         "lv": 6,
         "coinsIfMax": 300
       },
+      "note": "レア隊員・特別アイテム など",
       "pool": [
         {
           "type": "char",
@@ -181,6 +187,37 @@
         },
         {
           "type": "item",
+          "id": "assist",
+          "count": 1,
+          "weight": 6
+        },
+        {
+          "type": "matRandom",
+          "rarity": 3,
+          "count": 2,
+          "weight": 6
+        }
+      ]
+    },
+    "rare": {
+      "label": "中当たり",
+      "cutin": "中当たり！",
+      "color": "#6fb2ff",
+      "omen": 0.15,
+      "capsules": [
+        {
+          "color": "purple",
+          "weight": 1
+        }
+      ],
+      "duplicate": {
+        "lv": 4,
+        "coinsIfMax": 150
+      },
+      "note": "★3素材・べんりな アイテム など",
+      "pool": [
+        {
+          "type": "item",
           "id": "clock",
           "count": 2,
           "weight": 6
@@ -192,9 +229,21 @@
           "weight": 6
         },
         {
+          "type": "item",
+          "id": "curry",
+          "count": 2,
+          "weight": 6
+        },
+        {
           "type": "matRandom",
           "rarity": 3,
           "count": 1,
+          "weight": 8
+        },
+        {
+          "type": "matRandom",
+          "rarity": 2,
+          "count": 3,
           "weight": 8
         }
       ]
@@ -202,34 +251,25 @@
     "normal": {
       "label": "小当たり",
       "cutin": "小当たり",
-      "color": "#e6dcc0",
+      "color": "#9fd8ff",
       "omen": 0.03,
       "capsules": [
         {
           "color": "blue",
-          "weight": 2
-        },
-        {
-          "color": "gray",
-          "weight": 3
+          "weight": 1
         }
       ],
       "duplicate": {
         "lv": 3,
         "coinsIfMax": 100
       },
+      "note": "おにぎり・回復アイテム など",
       "pool": [
         {
           "type": "item",
           "id": "onigiri",
           "count": 3,
           "weight": 20
-        },
-        {
-          "type": "item",
-          "id": "curry",
-          "count": 1,
-          "weight": 10
         },
         {
           "type": "item",
@@ -245,8 +285,8 @@
         },
         {
           "type": "item",
-          "id": "gum",
-          "count": 2,
+          "id": "curry",
+          "count": 1,
           "weight": 10
         },
         {
@@ -257,15 +297,52 @@
         },
         {
           "type": "matRandom",
-          "rarity": 1,
-          "count": 4,
-          "weight": 30
-        },
-        {
-          "type": "matRandom",
           "rarity": 2,
           "count": 2,
           "weight": 15
+        }
+      ]
+    },
+    "hazure": {
+      "label": "はずれ",
+      "cutin": "はずれ…",
+      "color": "#c8c4b8",
+      "omen": 0,
+      "capsules": [
+        {
+          "color": "gray",
+          "weight": 1
+        }
+      ],
+      "duplicate": {
+        "lv": 1,
+        "coinsIfMax": 50
+      },
+      "note": "★1素材・小さな アイテム など",
+      "pool": [
+        {
+          "type": "matRandom",
+          "rarity": 1,
+          "count": 3,
+          "weight": 30
+        },
+        {
+          "type": "item",
+          "id": "gum",
+          "count": 1,
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "id": "onigiri",
+          "count": 1,
+          "weight": 10
+        },
+        {
+          "type": "item",
+          "id": "drink",
+          "count": 1,
+          "weight": 8
         }
       ]
     }
