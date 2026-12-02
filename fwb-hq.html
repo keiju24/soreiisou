@@ -133,7 +133,7 @@
   #pad.mo .hsub { display:none; }
   #pad.mo .counter { position:absolute; right:calc(34 * var(--u)); top:calc(27 * var(--u)); min-width:calc(168 * var(--u)); height:calc(78 * var(--u)); box-sizing:border-box; margin:0; padding:0 calc(22 * var(--u)) 0 calc(14 * var(--u)); display:flex; align-items:center; gap:0;
     background:linear-gradient(#2a282c, #111); border:calc(4 * var(--u)) solid #fff; border-radius:calc(24 * var(--u)); box-shadow:0 0 0 calc(3 * var(--u)) var(--ink), 0 calc(5 * var(--u)) 0 calc(3 * var(--u)) rgba(120,50,0,.35); color:#fff; font:calc(44 * var(--u))/1 'FWB', sans-serif; }
-  #pad.mo .counter .coin { flex:none; width:calc(50 * var(--u)); height:calc(50 * var(--u)); background:url('img/hujo_pad/currency_icon.svg') center/contain no-repeat; border:0; border-radius:0; box-shadow:none; }
+  #pad.mo .counter .coin { flex:none; width:calc(50 * var(--u)); height:calc(50 * var(--u)); background:url('img/chingyoku.png') center/contain no-repeat; border:0; border-radius:0; box-shadow:none; }
   #pad.mo .counter .coin::after { display:none; }
   #pad.mo .counter .coinsTxt { margin-left:auto; padding-left:calc(14 * var(--u)); white-space:nowrap; }
   #pad.mo #scr { position:absolute; inset:0; display:block; }
@@ -195,8 +195,8 @@
   .htitle { background:var(--hazard); border:4px solid var(--ink); box-shadow:0 4px 0 var(--ink); padding:3px 22px 3px 16px; font-weight:900; font-size:26px; letter-spacing:.1em; transform:rotate(-1deg); margin:0; }
   .hsub { font:800 12px monospace; color:var(--crt); opacity:.75; }
   .counter { margin-left:auto; display:flex; gap:8px; align-items:center; padding:4px 14px; border:4px solid var(--ink); border-radius:10px; background:#10150e; color:var(--crt); font:900 24px "Courier New",monospace; box-shadow:0 4px 0 var(--ink); }
-  .coin { width:22px; height:22px; border-radius:50%; background:#c9a545; border:3px solid var(--ink); display:inline-block; vertical-align:-4px; position:relative; }
-  .coin::after { content:""; position:absolute; left:4px; top:4px; width:5px; height:5px; background:var(--ink); }
+  /* 朕玉（お金）の アイコン：img/chingyoku.png（tools/blender/chingyoku_build.py で 3Dの 朕玉から 作る） */
+  .coin { width:26px; height:26px; background:url('img/chingyoku.png') center/contain no-repeat; display:inline-block; vertical-align:-6px; position:relative; filter:drop-shadow(0 1px 0 #0006); }
   .x { width:50px; height:50px; border-radius:8px; border:4px solid var(--ink); background:linear-gradient(#b5503d,#7d2a1e); color:#f0e3cf; font-size:24px; font-weight:900; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 0 var(--ink); }
   .ptiles { flex:1; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-content:center; }
   .tile { position:relative; width:calc(25% - 18px); height:178px; border:4px solid var(--ink); border-radius:14px; cursor:pointer; background:linear-gradient(#73786c,#565a51); box-shadow:0 7px 0 var(--ink); display:flex; flex-direction:column; align-items:center; padding-top:10px; transition:transform .12s; }
@@ -263,7 +263,7 @@
   .pop.charge { left:50%; top:50%; transform:translate(-50%,-50%); width:520px; }
   .chn { display:flex; align-items:center; gap:10px; } .chn b { font-size:22px; }
   .chbar { display:flex; align-items:center; gap:10px; }
-  .coin.big { width:40px; height:40px; border-width:4px; } .coin.big::after { left:10px; top:10px; width:10px; height:10px; }
+  .coin.big { width:46px; height:46px; }
   .chg { position:relative; flex:1; height:42px; border:4px solid var(--ink); border-radius:8px; background:#2b2a24; overflow:hidden; }
   .chg i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(#f0d36a,#c9952c); }
   .chg em { position:relative; display:block; text-align:center; line-height:34px; font:900 22px "Courier New",monospace; color:#fff6df; font-style:normal; text-shadow:0 2px 0 #000; }
@@ -477,7 +477,7 @@
   #dex .find .res img { width:34px; height:34px; border-radius:50%; object-fit:cover; object-position:50% 10%; background:#3e3360; }
   #dex .find .hint { font-family:'FWBMaru', sans-serif; font-size:13px; color:#b9b4dc; }
 
-  /* ---- 本日のお品書き（朕銭ガシャの きょうの 中身） ---- */
+  /* ---- 本日のお品書き（朕玉ガシャの きょうの 中身） ---- */
   .om { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(780px, calc(100% - 24px)); box-sizing:border-box; padding:46px 26px 18px; border-radius:18px;
     border:8px solid #6b3a16; box-shadow:inset 0 0 0 3px #e6b54a, 0 10px 0 #2a1406, 0 18px 40px #000a; color:#3a2208; font-family:'FWB', sans-serif;
     background:radial-gradient(ellipse at 85% 100%, #9cc4e855 0, transparent 40%), linear-gradient(#fbf2da,#f1dfb6); }
@@ -544,7 +544,7 @@
   .eqn { font-weight:900; font-size:16px; margin-top:4px; }
   /* まだ仲間になっていない隊員（シルエット） */
   .face.lock img { filter:brightness(0) opacity(.45); }
-  /* 朕銭ガシャ */
+  /* 朕玉ガシャ */
   body.game.cine .hud { display:none; }
   #gaRes { position:fixed; left:50%; bottom:34px; transform:translateX(-50%) scale(.85); opacity:0; transition:.25s; z-index:30; min-width:340px; max-width:calc(100% - 40px); text-align:center; background:linear-gradient(#e2d8b9,#cfc39c); color:var(--ink); border:5px solid var(--ink); border-radius:14px; box-shadow:0 6px 0 var(--ink); padding:26px 26px 12px; pointer-events:none; }
   #gaRes.on { opacity:1; transform:translateX(-50%) scale(1); cursor:pointer; animation:gaSlam .38s cubic-bezier(.2,1.4,.4,1) both; }
@@ -840,7 +840,7 @@
         <text x="62" y="74" fill="#8a8a8a" stroke="#2a2418" stroke-width="10" stroke-linejoin="round" paint-order="stroke">Hu-jo Pad</text>
         <text x="58" y="68" fill="#ffffff" stroke="#2a2418" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Hu-jo Pad</text>
       </g></svg></div>
-    <div class="hp-coins"><img src="img/hujo_pad/currency_icon.svg" alt=""><span class="coinsTxt"></span></div>
+    <div class="hp-coins"><img src="img/chingyoku.png" alt=""><span class="coinsTxt"></span></div>
     <button class="hp-close" id="padClose" aria-label="とじる"><span>×</span></button>
     <div class="hp-mid">
       <div class="hp-grid" id="padTiles"></div>
@@ -921,7 +921,7 @@ const TEAM_ID = (() => { try { const q = new URLSearchParams(location.search); i
 const TEAM_ONLY = { kuroneko: 'kuroneko', shima: 'shimainu' };
 const LEADER0 = TEAM_ID === 'shimainu' ? 'shima' : 'kuroneko';
 const CREW = ALL_CREW.filter(c => ['kuroneko', 'shima'].includes(c.key) && (!TEAM_ONLY[c.key] || TEAM_ONLY[c.key] === TEAM_ID)), CREW_KEYS = new Set(CREW.map(c => c.key));
-// 最初からいる隊員。ほかの隊員は屋上の朕銭ガシャで仲間になる
+// 最初からいる隊員。ほかの隊員は屋上の朕玉ガシャで仲間になる
 // 初期キャラ（ゲームを はじめたときの 仲間）：団で ちがう（黒猫団 インポニャン／島犬隊 シマさん）。ほかの 初期キャラは デザインを 作りなおしてから 入れる
 const STARTERS = [LEADER0];
 // ガシャのレア度（1 ノーマル・2 レア・3 ウルトラレア）
@@ -969,7 +969,7 @@ const EQUIPS = {
   garlicrod: { name: 'にんにくの杖', src: ['nin'], s: [{ waz: 30 }, { waz: 70 }, { waz: 110 }], t: ['回復量＋5%', '回復量＋10%', '回復量＋15%・回復した仲間の被ダメ−10%'] },
   armor: { name: '段ボールアーマー', src: ['poi', 'nebo'], s: [{ hp: 60, mam: 20 }, { hp: 120, mam: 45 }, { hp: 200, mam: 80 }], t: ['', '', 'ふっとばされにくい'] },
   earmuff: { name: '防音イヤーマフ', src: ['gaya'], s: [{ mam: 13 }, { mam: 27 }, { mam: 40 }], t: ['音の攻撃のダメージ−20%', '音の攻撃のダメージ−35%', '音の攻撃のダメージ−50%'] },
-  wallet: { name: '朕銭の財布', src: ['poi'], s: [{ hp: 20 }, { hp: 40 }, { hp: 60 }], t: ['もらえる朕銭＋10%', 'もらえる朕銭＋20%', 'もらえる朕銭＋30%'] },
+  wallet: { name: '朕玉の財布', src: ['poi'], s: [{ hp: 20 }, { hp: 40 }, { hp: 60 }], t: ['もらえる朕玉＋10%', 'もらえる朕玉＋20%', 'もらえる朕玉＋30%'] },
   stick: { name: '紳士のステッキ', src: ['b_kotan', 'wari'], s: [{ chi: 30, mam: 20 }, { chi: 65, mam: 40 }, { chi: 100, mam: 60 }], t: ['', '受けるダメージ−8%', '受けるダメージ−15%・回避の直後に反撃'] },
   feather: { name: '音速の羽根', src: ['b_henry', 'naga'], s: [{ chi: 35, sub: 5 }, { chi: 75, sub: 10 }, { chi: 110, sub: 15 }], t: ['', 'ダッシュ中の攻撃＋15%', '回避のあと3秒ちから＋20%'] },
   bow: { name: '必中の弓', src: ['b_archer', 'wari'], s: [{ chi: 35 }, { chi: 80 }, { chi: 120 }], t: ['遠くの敵へのダメージ＋5%', '遠くの敵へのダメージ＋12%', '遠くの敵へのダメージ＋20%・弾が少し追いかける'] },
@@ -1164,7 +1164,7 @@ const icSk = (i, role, size = 30) => `<img class="ic" style="width:${size}px;hei
 // =====================================================================
 //  風情ウォッチバスターズ
 //  タイトル（クリックでスタート）→ 本部（2階建ての消防署＋屋上）。本部から外へは出られない。
-//  1F：受付・工房（職人ヘンリー）・出動用の救急車　／　2F：指令室（ヘンリー隊長）　／　屋上：朕銭ガシャ
+//  1F：受付・工房（職人ヘンリー）・出動用の救急車　／　2F：指令室（ヘンリー隊長）　／　屋上：朕玉ガシャ
 //  Esc / M で Hu-jo Pad（隊員用端末）を開く
 // =====================================================================
 const F = {};                                   // 顔の画像（window.FACES から読みこむ）
@@ -1354,7 +1354,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202md4';
+const ASSET_V = '20261202cg2';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -1644,7 +1644,7 @@ function stairs2() {
   sign('屋上へ ↑', 9.2, y + 2.45, -8.2, 1.3, .42, '+z', '#cfae45');
 }
 
-// ===== 屋上：さび色の手すり・ホース乾燥塔・足場・朕銭ガシャ =====
+// ===== 屋上：さび色の手すり・ホース乾燥塔・足場・朕玉ガシャ =====
 const RUST = () => cm('#a5452a', { gloss: .35, spec: .1 });
 function railing(a, b, y, post = 1.6) {
   const m = RUST(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / post));
@@ -1721,7 +1721,7 @@ function facade() {
   bld(11, 30, 13, -RD - 13, -RD - 7, '#c7bca7', '#5b6b77');
 }
 let gachaFx = null;
-// 朕銭ガシャ：古い鉄の釜（ボイラー）に、朕銭を入れて回すオリジナルの機械
+// 朕玉ガシャ：古い鉄の釜（ボイラー）に、朕玉を入れて回すオリジナルの機械
 // 機械は1つのグループ（mach）にまとめて、演出でゆらせるようにする。座標はグループの中の位置
 // 屋上の ガシャマシン「コケのついた 石の ガチャマシン」：形は models/gacha_machine.glb（tools/blender/gacha_stone_build.py・デザインは models/src/gacha_flow.png の左上）
 //   前の「岩と炎の ガチャマシン」は tools/blender/gacha_build.py で 作れる（同じ ファイル名に 書き出す）
@@ -1745,6 +1745,8 @@ function gachaMachine(cx, cz, y) {
 }
 function attachGachaGlb() {
   const R = glbRes.__gacha, Fx = gachaFx;
+  // てっぺんに うかぶ 朕玉（ゆっくり 上下に ゆれて、左右に ふりむく）
+  if (glbRes.__ching && Fx && !Fx.ching) { const o = glbRes.__ching.instantiateRenderEntity({ castShadows: true }); o.setLocalScale(1.05, 1.05, 1.05); o.setLocalPosition(0, -.52, 0); Fx.coin.addChild(o); Fx.coin.setLocalPosition(0, 4.25, 0); Fx.ching = o; }
   if (!R || !Fx || Fx.model) return;
   const model = R.instantiateRenderEntity({ castShadows: true }); Fx.mach.addChild(model); Fx.model = model;
   const node = (n) => model.findByName(n);
@@ -1796,12 +1798,12 @@ function buildRoof() {
   for (const x of [7.8, 10.2]) bar(M.steel, [x, y, -2.2], [x, y + 1.8, -2.2], .06);
   bar(M.steel, [7.8, y + 1.75, -2.2], [10.2, y + 1.75, -2.2], .04);
   for (const [x, c] of [[8.3, '#cfae45'], [8.9, '#e9e6dc'], [9.5, '#4f6f86']]) box(cm(c), x - .22, x + .22, y + 1.05, y + 1.72, -2.24, -2.16, false);
-  // 朕銭ガシャと看板
+  // 朕玉ガシャと看板
   gachaMachine(12.5, -7.4, y);
   for (const x of [10.9, 14.1]) bar(M.wood2, [x, y, -9.1], [x, y + 4.2, -9.1], .12);
   decal((g, W, H) => {
     g.fillStyle = '#2a211c'; g.fillRect(0, 0, W, H); g.strokeStyle = '#c9a545'; g.lineWidth = 12; g.strokeRect(10, 10, W - 20, H - 20);
-    g.fillStyle = '#f0c048'; g.font = `900 78px ${JP}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('朕銭ガシャ', W / 2 + 40, H / 2 + 4);
+    g.fillStyle = '#f0c048'; g.font = `900 78px ${JP}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('朕玉ガシャ', W / 2 + 40, H / 2 + 4);
     g.fillStyle = '#dcbc55'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.arc(96, H / 2, 46, 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; g.fillRect(80, H / 2 - 16, 32, 32);
   }, 640, 150, 12.5, y + 4.0, -9.05, 3.4, .8, '+z');
 }
@@ -1986,9 +1988,9 @@ const GLB = {
   shima: { url: 'models/shima.glb?v=' + ASSET_V, scale: 1.0, clips: true, arms: ['fist.R', 'fist.L'], tails: ['tail'] },   // tools/blender/shima_build.py で作る
 };
 const glbRes = {};
-const GACHA_GLB = 'models/gacha_machine.glb';
+const GACHA_GLB = 'models/gacha_machine.glb', CHING_GLB = 'models/chingyoku.glb';   // 朕玉（お金）：tools/blender/chingyoku_build.py
 function loadGlbModels() {
-  return Promise.all(Object.entries({ ...GLB, __gacha: { url: GACHA_GLB + '?v=' + ASSET_V } }).map(([k, g]) => new Promise(res => app.assets.loadFromUrl(g.url, 'container', (err, a) => {
+  return Promise.all(Object.entries({ ...GLB, __gacha: { url: GACHA_GLB + '?v=' + ASSET_V }, __ching: { url: CHING_GLB + '?v=' + ASSET_V } }).map(([k, g]) => new Promise(res => app.assets.loadFromUrl(g.url, 'container', (err, a) => {
     if (err) console.warn('モデルが読めませんでした', g.url, err); else glbRes[k] = a.resource;
     res();
   }))));
@@ -2178,7 +2180,7 @@ function placeNpcs() {
   npcs.push({ pos: new Vec3(19.3, 0, -.6), floor: 0, thing: true, talk: { name: '救急車', kind: 'ambulance' } });
   npcs.push({ pos: new Vec3(3.6, FH, -6.4), floor: 1, thing: true, talk: { name: '結成ボード', kind: 'form' } });
   npcs.push({ pos: new Vec3(17.4, FH, -2.6), floor: 1, thing: true, talk: { name: '募集端末', kind: 'multi' } });
-  npcs.push({ pos: new Vec3(12.5, RY, -6.2), floor: 2, thing: true, talk: { name: '朕銭ガシャ', kind: 'gacha' } });
+  npcs.push({ pos: new Vec3(12.5, RY, -6.2), floor: 2, thing: true, talk: { name: '朕玉ガシャ', kind: 'gacha' } });
 }
 let ring = null;
 function setPlayer(key) {
@@ -2218,7 +2220,7 @@ function animate(a, moving, run, dt, t) {
 }
 let time = 0;
 function floorOf(y) { return y > FH * 1.5 ? 2 : y > FH * .5 ? 1 : 0; }
-const FLOOR_TAG = ['1F<small>受付・工房・出動口</small>', '2F<small>指令室</small>', '屋上<small>朕銭ガシャ</small>'];
+const FLOOR_TAG = ['1F<small>受付・工房・出動口</small>', '2F<small>指令室</small>', '屋上<small>朕玉ガシャ</small>'];
 const BG_IN = new Color(.09, .085, .08), BG_SKY = new Color(.62, .78, .9);
 app.on('update', (dt) => {
   if (titleOn || !player) return;
@@ -2293,9 +2295,10 @@ app.on('update', (dt) => {
   ambLights.forEach((m, i) => { m.emissiveIntensity = .3 + (Math.sin(time * 9 + i * Math.PI) > 0 ? 2.2 : 0); m.update(); });
   if (HQ_AMB && fl === 0) HQ_AMB.lamps(time * .6, .7);
   if (fl === 1 && Math.floor(time * 20) % 2 === 0) drawMonitor(time * 1000);
-  // 朕銭ガシャ：炉の火がゆらぎ、てっぺんの朕銭が回る
+  // 朕玉ガシャ：炉の火がゆらぎ、てっぺんの 朕玉が うかんで ゆれる
   if (fl === 2 && gachaFx) {
     if (gachaFx.inner && !(GA && GA.on)) gachaFx.inner.setLocalEulerAngles(0, time * 12, 0);   // 中の カプセルが ゆっくり 回る
+    if (gachaFx.ching) { gachaFx.coin.setLocalPosition(0, 4.25 + Math.sin(time * 1.8) * .08, 0); gachaFx.coin.setLocalEulerAngles(0, Math.sin(time * .9) * 35, Math.sin(time * 1.3) * 4); }   // てっぺんの 朕玉
     gachaFx.glow.emissiveIntensity = .6 + Math.sin(time * 6) * .15 + Math.sin(time * 13.7) * .08; gachaFx.glow.update();
     gachaFx.ember.emissiveIntensity = 1 + Math.sin(time * 4.3) * .4; gachaFx.ember.update();
   }
@@ -2398,8 +2401,8 @@ const save = (() => {
   if (DIARY.name) s.name = DIARY.name;
   return s;
 })();
-// デモプレイ用：せっていの「朕銭（デモ用）」が「むげん」のあいだは、朕銭がへらない（表示は ∞）。
-// 本当の朕銭は realCoins にとっておき、セーブにもそちらを書く
+// デモプレイ用：せっていの「朕玉（デモ用）」が「むげん」のあいだは、朕玉がへらない（表示は ∞）。
+// 本当の朕玉は realCoins にとっておき、セーブにもそちらを書く
 const DEMO_COINS = 99999999;
 let realCoins = save.coins;
 Object.defineProperty(save, 'coins', {
@@ -2535,7 +2538,7 @@ talkEl.onclick = advanceTalk;
 // 説明は ふりがな（ruby）つき。画面の 説明欄に そのまま 入れる
 const PAD_TILES = [
   ['nakama', '仲間', 'いっしょに<ruby>出動<rt>しゅつどう</rt></ruby>する<ruby>隊員<rt>たいいん</rt></ruby>をきめます'],
-  ['ikusei', '育成', '<ruby>朕銭<rt>ちんせん</rt></ruby>で<ruby>隊員<rt>たいいん</rt></ruby>のレベルをあげます'],
+  ['ikusei', '育成', '<ruby>朕玉<rt>ちんぎょく</rt></ruby>で<ruby>隊員<rt>たいいん</rt></ruby>のレベルをあげます'],
   ['gousei', '合成・進化', 'アイテムを<ruby>合成<rt>ごうせい</rt></ruby>したり<ruby>隊員<rt>たいいん</rt></ruby>を<ruby>進化<rt>しんか</rt></ruby>させます'],
   ['mochi', '持ち物', 'アイテム・<ruby>素材<rt>そざい</rt></ruby>・<ruby>装備<rt>そうび</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>できます'],
   ['zukan', '風情大辞典', '<ruby>出会<rt>であ</rt></ruby>ったブスイや<ruby>装備<rt>そうび</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます'],
@@ -2615,7 +2618,7 @@ function padSwap(i) {
 function padSelect(i) { if (padSel !== i) Snd.move(); padSel = i; [...$('padTiles').children].forEach((t, j) => t.classList.toggle('sel', j === i)); $('padDesc').innerHTML = padSorting ? PAD_SORT_DESC : padList()[i][2]; padPlaceSel(); }
 addEventListener('resize', () => { if ($('pad').classList.contains('home')) padPlaceSel(); });
 function padAlerts() {
-  // いくせい：朕銭が足りる隊員がいれば「!」
+  // いくせい：朕玉が足りる隊員がいれば「!」
   const canUp = ownedCrew().some(c => chOf(c.key).lv < 99 && save.coins >= lvCost(chOf(c.key).lv));
   const tiles = $('padTiles').children;
   const ti = (k) => [...tiles].find(t => t.dataset.k === k);
@@ -2906,7 +2909,7 @@ const ACT = {
   slot(i) { S.nk.slot = +i; const k = teamView()[+i].key; if (k) S.nk.pick = k; Snd.move(); renderScreen(); },
   filter(f) { S.nk.filter = f; Snd.move(); renderScreen(); },
   pick(k) { S.nk.pick = k; Snd.move(); renderScreen(); },
-  locked() { Snd.err(); toast('まだ仲間になっていない隊員です。屋上の朕銭ガシャで仲間にしよう'); },
+  locked() { Snd.err(); toast('まだ仲間になっていない隊員です。屋上の朕玉ガシャで仲間にしよう'); },
   swap() {
     const N = S.nk, k = N.pick, i = N.slot;
     if (!owned(k)) { Snd.err(); return; }
@@ -2947,29 +2950,29 @@ SCREENS.ikusei = () => {
   const pvKey = S.pvKey && owned(S.pvKey) ? S.pvKey : I.key;
   const left = (k) => { const cs = chOf(k); return cs.lv >= 99 ? 'MAX' : fmt(lvCost(cs.lv) - (cs.xp || 0)); };
   const right = `<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;min-height:0">
-    <div style="display:flex;gap:6px;align-items:center"><span class="lbl">レベルアップ</span><span class="mono" style="margin-left:auto">次のLvまで（朕銭）</span></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="lbl">レベルアップ</span><span class="mono" style="margin-left:auto">次のLvまで（朕玉）</span></div>
     <div class="rows">${list.map(c => { const ti = save.team.indexOf(c.key), cs = chOf(c.key), pct = cs.lv >= 99 ? 100 : Math.floor((cs.xp || 0) / lvCost(cs.lv) * 100);
       return `<div class="row lrow ${I.key === c.key ? 'on' : ''}" data-act="ikPick:${c.key}" data-pv="${c.key}">${ti >= 0 ? `<span class="tape">${ti === 0 ? 'リーダー' : '出動中'}</span>` : '<span class="tape off"></span>'}${faceImg(c.key, 34)}<b>${c.name}</b><span style="margin-left:auto"></span>${roleTag(c.role)}<span class="lvtag">Lv${cs.lv}</span>
         <span class="xpbar"><i style="width:${pct}%"></i><em>${left(c.key)}</em></span></div>`; }).join('')}</div></div>`;
   let pop = '';
   if (I.pop === 'charge') {
     const c = crewByKey[I.key], cs = chOf(I.key), max = cs.lv >= 99, cost = lvCost(cs.lv), xp = cs.xp || 0;
-    pop = `<div class="pop charge"><div class="phd">Enter／ボタン長押しで朕銭チャージ</div>
+    pop = `<div class="pop charge"><div class="phd">Enter／ボタン長押しで朕玉チャージ</div>
       <div class="chn">${faceImg(I.key, 40)}<b>${c.name}</b><span class="lvtag big" id="chgLv">Lv${cs.lv}</span></div>
       <div class="chbar"><span class="coin big"></span><div class="chg"><i id="chgFill" style="width:${max ? 100 : xp / cost * 100}%"></i><em id="chgLeft">${max ? 'レベルは最大です' : 'あと ' + fmt(cost - xp)}</em></div></div>
       ${max ? '' : `<button class="pb yes big" data-act="charge" id="chgBtn">チャージ！</button>`}
-      <div class="mono" style="color:#4f4a3c">持っている朕銭 <span class="coinsTxt"></span>　／　はなすと止まります</div>
+      <div class="mono" style="color:#4f4a3c">持っている朕玉 <span class="coinsTxt"></span>　／　はなすと止まります</div>
       <div class="pbtns"><button class="pb" data-act="ikStop">やめる</button></div></div>`;
   }
   return {
-    title: 'いくせい', sub: 'TRAINING / 朕銭でレベルを上げる', cols: '1.12fr 1fr',
+    title: 'いくせい', sub: 'TRAINING / 朕玉でレベルを上げる', cols: '1.12fr 1fr',
     html: charPanel(pvKey, { next: true }) + right, pop,
     desc: I.pop === 'charge' ? '長押しするほど速くチャージされます。ゲージがいっぱいになると Lv が上がります' : 'レベルを上げる隊員をえらんで、Enter かクリック',
     foot: I.pop ? '' : B('lvmax', '上げられるだけ', 'Shift'),
     after() { pvShow(pvKey, $('pv3d')); },
   };
 };
-// ---- 朕銭チャージ（長押しで、どんどんゲージが増える） ----
+// ---- 朕玉チャージ（長押しで、どんどんゲージが増える） ----
 function startCharge() { const I = S.ik; if (I.pop !== 'charge' || I.holding) return; I.holding = true; I.ht = 0; I.tick = 0; $('chgBtn') && $('chgBtn').classList.add('hold'); }
 function stopCharge() { const I = S.ik; if (!I.holding) return; I.holding = false; $('chgBtn') && $('chgBtn').classList.remove('hold'); writeSave(); }
 function chargeTick(dt) {
@@ -2991,7 +2994,7 @@ function chargeTick(dt) {
   if (cs.lv >= 99) cs.xp = 0;
   dirty();
   if (ups) { Snd.up(); const keep = I.ht; renderScreen(); I.holding = cs.lv < 99; I.ht = keep; if (I.holding && $('chgBtn')) $('chgBtn').classList.add('hold'); if (!I.holding) writeSave(); return; }
-  if (save.coins <= 0 || (cs.xp || 0) < lvCost(cs.lv) && save.coins < 1) { stopCharge(); Snd.err(); toast('朕銭が足りません'); return; }
+  if (save.coins <= 0 || (cs.xp || 0) < lvCost(cs.lv) && save.coins < 1) { stopCharge(); Snd.err(); toast('朕玉が足りません'); return; }
   const cost = lvCost(cs.lv);
   if ((I.tick += dt) > .07) { I.tick = 0; Snd.beep(260 + (cs.xp / cost) * 700, .03, 'square', .25); }
   const f = $('chgFill'); if (f) f.style.width = (cs.xp / cost * 100) + '%';
@@ -3005,14 +3008,14 @@ Object.assign(ACT, {
     const cs = chOf(S.ik.key);
     if (cs.lv >= 99) { stopHold(); return; }
     const need = lvCost(cs.lv);
-    if (save.coins < need) { stopHold(); Snd.err(); toast('朕銭が足りません'); return; }
+    if (save.coins < need) { stopHold(); Snd.err(); toast('朕玉が足りません'); return; }
     save.coins -= need; cs.lv++; Snd.up(); dirty(); renderScreen();
   },
   lvmax() {
     if (S.pvKey && owned(S.pvKey)) S.ik.key = S.pvKey;
     const cs = chOf(S.ik.key); let n = 0;
     while (cs.lv < 99 && save.coins >= lvCost(cs.lv)) { save.coins -= lvCost(cs.lv); cs.lv++; n++; }
-    if (!n) { Snd.err(); toast('朕銭が足りません'); return; }
+    if (!n) { Snd.err(); toast('朕玉が足りません'); return; }
     Snd.up(); toast(`Lv が ${n} 上がった！`); dirty(); renderScreen();
   },
   ikPrev() { S.ik.key = charStep(S.ik.key, -1); Snd.move(); renderScreen(); },
@@ -3248,7 +3251,7 @@ function dexDetail(i) {
   let box;
   if (st < 2) {
     box = `<div class="card2 grow"><div class="hrow"><h4>せつめい</h4>${tok('g', 'とくい', st ? null : null)}${tok('n', 'ニガテ', null)}</div><p class="unk">？？？？？？</p>
-        <p style="margin-top:12px;font-size:15px;color:#6a5e86">${st ? 'まだ 仲間に なっていない 隊員。屋上の 朕銭ガシャで 仲間に なると、くわしく 読めます。' : 'まだ 出会っていない 隊員。どこかで 出会うと、名前と すがたが 記録されます。'}</p></div>
+        <p style="margin-top:12px;font-size:15px;color:#6a5e86">${st ? 'まだ 仲間に なっていない 隊員。屋上の 朕玉ガシャで 仲間に なると、くわしく 読めます。' : 'まだ 出会っていない 隊員。どこかで 出会うと、名前と すがたが 記録されます。'}</p></div>
       <div class="card2"><div class="skl"><span>必殺わざ</span><b>？？？</b></div><p class="unk" style="font-size:24px">？？？？？？</p></div>`;
   } else if (pg === 0) {
     box = `<div class="card2 grow"><div class="hrow"><h4>せつめい</h4>${tok('g', 'とくい', E)}${tok('n', 'ニガテ', ELEMS[ELEM_WEAK[M2.e]])}</div><p>${esc(M2.desc)}</p></div>
@@ -3374,7 +3377,7 @@ const SET_ROWS = [
   ['zoom', 'カメラの距離', ['近い', 'ふつう', '遠い'], '本部を見下ろすカメラの距離を変えます'],
   ['text', '文字の速さ', ['おそい', 'ふつう', 'はやい'], '会話の文字が出る速さを変えます'],
   ['guide', '操作ガイド', ['表示しない', '表示する'], '画面の下の操作説明を出すかどうかを変えます'],
-  ['demo', '朕銭（デモ用）', ['ふつう', 'むげん'], 'デモプレイ用。「むげん」のあいだは朕銭がへりません（ふつうにもどすと、もとの朕銭にもどります）'],
+  ['demo', '朕玉（デモ用）', ['ふつう', 'むげん'], 'デモプレイ用。「むげん」のあいだは朕玉がへりません（ふつうにもどすと、もとの朕玉にもどります）'],
 ];
 SCREENS.settei = () => ({
   title: 'せってい', sub: 'CONFIG / 音量・画質・操作・データ', cols: '1fr 320px',
@@ -3420,7 +3423,7 @@ SCREENS.workshop = () => {
         <div class="rows">${types.map(t => `<div class="row ${W.type === t ? 'on' : ''}" data-act="wsType:${t}">${icEq(t, 1, 32)}<b>${EQUIPS[t].name}</b><span style="margin-left:auto">${[1, 2, 3].map(r => `<span class="rk ${canPay(recipe(t, r)) ? 'go' : ''}">★${r}</span>`).join('')}</span></div>`).join('')}</div></div>
       <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto"><div class="h3">${E.name}</div>
         ${[1, 2, 3].map(r => { const c = recipe(W.type, r); return `<div class="tier big">${icEq(W.type, r, 64)}<div style="flex:1"><b>★${r}</b> <span class="small">${eqStatText(E.s[r - 1])}${E.t[r - 1] ? '・' + E.t[r - 1] : ''}</span>${costHTML(c)}</div><button class="btn ${canPay(c) ? 'go' : 'off'}" data-act="make:${W.type}:${r}">つくる</button></div>`; }).join('')}</div>`;
-    desc = '素材と朕銭で装備を作ります。作った装備は「そうび」でつけられます（1人1つ）';
+    desc = '素材と朕玉で装備を作ります。作った装備は「そうび」でつけられます（1人1つ）';
   } else if (tab === 1) {
     const list = sortedEquips();
     if (W.pick == null || !eqById(W.pick)) W.pick = list[0] ? list[0].id : null;
@@ -3442,14 +3445,14 @@ SCREENS.workshop = () => {
       <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px">${detail}</div>`;
     desc = '装備を＋5まできたえます。数値が10%ずつ上がります';
   } else {
-    html = `<div class="card dark" style="padding:12px;display:flex;flex-direction:column;gap:10px;grid-column:1/-1;min-height:0"><span class="lbl">お助けアイテム（朕銭で買う）</span>
+    html = `<div class="card dark" style="padding:12px;display:flex;flex-direction:column;gap:10px;grid-column:1/-1;min-height:0"><span class="lbl">お助けアイテム（朕玉で買う）</span>
       <div class="shop">${ITEMS.map(it => `<div class="sh">${icIt(it.key, 60)}<div style="flex:1;min-width:0"><b>${it.name}</b><div class="small">${it.desc}</div><div class="mono">持っている数 ${save.items[it.key] || 0}</div></div>
-        <div class="pr"><span class="coin"></span>${fmt(it.price)}</div><div style="display:flex;flex-direction:column;gap:4px">${[1, 5].map(n => { const ok = save.coins >= it.price * n; return `<button class="btn buyb ${ok ? 'go' : 'off'}" data-act="buy:${it.key}:${n}" ${ok ? '' : 'aria-disabled="true"'}><b>${n}つ買う</b><small>${ok ? fmt(it.price * n) + ' 朕銭' : '朕銭が足りない'}</small></button>`; }).join('')}</div></div>`).join('')}</div></div>`;
+        <div class="pr"><span class="coin"></span>${fmt(it.price)}</div><div style="display:flex;flex-direction:column;gap:4px">${[1, 5].map(n => { const ok = save.coins >= it.price * n; return `<button class="btn buyb ${ok ? 'go' : 'off'}" data-act="buy:${it.key}:${n}" ${ok ? '' : 'aria-disabled="true"'}><b>${n}つ買う</b><small>${ok ? fmt(it.price * n) + ' 朕玉' : '朕玉が足りない'}</small></button>`; }).join('')}</div></div>`).join('')}</div></div>`;
     desc = '買ったアイテムは「もちもの」にしまわれます。出動セットに入れると、クエストで使えます';
   }
   return {
     title: '工房', sub: 'WORKSHOP / 職人ヘンリー', cols: tab === 2 ? '1fr' : '1fr 1.3fr', rows: 'auto 1fr',
-    html: `<div style="grid-column:1/-1;display:flex;gap:8px">${['つくる', 'きたえる', 'アイテムを買う'].map((t, i) => `<button class="pill big ${tab === i ? 'on' : ''}" data-act="wsTab:${i}">${t}</button>`).join('')}<span class="mono" style="margin-left:auto;align-self:center">持っている朕銭 <span class="coinsTxt"></span></span></div>` + html,
+    html: `<div style="grid-column:1/-1;display:flex;gap:8px">${['つくる', 'きたえる', 'アイテムを買う'].map((t, i) => `<button class="pill big ${tab === i ? 'on' : ''}" data-act="wsTab:${i}">${t}</button>`).join('')}<span class="mono" style="margin-left:auto;align-self:center">持っている朕玉 <span class="coinsTxt"></span></span></div>` + html,
     desc, foot,
   };
 };
@@ -3459,19 +3462,19 @@ Object.assign(ACT, {
   wsPick(id) { S.ws.pick = +id; Snd.move(); renderScreen(); },
   make(t, r) {
     r = +r; const c = recipe(t, r);
-    if (!canPay(c)) { Snd.err(); toast('素材か朕銭が足りません'); return; }
+    if (!canPay(c)) { Snd.err(); toast('素材か朕玉が足りません'); return; }
     pay(c); const e = { id: save.nextId++, t, r, p: 0 }; save.equips.push(e); save.crafted[t + r] = true;
     Snd.buy(); toast(`${EQUIPS[t].name} ★${r} ができた！`); dirty(); renderScreen();
   },
   forge() {
     const e = eqById(S.ws.pick); if (!e || e.p >= 5) return;
     const c = forgeCost(e.t, e.r, e.p);
-    if (!canPay(c)) { Snd.err(); toast('素材か朕銭が足りません'); return; }
+    if (!canPay(c)) { Snd.err(); toast('素材か朕玉が足りません'); return; }
     pay(c); e.p++; Snd.up(); toast(`${EQUIPS[e.t].name} が ＋${e.p} になった！`); dirty(); renderScreen();
   },
   buy(k, n) {
     n = +n; const it = itemByKey[k];
-    if (save.coins < it.price * n) { Snd.err(); toast('朕銭が足りません'); return; }
+    if (save.coins < it.price * n) { Snd.err(); toast('朕玉が足りません'); return; }
     save.coins -= it.price * n; save.items[k] = (save.items[k] || 0) + n; Snd.buy(); toast(`${it.name}を${n}つ買った`); dirty(); renderScreen();
   },
 });
@@ -3580,12 +3583,12 @@ Object.assign(ACT, {
 });
 
 // =====================================================================
-//  朕銭ガシャ（屋上）
-//  投入する朕銭の量で「大当たり確率」が変わる。設定は data/fwb-gacha.json（GDATA）
+//  朕玉ガシャ（屋上）
+//  投入する朕玉の量で「大当たり確率」が変わる。設定は data/fwb-gacha.json（GDATA）
 //    大当たり：jackpotRate(投入量)%　→ 目玉キャラ・激レアアイテム（黒カプセル確定）
 //    中当たり：(100 − 大当たり)% × rareShare　→ 金・赤カプセル
 //    小当たり：のこり　→ 青・灰カプセル（アイテム・素材）
-//  1回まわすと、投入した朕銭と「きょうのガシャ回数」を1つ使う
+//  1回まわすと、投入した朕玉と「きょうのガシャ回数」を1つ使う
 //  状態：idle（投入・確率変動）→ crank → eject（カプセル排出・色の示唆）→ open（開封・カットイン）→ result
 // =====================================================================
 let GDATA = null;
@@ -3699,30 +3702,30 @@ function gcResultText(res) {
   const lab = GDATA.tiers[res.tier].label;
   if (!res.ch) return `${lab}：${res.name} ×${res.n}`;
   if (res.isNew) return `${lab}：${res.name}が仲間になった！ 2F の結成ボードでメンバーに入れられます`;
-  return `${lab}：${res.name}（かさなり）${res.lv ? ` Lv ＋${res.lv}` : ''}${res.coins ? ` 朕銭 ＋${fmt(res.coins)}` : ''}`;
+  return `${lab}：${res.name}（かさなり）${res.lv ? ` Lv ＋${res.lv}` : ''}${res.coins ? ` 朕玉 ＋${fmt(res.coins)}` : ''}`;
 }
 SCREENS.gacha = () => {
-  if (!GDATA) return { title: '朕銭ガシャ', html: '<div class="card"><div class="empty">ガシャの設定（data/fwb-gacha.json）が読めませんでした。GitHub Pages かローカルサーバーで開いてください</div></div>', desc: '', foot: '' };
+  if (!GDATA) return { title: '朕玉ガシャ', html: '<div class="card"><div class="empty">ガシャの設定（data/fwb-gacha.json）が読めませんでした。GitHub Pages かローカルサーバーで開いてください</div></div>', desc: '', foot: '' };
   const G = S.gc, R = tierRates(G.amt), L = investLadder(), gi = Math.max(0, L.indexOf(G.amt)), day = gachaToday();
   const LU = lineupToday(), minis = (tier) => LU[tier].map(omMini).join('');   // 本日のお品書きの 中身（小さい絵）
   const rows = [[2, `<i>●</i> 大当たり`, minis('jackpot')], [1, `<i>●</i> 中当たり`, minis('rare')], [0, `<i>●</i> 小当たり`, minis('normal')]];
   const capBg = (cd) => cd.rainbow ? 'linear-gradient(135deg,#ff6b6b,#ffd84a,#6be07a,#5cc0ff,#b77cff)' : cd.hex;
   const capDot = (tier) => GDATA.tiers[tier].capsules.map(c => `<span class="capdot" style="background:${capBg(GDATA.capsules[c.color])}" title="${GDATA.capsules[c.color].name}"></span>`).join('');
   return {
-    title: '朕銭ガシャ', sub: 'GACHA / 投入した朕銭で大当たり確率が変わる', cols: '1.2fr 1fr',
+    title: '朕玉ガシャ', sub: 'GACHA / 投入した朕玉で大当たり確率が変わる', cols: '1.2fr 1fr',
     html: `<div class="card gcStage"><div class="gcBanner"><small>大当たり確率</small><b id="gcMul">${pct1(G.shown).replace('%', '')}</b><span>%</span></div><canvas id="gcCv"></canvas></div>
       <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;min-height:0">
-        <div style="display:flex;align-items:center;gap:6px"><span class="lbl">投入する朕銭</span><span style="margin-left:auto"></span><button class="pill" data-act="gcMenu">本日のお品書き</button><button class="pill" data-act="gcMin">最小</button><button class="pill" data-act="gcMax">MAX</button></div>
+        <div style="display:flex;align-items:center;gap:6px"><span class="lbl">投入する朕玉</span><span style="margin-left:auto"></span><button class="pill" data-act="gcMenu">本日のお品書き</button><button class="pill" data-act="gcMin">最小</button><button class="pill" data-act="gcMax">MAX</button></div>
         <div class="gcAmt"><button class="gcArrow" data-act="hold:gcDown">◀</button><div class="val"><span class="coin"></span><span id="gcAmt">${fmt(G.amt)}</span></div><button class="gcArrow" data-act="hold:gcUp">▶</button></div>
         <input type="range" class="gcRange" id="gcRange" min="0" max="${L.length - 1}" step="1" value="${gi}">
         <div class="mono" style="display:flex;justify-content:space-between"><span>${fmt(GDATA.invest.min)}</span><span>${fmt(GDATA.invest.max)}</span></div>
         <div class="gcRates">${rows.map(([r, t, f]) => `<div class="gcRate r${r + 1}"><span class="t">${t} ${capDot(TIERS[r])}</span><span class="fc">${f}</span><span class="pc" id="gcP${r}">${pct1(R[r])}</span></div>`).join('')}</div>
         <div style="margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:6px">
           <button class="btn go huge" data-act="gcSpin"><span class="key">Enter</span>ガシャをまわす</button>
-          <div class="mono" style="text-align:center">きょうのガシャ ${save.settings.demo ? '∞（デモ）' : `のこり ${gachaLeft()}/${GDATA.dailyLimit}`}　／　仲間 ${ownedCrew().length}/${CREW.length}　／　朕銭 <span class="coinsTxt"></span></div>
+          <div class="mono" style="text-align:center">きょうのガシャ ${save.settings.demo ? '∞（デモ）' : `のこり ${gachaLeft()}/${GDATA.dailyLimit}`}　／　仲間 ${ownedCrew().length}/${CREW.length}　／　朕玉 <span class="coinsTxt"></span></div>
         </div>
       </div>`,
-    desc: G.last ? '前の結果：' + gcResultText(G.last) : `投入する朕銭が多いほど大当たり確率が上がります（${fmt(GDATA.invest.min)}で${pct1(jackpotRate(GDATA.invest.min))}・500で${pct1(jackpotRate(500))}・${fmt(GDATA.invest.max)}で${pct1(jackpotRate(GDATA.invest.max))}）。黒いカプセルが出たら大当たり確定！`,
+    desc: G.last ? '前の結果：' + gcResultText(G.last) : `投入する朕玉が多いほど大当たり確率が上がります（${fmt(GDATA.invest.min)}で${pct1(jackpotRate(GDATA.invest.min))}・500で${pct1(jackpotRate(500))}・${fmt(GDATA.invest.max)}で${pct1(jackpotRate(GDATA.invest.max))}）。黒いカプセルが出たら大当たり確定！`,
     foot: B('hold:gcDown', 'へらす', '◀') + B('hold:gcUp', 'ふやす', '▶') + B('gcMax', 'MAX', 'Y') + B('gcMenu', 'お品書き', 'Q'),
     pop: G.pop === 'menu' ? omHtml() : '',
     after() {
@@ -3761,9 +3764,9 @@ Object.assign(ACT, {
   gcSpin() {
     const G = S.gc;
     if (GA.on || !GDATA) return;
-    if (!gachaFx || state.floor !== 2) { Snd.err(); toast('屋上の朕銭ガシャの前で回してください'); return; }
+    if (!gachaFx || state.floor !== 2) { Snd.err(); toast('屋上の朕玉ガシャの前で回してください'); return; }
     if (gachaLeft() <= 0) { Snd.err(); toast('きょうのガシャは、もう回せません。また明日！'); return; }
-    if (save.coins < G.amt) { Snd.err(); toast('朕銭が足りません'); return; }
+    if (save.coins < G.amt) { Snd.err(); toast('朕玉が足りません'); return; }
     save.coins -= G.amt; save.gacha = (save.gacha || 0) + 1;
     if (!save.settings.demo) gachaToday().n++;
     G.res = gcRoll(G.amt);
@@ -4118,7 +4121,7 @@ function gaShowResult() {
   const res = GA.res, ti = res.ti, T = GDATA.tiers[res.tier], el = $('gaRes');
   const big0 = !res.ch ? `${esc(res.name)} ×${res.n}` : res.isNew ? `${esc(res.name)}と<br>ともだちになった！` : `${esc(res.name)}`;
   const big = res.ch && MEDAL[res.ch] ? `<div class="gotRow"><img class="gaMedal" src="${medalURL(res.ch)}"><div>${big0}</div></div>` : big0;
-  const sub = !res.ch ? (res.it ? 'もちものに入れました' : '素材を手に入れました') : res.isNew ? '2F の結成ボードでメンバーに入れられます' : `かさなりボーナス：${res.lv ? 'Lv ＋' + res.lv : ''}${res.coins ? (res.lv ? '・' : '') + '朕銭 ＋' + fmt(res.coins) : ''}`;
+  const sub = !res.ch ? (res.it ? 'もちものに入れました' : '素材を手に入れました') : res.isNew ? '2F の結成ボードでメンバーに入れられます' : `かさなりボーナス：${res.lv ? 'Lv ＋' + res.lv : ''}${res.coins ? (res.lv ? '・' : '') + '朕玉 ＋' + fmt(res.coins) : ''}`;
   el.innerHTML = `<div class="rib ${ti === 2 ? 'rainbow' : ''}" style="background:${T.color}">${T.label}　<span style="font-size:13px">（大当たり確率 ${pct1(res.rate)}）</span></div>
     ${res.isNew ? '<div class="new">NEW!</div>' : ''}<div class="nm">${big}</div><div class="sb">${sub}</div><small>Enter／クリックで ガシャにもどる</small>`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); $('gaHint').classList.remove('on');
@@ -4408,10 +4411,10 @@ function interact(n) {
       for (const b of BOSSES) { save.mats['b_' + b.key + 1] = have('b_' + b.key + 1) + 3; save.mats['b_' + b.key + 2] = have('b_' + b.key + 2) + 1; }
       for (const [k, v] of [['onigiri', 3], ['bakuchiku', 2], ['drink', 1]]) save.items[k] = (save.items[k] || 0) + v;
       save.daily = today(); dirty(); Snd.buy();
-      showTalk('受付', `風情ウォッチバスターズへようこそ、${save.name}さん！ 入隊祝いに 3,000朕銭と、素材セット、お助けアイテムをお渡しします。素材は工房の職人ヘンリーへ、レベル上げは Hu-jo Pad（Esc）の「いくせい」からどうぞ。`);
+      showTalk('受付', `風情ウォッチバスターズへようこそ、${save.name}さん！ 入隊祝いに 3,000朕玉と、素材セット、お助けアイテムをお渡しします。素材は工房の職人ヘンリーへ、レベル上げは Hu-jo Pad（Esc）の「いくせい」からどうぞ。`);
     } else if (save.daily !== today()) {
       save.daily = today(); save.coins += 300; dirty(); Snd.buy();
-      showTalk('受付', '今日の出勤ボーナスです。300朕銭をどうぞ！ また明日も来てくださいね。');
+      showTalk('受付', '今日の出勤ボーナスです。300朕玉をどうぞ！ また明日も来てくださいね。');
     } else showTalk('受付', '今日の出勤ボーナスは、もう受け取りずみです。クエストは 2F 指令室のヘンリー隊長から受けられます。');
   } else if (t.kind === 'ambulance') {
     showTalk('救急車', '出動は 2F 指令室のヘンリー隊長のところからだ。ミッションを選んで「出動!!」を押せば、この救急車で現場へ向かうぞ！');
@@ -4424,7 +4427,7 @@ function interact(n) {
 //  ／Hu-jo Pad・マルチ募集・スタンプのボタン。本部を歩いているときだけ出る
 // =====================================================================
 const HQ_FLOORS = [
-  { fl: 2, tag: '屋上', name: '屋上', sub: '朕銭ガシャ', pos: () => [12.5, RY, -4.6] },
+  { fl: 2, tag: '屋上', name: '屋上', sub: '朕玉ガシャ', pos: () => [12.5, RY, -4.6] },
   { fl: 1, tag: '2F', name: '指令室', sub: '隊長・結成ボード・募集端末', pos: () => [10.5, FH, -6.5] },
   { fl: 0, tag: '1F', name: 'エントランス', sub: '受付・工房・出動口', pos: () => [9.5, 0, -2.6] },
 ];
@@ -4520,7 +4523,7 @@ function stamDraw(pos, h = 1.3) {
 // =====================================================================
 //  ごうせい・しんか
 //  合成：素材やアイテムを組み合わせて、べつの物をつくる（★素材アップ・アイテム・進化の玉）
-//  進化：Lv30 ＋ 進化の玉 ＋ 朕銭 で、隊員が進化する（名前・必殺技・見た目が変わり、能力が 1.2 倍）
+//  進化：Lv30 ＋ 進化の玉 ＋ 朕玉 で、隊員が進化する（名前・必殺技・見た目が変わり、能力が 1.2 倍）
 // =====================================================================
 // 入れる物：{ mat } 決まった素材／{ item } 決まったアイテム／{ anyR } その★の素材どれでも／{ anyItem } アイテムどれでも
 // できる物：{ mat }／{ item }／{ randMat: ★ } その★の素材がランダムで1つ
@@ -4591,7 +4594,7 @@ SCREENS.gousei = () => {
           <div class="gspot" id="gsPot">${rc.ins.map(x => `<div class="gsin ${inHave(x, rc) >= x.n ? 'ok' : 'ng'}">${recIcon(x, 56)}<small>${inLabel(x)}</small><b>${inHave(x, rc)}/${x.n}</b></div>`).join('<span class="gsplus">＋</span>')}
             <span class="gsarrow">▶</span><div class="gsout">${recIcon(rc.out, 84)}<b>${recName(rc.out)}${rc.out.n > 1 ? ' ×' + rc.out.n : ''}</b></div></div>
           <div class="b15" style="margin-top:6px">${rc.out.randMat ? `ブスイの★${rc.out.randMat}素材のどれかが1つできます（なにが出るかはお楽しみ）` : rc.out.mat ? (rc.out.mat === 'x_evo' ? '隊員を進化させるのに使う、ふしぎな玉。「進化」タブで使います' : `素材 ${'★'.repeat(MATS[rc.out.mat].r)}（${MATS[rc.out.mat].src}）`) : itemByKey[rc.out.item].desc}</div>
-          <div class="mono" style="margin-top:4px">合成の費用 ${rc.coins ? fmt(rc.coins) + ' 朕銭' : 'なし'}　／　持っている数 ${rc.out.randMat ? anyCount(rc.out.randMat) + '（★' + rc.out.randMat + 'ぜんぶ）' : rc.out.mat ? have(rc.out.mat) : save.items[rc.out.item] || 0}</div>
+          <div class="mono" style="margin-top:4px">合成の費用 ${rc.coins ? fmt(rc.coins) + ' 朕玉' : 'なし'}　／　持っている数 ${rc.out.randMat ? anyCount(rc.out.randMat) + '（★' + rc.out.randMat + 'ぜんぶ）' : rc.out.mat ? have(rc.out.mat) : save.items[rc.out.item] || 0}</div>
           <button class="btn go huge" style="margin-top:auto" data-act="gsMake" ${ok ? '' : 'disabled'}><span class="key">Enter</span>${ok ? '合成する！' : '材料が足りない'}</button>
         </div>
         <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0">${tabs}<div class="rows">${rows}</div></div>`,
@@ -4602,7 +4605,7 @@ SCREENS.gousei = () => {
   // ---- 進化 ----
   const list = ownedCrew(); if (!G.key || !owned(G.key)) G.key = list[0].key;
   const k = G.key, c = crewByKey[k], cs = chOf(k), ev = isEvo(k);
-  const need = [[`レベル ${EVO_NEED.lv} 以上`, cs.lv >= EVO_NEED.lv, `いま Lv${cs.lv}`], [`進化の玉 ×${EVO_NEED.orb}`, have('x_evo') >= EVO_NEED.orb, `持っている ${have('x_evo')}`], [`朕銭 ${fmt(EVO_NEED.coins)}`, save.coins >= EVO_NEED.coins, '']];
+  const need = [[`レベル ${EVO_NEED.lv} 以上`, cs.lv >= EVO_NEED.lv, `いま Lv${cs.lv}`], [`進化の玉 ×${EVO_NEED.orb}`, have('x_evo') >= EVO_NEED.orb, `持っている ${have('x_evo')}`], [`朕玉 ${fmt(EVO_NEED.coins)}`, save.coins >= EVO_NEED.coins, '']];
   return {
     title: 'ごうせい・しんか', sub: 'EVOLUTION / 隊員を進化させる', cols: '1.12fr 1fr',
     html: charPanel(k) + `<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0">${tabs}
@@ -5219,7 +5222,7 @@ function startSortie(q) {
   $('sortieLoad').classList.add('on'); try { bgm.pause(); } catch (e) { }
   setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&team=${TEAM_ID}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}&t=${Date.now()}`; }, 30);   // t：毎回 ちがう アドレスに して 古い 戦闘画面（キャッシュ）を 使わない
 }
-// 出動から もどったとき：報酬（朕銭・素材・アイテム）を セーブに入れて、結果を見せる
+// 出動から もどったとき：報酬（朕玉・素材・アイテム）を セーブに入れて、結果を見せる
 function applyBattleResult() {
   const KEY = 'fwb.pendingBattle.' + TEAM_ID + '.slot' + SLOT; let r = null;
   try { r = JSON.parse(localStorage.getItem(KEY)); localStorage.removeItem(KEY); } catch (e) { }
@@ -5232,11 +5235,11 @@ function applyBattleResult() {
     save.seen['b_' + bk] = (save.seen['b_' + bk] || 0) + 1; save.cleared = save.cleared || {}; save.cleared[q.key] = (save.cleared[q.key] || 0) + 1; save.quest = null;
   }
   for (const [k, n] of Object.entries(r.killsBy || {})) { const ek = { mimawari: 'bukuro' }[k]; if (ek) save.seen['e_' + ek] = (save.seen['e_' + ek] || 0) + n; }
-  for (const [k, n] of Object.entries(r.items || {})) { if (MATS[k]) { save.mats[k] = have(k) + n; got.push(`${MATS[k].name}×${n}`); continue; } if (itemByKey[k]) { save.items[k] = (save.items[k] || 0) + n; got.push(`${itemByKey[k].name}×${n}`); } else if (k === 'medal') { coins += 300 * n; got.push(`ブスイメダル×${n}（朕銭に交換）`); } }
+  for (const [k, n] of Object.entries(r.items || {})) { if (MATS[k]) { save.mats[k] = have(k) + n; got.push(`${MATS[k].name}×${n}`); continue; } if (itemByKey[k]) { save.items[k] = (save.items[k] || 0) + n; got.push(`${itemByKey[k].name}×${n}`); } else if (k === 'medal') { coins += 300 * n; got.push(`ブスイメダル×${n}（朕玉に交換）`); } }
   save.coins += coins; mats.forEach(id => { if (MATS[id]) save.mats[id] = have(id) + 1; });
   writeSave();
   const t = r.t || 0, mm = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  showTalk('本部', `${win ? `ミッションクリア！（ランク ${r.rank || '-'}）` : '出動失敗…でも、ひろった鬼玉は持ち帰れた。'}　タイム ${mm}　たおしたブスイ ${r.kills || 0}体　鬼玉 ${r.orbs || 0}こ\n朕銭 ＋${fmt(coins)}${mats.length ? `　素材 ${mats.length}こ` : ''}${got.length ? '　' + got.join('・') : ''}`);
+  showTalk('本部', `${win ? `ミッションクリア！（ランク ${r.rank || '-'}）` : '出動失敗…でも、ひろった鬼玉は持ち帰れた。'}　タイム ${mm}　たおしたブスイ ${r.kills || 0}体　鬼玉 ${r.orbs || 0}こ\n朕玉 ＋${fmt(coins)}${mats.length ? `　素材 ${mats.length}こ` : ''}${got.length ? '　' + got.join('・') : ''}`);
   updateCoins();
 }
 async function startSortieOld(q) {
@@ -5468,7 +5471,7 @@ function btKill(e, m) {
   if (mr) { const id = e.type + mr; BT.loot.push(id); btNum(e.pos, MATS[id].name, ['', '#e6dcc0', '#b7c0c4', '#ffd84a'][mr], 1.6, false, true); }
   save.seen['e_' + e.type] = (save.seen['e_' + e.type] || 0) + 1;
   if (BT.mm && BT.mm.kind === 'kill') BT.mm.got++;
-  if (BT.kills === 15) btLog('サブミッション達成！ ブスイを15体たおした（報酬 ＋500朕銭）');
+  if (BT.kills === 15) btLog('サブミッション達成！ ブスイを15体たおした（報酬 ＋500朕玉）');
 }
 function btEnemyAI(e, dt) {
   if (e.dead) { e.deadT += dt; const s = Math.max(0, 1 - e.deadT * 3); e.root.setLocalScale(s, s, s); if (s <= 0) e.root.enabled = false; return; }
@@ -5609,7 +5612,7 @@ function btTele(T) {
 function btArrowDrop(x, z) { const e = new Entity(); e.addComponent('render', { type: 'box', material: fxMat('#d9b3ff', 1, 1.4), castShadows: false }); e.setLocalScale(.07, 1.1, .07); e.setLocalPosition(x, 5, z); app.root.addChild(e); BT.fx.push({ e, t: 0, life: .35, kind: 'drop', x, z }); }
 
 // ---------------------------------------------------------------------
-//  キラキラ（調べると素材や朕銭が見つかる）
+//  キラキラ（調べると素材や朕玉が見つかる）
 // ---------------------------------------------------------------------
 function btSpawnKira() {
   BT.kiras = KZ.kira.map(([x, z]) => {
@@ -5622,7 +5625,7 @@ function btSearch(k) {
   k.done = true; k.e.enabled = false; BT.kira++; se('glass2', .5); if (BT.mm && BT.mm.kind === 'kira') BT.mm.got++;
   const r = Math.random();
   if (r < .5) { const en = ENEMIES[Math.floor(Math.random() * ENEMIES.length)], id = en.key + (Math.random() < .3 ? 2 : 1); BT.loot.push(id); btNum(new Vec3(k.x, 0, k.z), MATS[id].name + ' を見つけた', '#fff4b0', 1.4, false, true); }
-  else if (r < .8) { const c = 100 + Math.floor(Math.random() * 5) * 50; BT.bonusCoins = (BT.bonusCoins || 0) + c; btNum(new Vec3(k.x, 0, k.z), c + '朕銭 を見つけた', '#ffd84a', 1.4, false, true); }
+  else if (r < .8) { const c = 100 + Math.floor(Math.random() * 5) * 50; BT.bonusCoins = (BT.bonusCoins || 0) + c; btNum(new Vec3(k.x, 0, k.z), c + '朕玉 を見つけた', '#ffd84a', 1.4, false, true); }
   else { const it = ITEMS[Math.floor(Math.random() * 6)]; save.items[it.key] = (save.items[it.key] || 0) + 1; btNum(new Vec3(k.x, 0, k.z), it.name + ' を見つけた', '#c8f08a', 1.4, false, true); }
 }
 
@@ -5780,7 +5783,7 @@ function btMmEnd(ok, quiet) {
   if (ok) {
     BT.mmDone = (BT.mmDone || 0) + 1; BT.bonusCoins = (BT.bonusCoins || 0) + 300;
     const en = ENEMIES[Math.floor(Math.random() * ENEMIES.length)]; BT.loot.push(en.key + 2);
-    btLog(`ミニミッション成功！ ＋300朕銭・${MATS[en.key + 2].name}`); Snd.up();
+    btLog(`ミニミッション成功！ ＋300朕玉・${MATS[en.key + 2].name}`); Snd.up();
     const cpu = BT.party.find(o => o.cpu && !o.down); if (cpu) btSay(cpu, 'ナイス！');
   } else { btLog('ミニミッション失敗…'); se('danger1', .3); }
 }
@@ -5810,7 +5813,7 @@ function btResult(win) {
     ${win ? `<div class="rank r${btRank(win, used)}">${btRank(win, used)}</div>` : ''}<h2>${win ? 'ミッションクリア！' : '出動失敗…'}</h2>
     <div class="rq">${esc(q.name)}　／　${KZ.name}</div>
     <div class="rs"><span>タイム <b>${Math.floor(used / 60)}:${String(Math.floor(used % 60)).padStart(2, '0')}</b></span><span>たおしたブスイ <b>${BT.kills}</b></span><span>キラキラ <b>${BT.kira}</b></span><span>ミニミッション <b>${BT.mmDone || 0}</b></span><span>ダウン <b>${BT.downs || 0}</b></span></div>
-    <div class="rr"><div class="rc"><span class="coin"></span> ${fmt(coins)} 朕銭${win && BT.kills >= 15 ? '（サブミッション ＋500 をふくむ）' : ''}</div>
+    <div class="rr"><div class="rc"><span class="coin"></span> ${fmt(coins)} 朕玉${win && BT.kills >= 15 ? '（サブミッション ＋500 をふくむ）' : ''}</div>
       <div class="rm">${Object.entries(cnt).map(([id, n]) => `<span>${icMat(id, 34)}${esc(MATS[id].name)} ×${n}</span>`).join('') || '<span class="small">素材はなし</span>'}</div></div>
     <small>${win ? '' : '持ち帰れたのは、拾った素材とキラキラのものだけ。　'}Enter／クリックで本部にもどる</small></div>`;
   $('btResult').classList.add('on'); se(win ? 'gameset1' : 'danger1', .6);
