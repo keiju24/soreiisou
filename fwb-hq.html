@@ -88,7 +88,8 @@
   .hp-tile { position:relative; cursor:pointer; transition:transform .08s ease-out; filter:drop-shadow(0 calc(6 * var(--u)) 0 rgba(150,60,0,.3)); }
   .hp-tile .hp-frame { position:absolute; inset:0; width:100%; height:100%; }
   .hp-tile .hp-art { position:absolute; left:8%; right:8%; top:0; height:75%; display:flex; align-items:center; justify-content:center; }
-  .hp-tile .hp-art svg, .hp-tile .hp-art img { height:100%; width:auto; max-width:100%; overflow:visible; }
+  .hp-tile .hp-art svg { height:100%; width:auto; max-width:100%; overflow:visible; }
+  .hp-tile .hp-art img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
   .hp-label { position:absolute; left:3%; right:3%; bottom:7%; height:28%; display:flex; align-items:center; justify-content:center; font-size:calc(66 * var(--u)); line-height:1; white-space:nowrap; filter:drop-shadow(0 calc(4 * var(--u)) 0 rgba(58,36,22,.45)); }
   .hp-label.two { letter-spacing:.12em; text-indent:.12em; }
   .hp-label.long { font-size:calc(58 * var(--u)); letter-spacing:calc(-1 * var(--u)); }
@@ -1138,7 +1139,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202d';
+const ASSET_V = '20261202e';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2346,19 +2347,20 @@ function padList() {
 }
 const PAD_SORT_DESC = '入れかえるボタンを2つえらんでください';
 // ---- Hu-jo Pad の メニュー：八角形の ボタン（枠・絵・名前は べつべつの 部品）と 動く 選択枠 ----
-const HP_ICON = { nakama: 'icon_members', ikusei: 'icon_training', gousei: 'icon_fusion', soubi: 'icon_equipment', mochi: 'icon_inventory', zukan: 'icon_dictionary', multi: 'icon_multiplayer', settei: 'icon_settings' };
+const HP_ICON = { nakama: 'icon_members.png', ikusei: 'icon_training', gousei: 'icon_fusion.png', soubi: 'icon_equipment.png', mochi: 'icon_inventory.png', zukan: 'icon_dictionary.png', multi: 'icon_multiplayer', settei: 'icon_settings' };   // .png は 絵の 画像、それ以外は SVG を 埋めこむ
 const HP_BG = { nakama: ['#fdfbb0', '#f4ea52'], ikusei: ['#ffd8e2', '#f6a2ba'], gousei: ['#ece2ff', '#c8b4f2'], soubi: ['#d4eeff', '#8cc8f2'], mochi: ['#d2f8e2', '#86e2b0'], zukan: ['#fff0cc', '#fcd394'], multi: ['#ece2ff', '#c8b4f2'], settei: ['#f0e8ff', '#d6c8f4'] };
-const hpOcto = (w, h, c, d) => { const k = c + d * (Math.SQRT2 - 1); return [[k, d], [w - k, d], [w - d, k], [w - d, h - k], [w - k, h - d], [k, h - d], [d, h - k], [d, k]].map(p => p.map(v => v.toFixed(1)).join(',')).join(' '); };
-const HPW = 380, HPH = 302, HPC = 54;
-function hpFrame(k) {
+const HPW = 380, HPH = 302, HPC = 30;   // HPC：角の 丸みの 半径
+const hpRect = (w, h, r, d) => `x="${d}" y="${d}" width="${w - d * 2}" height="${h - d * 2}" rx="${Math.max(0, r - d)}"`;
+function hpFrame(k) {   // 枠：角を すこし 丸めた 四角（こげ茶の 線 → 白 → 色）
   const [a, b] = HP_BG[k];
   return `<svg class="hp-frame" viewBox="0 0 ${HPW} ${HPH}" preserveAspectRatio="none"><defs><radialGradient id="hpg_${k}" cx=".5" cy=".42" r=".72"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>
-    <polygon points="${hpOcto(HPW, HPH, HPC, 4)}" fill="#fffaf0" stroke="#3a2416" stroke-width="7" stroke-linejoin="round"/>
-    <polygon points="${hpOcto(HPW, HPH, HPC - 4, 18)}" fill="url(#hpg_${k})" stroke="rgba(90,50,20,.28)" stroke-width="3" stroke-linejoin="round"/></svg>`;
+    <rect ${hpRect(HPW, HPH, HPC, 4)} fill="#fffaf0" stroke="#3a2416" stroke-width="7"/>
+    <rect ${hpRect(HPW, HPH, HPC, 18)} fill="url(#hpg_${k})" stroke="rgba(90,50,20,.28)" stroke-width="3"/></svg>`;
 }
 const HP_SVG = {};
 function hpArt(el, k) {   // 絵は SVG を 埋めこむ（フォントの 文字「風情」「Lv UP」「人数」も きれいに）
   const name = HP_ICON[k], put = (t) => { el.innerHTML = t; if (k === 'multi') hpMulti(); };
+  if (name.endsWith('.png')) return put(`<img src="img/hujo_pad/${name}?v=${ASSET_V}" alt="" draggable="false">`);
   if (HP_SVG[name]) return put(HP_SVG[name]);
   fetch(`img/hujo_pad/${name}.svg?v=${ASSET_V}`).then(r => r.ok ? r.text() : Promise.reject()).then(t => { HP_SVG[name] = t; put(t); }).catch(() => { el.innerHTML = `<img src="img/hujo_pad/${name}.svg" alt="">`; });
 }
@@ -2375,7 +2377,7 @@ function buildPad() {
     tiles.appendChild(t);
   });
   const sel = document.createElement('div'); sel.className = 'hp-sel'; sel.id = 'padSelFrame';
-  sel.innerHTML = `<svg viewBox="-12 -12 ${HPW + 24} ${HPH + 24}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><polygon points="${hpOcto(HPW, HPH, HPC, -4)}" fill="none" stroke="#ffe92e" stroke-width="16" stroke-linejoin="round"/><polygon points="${hpOcto(HPW, HPH, HPC, -4)}" fill="none" stroke="#fffbd0" stroke-width="5" stroke-linejoin="round"/></svg>`;
+  sel.innerHTML = `<svg viewBox="-12 -12 ${HPW + 24} ${HPH + 24}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><rect ${hpRect(HPW, HPH, HPC, -4)} fill="none" stroke="#ffe92e" stroke-width="16"/><rect ${hpRect(HPW, HPH, HPC, -4)} fill="none" stroke="#fffbd0" stroke-width="5"/></svg>`;
   tiles.appendChild(sel);
   $('padBack').onclick = () => padSorting ? padSort(false) : closePad();
   $('padSort').onclick = () => padSort(!padSorting);
