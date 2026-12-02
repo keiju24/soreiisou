@@ -73,7 +73,7 @@ Wfull = unary_union([LineString(WP(pts)).buffer(w / 2, cap_style='flat', join_st
 Wt = Wfull.difference(R_all)                                   # 道の下（橋）をのぞいた 水路
 BRIDGE = R_all.intersection(Wfull)
 PATH = unary_union([LineString(WP(pts)).buffer(w / 2, 16) for k, pts, w in L.PATHS if k == 'brick']).intersection(O).difference(R_all).difference(Wfull.buffer(.3))
-DPATH = unary_union([LineString(WP(pts)).buffer(w / 2, 16) for k, pts, w in L.PATHS if k == 'dirt']).intersection(O).difference(R_all).difference(Wfull.buffer(.3)).difference(PATH)
+DPATH = unary_union([LineString(WP(pts)).buffer(w / 2, 16) for k, pts, w in L.PATHS if k == 'dirt']).intersection(O).difference(R_all.buffer(1.5, 16)).difference(Wfull.buffer(.3)).difference(PATH)   # 歩道の 上には しかない
 CURB = R_all.buffer(.2, 16).difference(R_all).intersection(O).difference(Wfull.buffer(.25))
 SIDE = R_all.buffer(1.5, 16).difference(R_all.buffer(.2, 16)).intersection(O).difference(Wfull.buffer(.25)).difference(PATH)
 PARK = unary_union([Polygon(WP(p)) for p in L.PARKS]).difference(R_all.buffer(1.5)).difference(Wfull).intersection(O.buffer(-.4))
@@ -84,9 +84,23 @@ FREE = O.difference(USED)                                      # 道・歩道・
 from shapely.prepared import prep
 ALLOW = prep(FREE.buffer(-.4))
 FIT = {}
-def fit(x0, z0, x1, z1, name, maxshift=4.0):
-    """画像より道が太いぶん、建物が 道や歩道に かからないよう 少し ずらす・ちぢめる（いちばん小さい変化をえらぶ）"""
-    if ALLOW.contains(sbox(x0, z0, x1, z1)): return (x0, z0, x1, z1)
+PLACED, FITR = [], {}                                           # 置いた 建物（ほかの 建物と 重ならないように）・名前ごとの 結果
+def free_rect(r): return ALLOW.contains(r) and not any(r.intersects(p) for p in PLACED)
+def fit(x0, z0, x1, z1, name, maxshift=4.0, gap=-.05):
+    """画像より道が太いぶん、建物が 道や歩道に かからないよう 少し ずらす・ちぢめる（いちばん小さい変化をえらぶ）。ほかの 建物とも 重ねない"""
+    if name in FITR: return FITR[name]
+    if not name.startswith('House_'):
+        res = _fit_raw(x0, z0, x1, z1, name, maxshift); FITR[name] = res; PLACED.append(sbox(*res).buffer(max(gap, .45))); return res   # 施設も ひさし・かんばんの ぶん すきま
+    res = _fit(x0, z0, x1, z1, name, maxshift)
+    if res is None: FITR[name] = None; return None
+    FITR[name] = res; PLACED.append(sbox(*res).buffer(gap))   # gap：まわりに あける すきまの 半分（家は 0.6 → 家と家の間 1.2m）
+    return res
+def _fit_raw(x0, z0, x1, z1, name, maxshift):
+    res = _fit(x0, z0, x1, z1, name, maxshift)
+    return res if res is not None else (x0, z0, x1, z1)
+    return res
+def _fit(x0, z0, x1, z1, name, maxshift):
+    if free_rect(sbox(x0, z0, x1, z1)): return (x0, z0, x1, z1)
     cx, cz, w, d = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0; best = None
     shifts = sorted([(dx, dz) for dx in np.arange(-maxshift, maxshift + .01, .25) for dz in np.arange(-maxshift, maxshift + .01, .25)], key=lambda t: abs(t[0]) + abs(t[1]))
     for sw in (1, .92, .84, .76, .68):
@@ -97,8 +111,8 @@ def fit(x0, z0, x1, z1, name, maxshift=4.0):
                 cost = abs(dx) + abs(dz) + sc_cost
                 if best and cost >= best[0]: break
                 r = sbox(cx + dx - w * sw / 2, cz + dz - d * sd / 2, cx + dx + w * sw / 2, cz + dz + d * sd / 2)
-                if ALLOW.contains(r): best = (cost, r.bounds); break
-    if not best: print('！ 区画に入らない：', name); return (x0, z0, x1, z1)
+                if free_rect(r): best = (cost, r.bounds); break
+    if not best: print('！ 区画に入らない：', name); return None
     FIT[name] = round(best[0], 2)
     return best[1]
 
@@ -107,7 +121,9 @@ def polys(g):
     if isinstance(g, Polygon): return [g]
     return [p for p in getattr(g, 'geoms', []) if isinstance(p, Polygon) and p.area > .01]
 def rings(p): return [list(p.exterior.coords)] + [list(i.coords) for i in p.interiors]
+FILLS = []                                                       # しいた 地面（同じ高さで 重なっていないか あとで しらべる）
 def fill(mb, g, y, col=None, tex=None):
+    if not g.is_empty: FILLS.append((tex or col, y, g))
     for p in polys(g):
         p = p.simplify(.02)
         if p.is_empty or p.area < .02: continue
@@ -136,9 +152,14 @@ def boundary_segs(g):
 #  2. 住宅の庭（家のまわりの 塀の中）を先に決める
 # =====================================================================
 FACE = {'s': 0, 'e': 90, 'n': 180, 'w': -90}
+for k in L.FACILITIES:                                           # 施設を 先に（校庭・バス停は 画像のまま）
+    if k in ('ground', 'busstop'): PLACED.append(sbox(*WR(L.FACILITIES[k])).buffer(-.05))
+    else: fit(*WR(L.FACILITIES[k]), k, 6.0)
 houses = []
 for i, (r, roof, wall, typ, face) in enumerate(L.HOUSES):
-    x0, z0, x1, z1 = fit(*WR(r), 'House_%02d' % i)
+    fr = fit(*WR(r), 'House_%02d' % i, gap=.9)
+    if fr is None: print('  （入らないので 建てない）', 'House_%02d' % i); continue   # ぎゅうぎゅうに つめない
+    x0, z0, x1, z1 = fr
     houses.append(dict(i=i, x0=x0, z0=z0, x1=x1, z1=z1, roof=roof, wall=wall, typ=typ, face=face, name='House_%02d' % i))
 def yard_rect(h, front=2.4, side=1.1, back=.9):
     m = {'s': (side, back, side, front), 'n': (side, front, side, back), 'e': (back, side, front, side), 'w': (front, side, back, side)}[h['face']]
@@ -164,12 +185,15 @@ for i in range(len(ext) - 1):
     mb.face([(a[0], -4.0, a[1]), (b[0], -4.0, b[1]), (b[0], 0, b[1]), (a[0], 0, a[1])], tex='soil', n=n)
 put(mb, 'Terrain')
 # ---- 区画・芝生・土 ----
-PARKG = unary_union([sbox(*WR(r)) for r in L.PARKING]).intersection(FREE)
-PLAZA = unary_union([sbox(*WR(r)) for r in L.PLAZAS]).intersection(FREE).difference(YARD).difference(PARKG)
+# 地面は 1か所に 1種類（同じ高さに 2まい しくと ちらつく）：土 → 公園 → 駐車場 → 広場 → 庭 → 芝生 → 区画 の 順に とる
+DIRTX = DIRTG.intersection(FREE)
+PARK = PARK.difference(PATH).difference(DPATH).difference(DIRTX).difference(YARD)
+PARKG = unary_union([sbox(*WR(r)) for r in L.PARKING]).intersection(FREE).difference(DIRTX).difference(PARK).difference(YARD)
+PLAZA = unary_union([sbox(*WR(r)) for r in L.PLAZAS]).intersection(FREE).difference(YARD).difference(PARKG).difference(PARK).difference(DIRTX)
 LOT = FREE.difference(GRASSG).difference(DIRTG).difference(PARK).difference(YARD).difference(PARKG).difference(PLAZA)
 mb = MB('Terrain_plaza'); fill(mb, PLAZA, 0, tex='paving'); fill(mb, PARKG, 0, tex='asphalt'); put(mb, 'Sidewalks')
 mb = MB('Terrain_lots'); fill(mb, LOT, 0, tex='lot'); put(mb, 'ResidentialAreas')
-mb = MB('Terrain_grass'); fill(mb, FREE.intersection(GRASSG).difference(DIRTG).difference(PARK).difference(YARD), 0, tex='grass'); fill(mb, PARK, 0, tex='grass'); put(mb, 'Terrain')
+mb = MB('Terrain_grass'); fill(mb, FREE.intersection(GRASSG).difference(DIRTX).difference(PARK).difference(YARD).difference(PLAZA).difference(PARKG), 0, tex='grass'); fill(mb, PARK, 0, tex='grass'); put(mb, 'Terrain')
 mb = MB('Terrain_paths'); fill(mb, PATH, 0, tex='brick'); fill(mb, DPATH, 0, tex='dirt'); put(mb, 'Sidewalks')
 # ---- 道路・歩道・縁石 ----
 mb = MB('MainRoads_asphalt'); fill(mb, R_main, 0, tex='asphalt'); put(mb, 'MainRoads')
@@ -231,7 +255,7 @@ for i, (n1, k1, l1, w1) in enumerate(road_lines):
                 c = l1.interpolate(s); a = l1.interpolate(max(0, s - .5)); b = l1.interpolate(min(l1.length, s + .5))
                 dx, dz = b.x - a.x, b.y - a.y; ll = math.hypot(dx, dz); ux, uz = dx / ll, dz / ll; nx, nz = -uz, ux
                 if any(o[2].distance(c) < o[3] / 2 + .5 for o in road_lines if o[0] not in (n1, n2)): continue
-                if k1 == 'main' or (k1 == 'res' and k2 == 'main') or w1 >= 5:
+                if k1 == 'main' and k2 == 'main':                           # 横断歩道は 大きな道どうしの 交差点だけ（多すぎると 不自然）
                     # しま模様（道の幅いっぱい・道の向きに 長さ 3m）
                     k = -w1 / 2 + .5
                     while k + .45 <= w1 / 2 - .4:
@@ -593,7 +617,7 @@ add_building_info('体育館', x0, z0, x1, z1, '#647c90', 'gym', 9.2)
 
 x0, z0, x1, z1 = fac('pool'); cx, cz, Wp, Dp = rect_center((x0, z0, x1, z1)); check_clear('pool', x0, z0, x1, z1)
 mb = MB('SwimmingPool_main')
-box(mb, x0, x1, 0, .45, z0, z1, col='#e9e6de')                         # プールサイド（すこし高い）
+box(mb, x0, x1, 0, .45, z0, z1, col='#e9e6de', top=False)              # プールサイド（すこし高い）。上の面は 下の 4本の帯（水の あなを あける）
 px0, px1, pz0, pz1 = x0 + 1.6, x1 - 1.6, z0 + 1.6, z1 - 1.6
 box(mb, px0, px1, .2, .2, pz0, pz1, col='#e9e6de', sides='', top=False)
 # 水（すこし ひくい）とプールの かべ
@@ -643,18 +667,24 @@ for k, hh in enumerate((.9, 1.15, 1.4)):
     for xx in (xa, xb): cyl(mb, xx, 0, zz, .06, hh, ['#e04848', '#2f6fb8', '#e8c030'][k], seg=8); colcircle(xx, zz, .12, hh, '鉄棒')
     bar(mb, (xa, hh, zz), (xb, hh, zz), .025, '#b8bcc0', 6)
 put(mb, 'SchoolGround')
-mb = MB('SchoolGround_dirt'); fill(mb, DIRTG, .002, tex='dirt'); put(mb, 'SchoolGround')
+mb = MB('SchoolGround_dirt'); fill(mb, DIRTX, 0, tex='dirt'); put(mb, 'SchoolGround')   # 芝生の上に かさねない（ちらつく）
 MINI['buildings'].append([round(x0, 1), round(z0, 1), round(x1, 1), round(z1, 1), '#e6c48c', 'ground'])
 
 # 学校のまわりの フェンス（正門・東門は あけておく）
-SCH = Polygon(WP([(165, 150), (452, 150), (452, 268), (452, 300), (566, 300), (566, 452), (165, 452)])).intersection(O.buffer(-.6)).difference(R_all.buffer(1.7)).difference(PATH.buffer(.2))
+SCH = Polygon(WP([(165, 150), (452, 150), (452, 268), (452, 300), (566, 300), (566, 452), (165, 452)])).intersection(O.buffer(-.6)).difference(R_all.buffer(1.7))   # 通路で 切らない（切ると 通路の 両わきが 柵で ふさがる）
 mb = MB('KazamiElementarySchool_fence')
-gw = [W((320, 452)) + (5.0,), W((540, 452)) + (4.0,), W((462, 300)) + (4.0,)]
+def snap_gate(px_, w_):                                            # 門は フェンスの 線の 上に（ずれると 門の あなが あかない）
+    pt = Point(W(px_)); best = None
+    for p_ in polys(SCH):
+        b_ = p_.exterior; q = b_.interpolate(b_.project(pt))
+        if best is None or q.distance(pt) < best.distance(pt): best = q
+    return (best.x, best.y, w_)
+gw = [snap_gate((320, 452), 5.6), snap_gate((540, 452), 5.0), snap_gate((462, 300), 4.0)]
 for p in polys(SCH):
     lot_fence(mb, list(p.exterior.coords), gaps=gw, h=2.0, note='学校のフェンス')
 put(mb, 'KazamiElementarySchool')
 # 正門の 門柱と 校名
-gx, gz = W((320, 452)); gx2 = gx
+gx, gz = gw[0][0], gw[0][1] + 1.6; gx2 = gx            # 門柱は フェンスの 線に
 mb = MB('KazamiElementarySchool_gate')
 for s_ in (-1, 1):
     box(mb, gx + s_ * 2.9 - .4, gx + s_ * 2.9 + .4, 0, 2.0, gz - .4 - 1.6, gz + .4 - 1.6, col='#c8c2b4'); colcircle(gx + s_ * 2.9, gz - 1.6, .5, 2, '校門')
@@ -1287,6 +1317,36 @@ bounds = [round(c, 2) for c in O.bounds]
 data = dict(COL)
 data.update({'field': True, 'name': '風見ニュータウン', 'bounds': None, 'aabb': bounds, 'start': [round(sx, 2), 0, round(sz, 2)], 'exits': EXITS,
              'mini': MINI, 'camera': {'pitch': 45, 'fov': 45, 'dist': 13}})
+# 地面の 重なり チェック（同じ高さで 0.05m² 以上 かさなっていたら 知らせる）
+_ov = []
+for i in range(len(FILLS)):
+    for j in range(i + 1, len(FILLS)):
+        (ta, ya, ga), (tb, yb, gb) = FILLS[i], FILLS[j]
+        if abs(ya - yb) > .02 or not ga.intersects(gb): continue
+        ar = ga.intersection(gb).area
+        if ar > .05: c_ = ga.intersection(gb).centroid; _ov.append((round(ar, 2), ta, tb, round(ya, 3), i, j, round(c_.x, 1), round(c_.y, 1)))
+_bo = []
+_bl = [(n, sbox(*r)) for n, r in FITR.items() if r]
+for i in range(len(_bl)):
+    for j in range(i + 1, len(_bl)):
+        ar = _bl[i][1].intersection(_bl[j][1]).area
+        if ar > .3: _bo.append((round(ar, 1), _bl[i][0], _bl[j][0]))
+print('建物の重なり：', 'なし' if not _bo else _bo)
+# できあがった 建物の 形（屋根の ひさし・車庫・小屋根も ふくむ）どうしの 重なり
+from mathutils import Vector as _V
+_bb = []
+for ob in bpy.data.objects:
+    if ob.type != 'MESH' or not (ob.name.endswith('_mesh') or ob.name.endswith('_main')) or ob.name.startswith('SchoolGround') or ob.name.startswith('SwimmingPool') or ob.name.startswith('Terrain'): continue
+    xs, zs = [], []
+    for v in ob.data.vertices: w_ = ob.matrix_world @ v.co; xs.append(w_.x); zs.append(-w_.y)
+    if xs: _bb.append((ob.name, sbox(min(xs), min(zs), max(xs), max(zs))))
+_mo = []
+for i in range(len(_bb)):
+    for j in range(i + 1, len(_bb)):
+        ar = _bb[i][1].intersection(_bb[j][1]).area
+        if ar > .5: _mo.append((round(ar, 1), _bb[i][0], _bb[j][0], [round(v, 1) for v in _bb[i][1].bounds], [round(v, 1) for v in _bb[j][1].bounds]))
+print('形の重なり（ひさし・車庫こみ）：', 'なし' if not _mo else sorted(_mo, reverse=True))
+print('地面の重なり：', 'なし' if not _ov else sorted(_ov, reverse=True)[:20])
 with open(out.replace('.glb', '.col.json'), 'w', encoding='utf-8') as f: json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
 nv = sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH')
 print('wrote', out, 'objects', len(bpy.data.objects), 'verts(all instances)', nv, 'box', len(COL['box']), 'circle', len(COL['circle']), 'seg', len(COL['seg']))

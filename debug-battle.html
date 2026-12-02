@@ -223,7 +223,7 @@ app.root.addChild(camE);
 // =====================================================================
 let D = null, COL = { box: [], circle: [], bounds: null, start: [0, 0, 0] };
 const loadAsset = (url) => new Promise((res, rej) => { const a = new Asset(url, 'container', { url }); app.assets.add(a); a.ready(() => res(a.resource)); a.on('error', rej); app.assets.load(a); });
-const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261128c';   // モデルを直したら かえる（古いキャッシュを 使わない）
+const QS = new URLSearchParams(location.search), AV = QS.get('v') || '20261202a';   // モデルを直したら かえる（古いキャッシュを 使わない）
 const [skillsJson, colJson, mapRes, heroRes, enemyJson, bagRes, senseiRes, ...memberRes] = await Promise.all([
   fetch('data/fwb-skills.json', { cache: 'no-cache' }).then(r => r.json()),
   fetch(`models/${MAP}.col.json?v=${AV}`).then(r => r.json()).catch(() => ({})),
@@ -1435,10 +1435,15 @@ prewarm();
 $('mission').classList.toggle('on', !!MS.timeLimit); if (!IS_FIELD) $('mission').style.top = '14px';
 // ---- ボス：エリア（校庭）に 入ると 門が とじて 登場 ----
 function closeGates() {
-  for (const [px, py, w] of (MS.boss || MS.sensei).gates || []) {
-    const [x, z] = KZW(px, py), e = new Entity(); e.addComponent('render', { type: 'box', material: (() => { const m = new StandardMaterial(); m.diffuse = new Color(0, 0, 0); m.emissive = new Color(.6, .3, 1); m.opacity = .45; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.update(); return m; })(), castShadows: false });
-    e.setPosition(x, 1.6, z); e.setLocalScale(w, 3.2, w); app.root.addChild(e); MSTATE.gates.push(e); EXTRA.push([x - w / 2, x + w / 2, z - w / 2, z + w / 2]);
+  // ボス戦：校庭の まわり 全体を むらさきの 壁で かこむ（入口が いくつあっても 出られない）。なかまは 中へ よぶ
+  const C = MS.boss || MS.sensei; if (!C || !C.arena) return;
+  const [[ax0, az0], [ax1, az1]] = C.arena.map(q => KZW(...q)), T = .6, H = 3.2;
+  const m = new StandardMaterial(); m.diffuse = new Color(0, 0, 0); m.emissive = new Color(.6, .3, 1); m.opacity = .32; m.blendType = BLEND_NORMAL; m.depthWrite = false; m.useLighting = false; m.update();
+  for (const [x0, x1, z0, z1] of [[ax0 - T, ax1 + T, az0 - T, az0], [ax0 - T, ax1 + T, az1, az1 + T], [ax0 - T, ax0, az0, az1], [ax1, ax1 + T, az0, az1]]) {
+    const e = new Entity(); e.addComponent('render', { type: 'box', material: m, castShadows: false });
+    e.setPosition((x0 + x1) / 2, H / 2, (z0 + z1) / 2); e.setLocalScale(x1 - x0, H, z1 - z0); app.root.addChild(e); MSTATE.gates.push(e); EXTRA.push([x0, x1, z0, z1]);
   }
+  try { PARTY.forEach((mm, i) => { if (i === CUR) return; const inside = mm.pos.x > ax0 && mm.pos.x < ax1 && mm.pos.z > az0 && mm.pos.z < az1; if (!inside) { const a = i * 1.7; mm.pos.set(clamp(P.pos.x + Math.sin(a) * 2 * U, ax0 + 1, ax1 - 1), 0, clamp(P.pos.z + Math.cos(a) * 2 * U, az0 + 1, az1 - 1)); } }); } catch (e) { }   // 読みこみ中（なかまが まだ いない）は なにもしない
 }
 function openGates() { MSTATE.gates.forEach(e => e.destroy()); MSTATE.gates = []; EXTRA.length = 0; }
 ES.on('boss', (en, ev, ph) => {
