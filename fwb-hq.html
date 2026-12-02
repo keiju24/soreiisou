@@ -630,7 +630,7 @@
   #gcx .ask .use i { width:38px; height:38px; background:url('img/chingyoku.png?v=c') center/contain no-repeat; }
   #gcx .ask .yn { display:flex; gap:22px; margin-top:22px; }
   #gcx .ask .yn button { flex:1; height:64px; border-radius:32px; font:30px 'FWB', sans-serif; cursor:pointer; border:4px solid #2b1a5c; box-shadow:0 4px 0 #2b1a5c; color:#2b1a5c; }
-  #gcx .ask .yn .y { background:linear-gradient(#e6dcff,#b8a4f6); } #gcx .ask .yn .n { background:linear-gradient(#fff6a8,#ffc928); }
+  #gcx .ask .yn .y { background:linear-gradient(#fff6a8,#ffc928); } #gcx .ask .yn .n { background:linear-gradient(#e6dcff,#b8a4f6); }
   #gcx .ask .yn button.on { outline:5px solid #fff; box-shadow:0 0 0 9px #ff9a2a, 0 4px 0 #2b1a5c; }
   #gcx .veil .om { position:relative; left:auto; top:auto; transform:none; }
   /* ---- 朕玉ガシャの 演出と 結果：左 75% が 3D（機械の 前に 景品）、右 25% は 暗くした 操作パネル ---- */
@@ -1146,28 +1146,112 @@ const EQUIP_ICON = {
   core(g) { rot(g, -.7, () => { rr(g, 28, 20, 8, 40, 2, '#8b9188'); poly(g, [[20, 4], [26, 4], [28, 12], [36, 12], [38, 4], [44, 4], [44, 16], [36, 22], [28, 22], [20, 16]], '#8b9188'); }); circ(g, 44, 44, 9, '#9fe28c'); circ(g, 44, 44, 4, '#e6ffd8'); },
 };
 // ---- お助けアイテム ----
-const ITEM_ICON = {
-  onigiri(g) {   // 丸みのある 三角の ご飯・下に 海苔・まんなかに 梅干し
-    const rice = () => { g.beginPath(); g.moveTo(32, 7); g.bezierCurveTo(37, 7, 40, 11, 43, 16); g.lineTo(56, 40); g.bezierCurveTo(60, 48, 56, 56, 47, 56); g.lineTo(17, 56); g.bezierCurveTo(8, 56, 4, 48, 8, 40); g.lineTo(21, 16); g.bezierCurveTo(24, 11, 27, 7, 32, 7); g.closePath(); };
-    rice(); g.fillStyle = '#fdfcf6'; g.fill();
-    g.save(); rice(); g.clip(); g.fillStyle = '#e6e1d0'; g.beginPath(); g.moveTo(43, 15); g.bezierCurveTo(49, 30, 50, 44, 42, 60); g.lineTo(64, 60); g.lineTo(64, 15); g.fill(); g.restore();
+const ITEM_ICON = {   // アイテムの 絵（64×64。太い 線・グラデーションの かげ・つや）
+  onigiri(g) {   // 丸みのある 三角の ご飯（白 → かげ）・下に つやのある 海苔・上に 梅干し
+    const rice = () => { g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(37, 6, 41, 10, 44, 15); g.lineTo(57, 39); g.bezierCurveTo(61, 48, 57, 57, 47, 57); g.lineTo(17, 57); g.bezierCurveTo(7, 57, 3, 48, 7, 39); g.lineTo(20, 15); g.bezierCurveTo(23, 10, 27, 6, 32, 6); g.closePath(); };
+    rice(); g.fillStyle = grad(g, 20, 10, 50, 58, ['#ffffff', '#f7f3e6', '#e2dac4']); g.fill();
+    g.save(); rice(); g.clip(); g.fillStyle = 'rgba(180,168,138,.35)'; for (let i = 0; i < 26; i++) { const x = 12 + (i * 37) % 40, y = 16 + (i * 23) % 34; g.beginPath(); g.ellipse(x, y, 1.6, .9, i, 0, 7); g.fill(); } g.restore();
     rice(); g.stroke();
-    g.save(); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(23, 30, 2.6, 6, .5, 0, 7); g.fill(); g.restore();
-    rr(g, 19, 37, 26, 20, 3, '#233a2b'); line(g, [[22, 41], [22, 52]], 2.5, '#3f6048');
-    circ(g, 32, 27, 6, '#d9332b'); g.save(); g.fillStyle = 'rgba(255,230,220,.9)'; g.beginPath(); g.arc(30, 25, 1.8, 0, 7); g.fill(); g.restore();
+    g.save(); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(22, 27, 2.6, 7, .5, 0, 7); g.fill(); g.restore();
+    g.beginPath(); g.roundRect(18, 36, 28, 22, 3); g.fillStyle = grad(g, 18, 36, 46, 58, ['#36503f', '#1d3026', '#142219']); g.fill(); g.stroke();
+    g.save(); g.globalAlpha = .45; line(g, [[22, 40], [22, 54]], 2.2, '#6f9a7c'); line(g, [[27, 40], [27, 46]], 1.6, '#6f9a7c'); g.restore();
+    g.beginPath(); g.arc(32, 26, 7, 0, 7); g.fillStyle = grad(g, 27, 20, 37, 33, ['#ff6a5a', '#d9332b', '#8e1a14']); g.fill(); g.stroke();
+    g.save(); g.fillStyle = 'rgba(255,235,225,.95)'; g.beginPath(); g.ellipse(29.5, 23.5, 2, 1.4, -.6, 0, 7); g.fill(); g.restore();
   },
-  curry(g) { g.fillStyle = '#e8e2d0'; g.beginPath(); g.ellipse(32, 40, 26, 14, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#b5732e'; g.beginPath(); g.ellipse(37, 38, 16, 8, 0, 0, 7); g.fill(); g.fillStyle = '#f5f1e4'; g.beginPath(); g.ellipse(22, 38, 9, 6, 0, 0, 7); g.fill(); for (const x of [24, 34, 44]) { g.save(); g.lineWidth = 2.5; g.strokeStyle = '#9a9886'; g.beginPath(); g.moveTo(x, 22); g.quadraticCurveTo(x + 4, 16, x, 10); g.stroke(); g.restore(); } },
-  sashi(g) { rr(g, 10, 22, 44, 32, 2, '#c49a62'); g.fillStyle = '#ece4cc'; g.fillRect(22, 22, 20, 32); g.lineWidth = 2; g.strokeRect(22, 22, 20, 32); g.fillStyle = '#a9402f'; g.font = '900 10px sans-serif'; g.textAlign = 'center'; g.fillText('差', 32, 34); g.fillText('入', 32, 46); },
-  ume(g) { circ(g, 32, 38, 18, '#b44a4a'); hl(g, 22, 28, 6, 6, 3); g.fillStyle = '#5f8a45'; g.beginPath(); g.ellipse(38, 18, 9, 4, -.5, 0, 7); g.fill(); g.stroke(); },
-  clock(g) { for (const x of [18, 46]) circ(g, x, 16, 7, '#c9a545'); circ(g, 32, 37, 19, '#ece4cc'); line(g, [[32, 37], [32, 25]]); line(g, [[32, 37], [41, 41]]); },
-  drink(g) { rr(g, 20, 10, 24, 46, 5, '#4f6f86'); hl(g, 23, 14, 4, 36); rr(g, 20, 24, 24, 14, 1, '#cfae45'); boltP(g, 32, 31, .4, '#a9402f'); rr(g, 24, 6, 16, 5, 2, '#9aa0a6'); },
-  gum(g) { for (let i = 0; i < 3; i++) rr(g, 12 + i * 4, 30 - i * 8, 36, 16, 3, ['#9a5f7d', '#b57a98', '#d8b2c4'][i]); },
-  candy(g) { for (const s of [-1, 1]) poly(g, [[32 + s * 12, 32], [32 + s * 26, 20], [32 + s * 24, 32], [32 + s * 26, 44]], '#cfae45'); circ(g, 32, 32, 13, '#e3b23f'); hl(g, 25, 24, 5, 5, 2); },
-  bakuchiku(g) { for (let i = 0; i < 3; i++) { rr(g, 12 + i * 13, 22, 12, 32, 2, '#a9402f'); g.fillStyle = '#cfae45'; g.fillRect(13 + i * 13, 30, 10, 4); } g.beginPath(); g.moveTo(31, 22); g.quadraticCurveTo(38, 8, 48, 10); g.stroke(); starP(g, 50, 10, 7, '#f0c048'); },
-  yakisoba(g) { poly(g, [[16, 26], [48, 26], [52, 56], [12, 56]], '#e9e6dc'); poly(g, [[24, 26], [28, 14], [36, 14], [40, 26]], '#e9e6dc'); for (const [x, y] of [[44, 10], [52, 18]]) line(g, [[x, y + 8], [x + 4, y + 3], [x, y - 2]], 3, '#7d8a52'); rr(g, 20, 40, 24, 8, 0, '#b5732e'); },
-  minibers(g) { circ(g, 32, 16, 8, '#c69c78'); rr(g, 22, 24, 20, 18, 6, '#a9402f'); for (const s of [-1, 1]) { circ(g, 32 + s * 17, 30, 8, '#c69c78'); circ(g, 32 + s * 19, 42, 6, '#c69c78'); rr(g, 32 + s * 6 - 4, 42, 8, 14, 3, '#3a3d38'); } },
-  assist(g) { rr(g, 12, 46, 40, 10, 2, '#c9a545'); circ(g, 32, 16, 8, '#ece4cc'); rr(g, 24, 24, 16, 22, 4, '#5d7f96'); for (const s of [-1, 1]) line(g, [[32 + s * 8, 28], [32 + s * 16, 18]]); starP(g, 48, 14, 6, '#f0c048'); },
+  curry(g) {     // 白い お皿・ごはん・つやのある ルウ・にんじんと じゃがいも・ゆげ
+    g.beginPath(); g.ellipse(32, 41, 28, 15, 0, 0, 7); g.fillStyle = grad(g, 32, 26, 32, 56, ['#ffffff', '#dcd6c6']); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(32, 39, 21, 10, 0, 0, 7); g.fillStyle = '#efe9da'; g.fill();
+    g.beginPath(); g.ellipse(37, 39, 16, 8, 0, 0, 7); g.fillStyle = grad(g, 26, 32, 50, 46, ['#d98a3a', '#a8601c', '#7a3e0e']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
+    g.beginPath(); g.ellipse(21, 37, 10, 7, 0, 0, 7); g.fillStyle = grad(g, 12, 30, 28, 44, ['#ffffff', '#ece6d4']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
+    for (const [x, y, c] of [[34, 37, '#f08a2a'], [42, 40, '#f6d466'], [38, 43, '#f08a2a']]) { g.beginPath(); g.roundRect(x - 3, y - 2.5, 6, 5, 1.5); g.fillStyle = c; g.fill(); g.lineWidth = 1.6; g.stroke(); g.lineWidth = 3.5; }
+    g.save(); g.fillStyle = 'rgba(255,240,210,.7)'; g.beginPath(); g.ellipse(41, 35, 5, 1.4, -.1, 0, 7); g.fill(); g.restore();
+    for (const x of [22, 32, 42]) { g.save(); g.lineWidth = 2.6; g.strokeStyle = 'rgba(150,146,130,.85)'; g.beginPath(); g.moveTo(x, 25); g.bezierCurveTo(x - 4, 20, x + 4, 15, x, 9); g.stroke(); g.restore(); }
+  },
+  sashi(g) {     // ふろしきで つつんだ お重（結び目・のし紙）
+    g.beginPath(); g.roundRect(9, 24, 46, 32, 5); g.fillStyle = grad(g, 9, 24, 55, 56, ['#6f9ad8', '#3f6fb8', '#28508e']); g.fill(); g.stroke();
+    g.save(); g.globalAlpha = .35; g.strokeStyle = '#fff'; g.lineWidth = 1.5; for (const [x, y] of [[18, 34], [44, 46], [20, 50], [46, 32]]) { g.beginPath(); g.arc(x, y, 3.5, .3, 5.4); g.stroke(); } g.restore();
+    g.beginPath(); g.moveTo(22, 24); g.bezierCurveTo(16, 10, 28, 10, 32, 20); g.bezierCurveTo(36, 10, 48, 10, 42, 24); g.closePath(); g.fillStyle = grad(g, 22, 10, 42, 24, ['#86aee6', '#3f6fb8']); g.fill(); g.stroke();
+    circ(g, 32, 22, 5, '#3f6fb8');
+    g.beginPath(); g.rect(24, 30, 16, 22); g.fillStyle = '#fbf6e6'; g.fill(); g.lineWidth = 2.2; g.stroke(); g.lineWidth = 3.5;
+    g.fillStyle = '#b8342a'; g.font = '900 9px sans-serif'; g.textAlign = 'center'; g.fillText('差', 32, 40); g.fillText('入', 32, 50);
+  },
+  ume(g) {       // 小皿に のった しわしわの 梅干し・しその 葉
+    g.beginPath(); g.ellipse(32, 48, 24, 9, 0, 0, 7); g.fillStyle = grad(g, 32, 40, 32, 57, ['#ffffff', '#c9d6e6']); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(32, 46, 16, 4.5, 0, 0, 7); g.fillStyle = 'rgba(90,120,170,.25)'; g.fill();
+    g.beginPath(); g.ellipse(43, 36, 10, 5, -.6, 0, 7); g.fillStyle = grad(g, 35, 30, 52, 42, ['#8a3a8a', '#5a1f5e']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
+    g.beginPath(); g.arc(30, 33, 15, 0, 7); g.fillStyle = grad(g, 20, 20, 42, 48, ['#ff7a7a', '#d23b45', '#8e1b2a']); g.fill(); g.stroke();
+    g.save(); g.strokeStyle = 'rgba(120,20,30,.55)'; g.lineWidth = 1.6; for (const [a, b, c, d] of [[22, 30, 28, 36], [33, 24, 37, 32], [26, 40, 33, 42]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2 + 2, (b + d) / 2 - 2, c, d); g.stroke(); } g.restore();
+    g.save(); g.fillStyle = 'rgba(255,235,235,.9)'; g.beginPath(); g.ellipse(24, 25, 4, 2.4, -.6, 0, 7); g.fill(); g.restore();
+  },
+  clock(g) {     // 赤い 目覚まし時計（ベル 2つ・ハンマー・足）
+    for (const s of [-1, 1]) { g.beginPath(); g.arc(32 + s * 15, 14, 7.5, Math.PI, 0); g.closePath(); g.fillStyle = grad(g, 32 + s * 15 - 7, 7, 32 + s * 15 + 7, 14, ['#ffe98a', '#d9a62a']); g.fill(); g.stroke(); }
+    line(g, [[32, 9], [32, 16]], 3); circ(g, 32, 8, 2.5, '#d9a62a');
+    for (const s of [-1, 1]) line(g, [[32 + s * 12, 50], [32 + s * 17, 58]], 3.5);
+    g.beginPath(); g.arc(32, 35, 20, 0, 7); g.fillStyle = grad(g, 18, 18, 46, 54, ['#ff7a6a', '#d8342c', '#8e1a14']); g.fill(); g.stroke();
+    g.beginPath(); g.arc(32, 35, 14, 0, 7); g.fillStyle = grad(g, 22, 25, 42, 47, ['#ffffff', '#ebe4d0']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r0 = i % 3 ? 11.5 : 10; g.save(); g.lineWidth = i % 3 ? 1.2 : 2; g.beginPath(); g.moveTo(32 + Math.sin(a) * r0, 35 - Math.cos(a) * r0); g.lineTo(32 + Math.sin(a) * 13, 35 - Math.cos(a) * 13); g.stroke(); g.restore(); }
+    line(g, [[32, 35], [32, 26]], 2.8); line(g, [[32, 35], [39, 38]], 2.8, '#d8342c'); circ(g, 32, 35, 2, IK);
+    g.save(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(22, 24, 4, 2, -.7, 0, 7); g.fill(); g.restore();
+  },
+  drink(g) {     // 金属の 青い 缶（いなずま）
+    const can = () => { g.beginPath(); g.moveTo(19, 13); g.lineTo(45, 13); g.lineTo(46, 17); g.lineTo(46, 52); g.quadraticCurveTo(46, 58, 40, 58); g.lineTo(24, 58); g.quadraticCurveTo(18, 58, 18, 52); g.lineTo(18, 17); g.closePath(); };
+    can(); g.fillStyle = grad(g, 18, 0, 46, 0, ['#1f4f8e', '#4f9ae0', '#2f6fb8', '#163a6e']); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(32, 12, 13, 4, 0, 0, 7); g.fillStyle = grad(g, 19, 8, 45, 16, ['#f4f6f8', '#9aa4ae']); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(36, 11.5, 4, 1.6, 0, 0, 7); g.fillStyle = '#6a737c'; g.fill();
+    g.beginPath(); g.rect(18, 26, 28, 18); g.fillStyle = grad(g, 18, 26, 18, 44, ['#ffe25a', '#f2b21c']); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
+    boltP(g, 32, 35, .55, '#e0342c');
+    g.save(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(22, 17, 3, 36); g.restore();
+  },
+  gum(g) {       // ガムの つつみ（3まい・ピンクと 紫）
+    for (const [i, c1, c2] of [[0, '#c97aa8', '#8a3a6e'], [1, '#e8a2c8', '#b25a8e'], [2, '#ffd0e6', '#e88ab8']]) {
+      g.save(); g.translate(32, 36); g.rotate((i - 1) * .32);
+      g.beginPath(); g.roundRect(-9, -22, 18, 40, 3); g.fillStyle = grad(g, -9, 0, 9, 0, [c1, c2]); g.fill(); g.stroke();
+      g.beginPath(); g.rect(-9, -6, 18, 9); g.fillStyle = '#fff8fc'; g.fill(); g.lineWidth = 2; g.stroke(); g.restore();
+    }
+    g.save(); g.fillStyle = '#8a3a6e'; g.font = '900 7px sans-serif'; g.textAlign = 'center'; g.translate(32, 36); g.rotate(.32); g.fillText('GUM', 0, 1); g.restore();
+  },
+  candy(g) {     // つつみ紙の あめ（金色・うずまき・ねじった 両はし）
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(32 + s * 11, 32); g.lineTo(32 + s * 27, 19); g.quadraticCurveTo(32 + s * 22, 32, 32 + s * 27, 45); g.closePath(); g.fillStyle = grad(g, 32 + s * 11, 20, 32 + s * 27, 44, ['#fff2a8', '#e8b22a']); g.fill(); g.stroke();
+      g.save(); g.globalAlpha = .45; line(g, [[32 + s * 15, 30], [32 + s * 23, 24]], 1.6, '#a87a10'); line(g, [[32 + s * 15, 34], [32 + s * 23, 40]], 1.6, '#a87a10'); g.restore(); }
+    g.beginPath(); g.arc(32, 32, 14, 0, 7); g.fillStyle = grad(g, 22, 20, 42, 46, ['#fff6b0', '#ffc928', '#e08a1a']); g.fill(); g.stroke();
+    g.save(); g.beginPath(); g.arc(32, 32, 12, 0, 7); g.clip(); g.strokeStyle = '#ff6a3a'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(32, 32, 4 + i * 4, i, i + 3.4); g.stroke(); } g.restore();
+    g.save(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(26, 25, 3.5, 2, -.7, 0, 7); g.fill(); g.restore();
+  },
+  bakuchiku(g) { // 赤い 爆竹（3本たば・金の 帯・火花）
+    g.beginPath(); g.moveTo(32, 18); g.quadraticCurveTo(38, 10, 44, 9); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3.5;
+    g.lineWidth = 2; starP(g, 46, 8, 7, '#ffd23c'); g.lineWidth = 3.5;
+    for (let i = 0; i < 3; i++) { const x = 13 + i * 13; g.beginPath(); g.roundRect(x, 20, 12, 36, 3); g.fillStyle = grad(g, x, 0, x + 12, 0, ['#ff6a5a', '#d8342c', '#8e1a14']); g.fill(); g.stroke();
+      g.fillStyle = grad(g, x, 0, x + 12, 0, ['#fff2a8', '#d9a62a']); g.fillRect(x + 1.5, 28, 9, 4); g.fillRect(x + 1.5, 44, 9, 4);
+      g.save(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x + 2.5, 22, 2, 32); g.restore(); }
+  },
+  yakisoba(g) {  // 白い 容器に 焼きそば（めん・青のり・紅しょうが）と においの もや
+    g.beginPath(); g.moveTo(8, 34); g.lineTo(56, 34); g.lineTo(50, 56); g.lineTo(14, 56); g.closePath(); g.fillStyle = grad(g, 8, 34, 8, 56, ['#ffffff', '#d8d4c8']); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(32, 33, 23, 9, 0, Math.PI, 0); g.fillStyle = '#b9772e'; g.fill(); g.stroke();
+    g.save(); g.strokeStyle = '#7a4410'; g.lineWidth = 1.8; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(13 + i * 7, 32); g.bezierCurveTo(16 + i * 7, 25, 10 + i * 7, 24, 15 + i * 7, 29); g.stroke(); } g.restore();
+    for (const [x, y] of [[20, 28], [30, 26], [40, 27], [26, 31], [44, 31]]) { g.fillStyle = '#3f8a3a'; g.fillRect(x, y, 2, 2); }
+    g.beginPath(); g.ellipse(36, 28, 4, 2, .3, 0, 7); g.fillStyle = '#e8484c'; g.fill(); g.lineWidth = 1.5; g.stroke(); g.lineWidth = 3.5;
+    for (const [x, d] of [[22, 1], [42, -1]]) { g.save(); g.lineWidth = 2.6; g.strokeStyle = 'rgba(120,160,80,.85)'; g.beginPath(); g.moveTo(x, 18); g.bezierCurveTo(x + 4 * d, 13, x - 4 * d, 9, x + 2 * d, 4); g.stroke(); g.restore(); }
+  },
+  minibers(g) {  // ミニバーサーカー（ちびの 力持ちの 人形）
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(32 + s * 17, 34, 7, 9, s * .4, 0, 7); g.fillStyle = grad(g, 25 + s * 17, 26, 39 + s * 17, 42, ['#e8b890', '#b57a52']); g.fill(); g.stroke(); circ(g, 32 + s * 20, 44, 5.5, '#c69c78'); }
+    g.beginPath(); g.roundRect(20, 24, 24, 22, 8); g.fillStyle = grad(g, 20, 24, 44, 46, ['#e8b890', '#b57a52']); g.fill(); g.stroke();
+    g.beginPath(); g.roundRect(21, 42, 22, 9, 3); g.fillStyle = '#d8342c'; g.fill(); g.stroke();
+    for (const s of [-1, 1]) { g.beginPath(); g.roundRect(32 + s * 6 - 4, 50, 8, 9, 3); g.fillStyle = '#b57a52'; g.fill(); g.stroke(); }
+    g.beginPath(); g.arc(32, 15, 9, 0, 7); g.fillStyle = grad(g, 24, 7, 40, 23, ['#f0c49a', '#c69c78']); g.fill(); g.stroke();
+    g.beginPath(); g.arc(32, 12, 9, Math.PI * 1.05, Math.PI * 1.95); g.lineTo(38, 9); g.fillStyle = '#2a2420'; g.fill();
+    line(g, [[28, 16], [30, 15]], 2); line(g, [[34, 15], [36, 16]], 2); line(g, [[29, 20], [35, 20]], 2);
+  },
+  assist(g) {    // アシストフィギュア（台に のって ポーズ・星）
+    g.beginPath(); g.ellipse(32, 52, 21, 6, 0, 0, 7); g.fillStyle = grad(g, 11, 46, 53, 58, ['#ffe98a', '#c99a28']); g.fill(); g.stroke();
+    g.beginPath(); g.roundRect(13, 46, 38, 6, 2); g.fillStyle = '#d9a62a'; g.fill();
+    for (const s of [-1, 1]) line(g, [[32 + s * 5, 47], [32 + s * 6, 39]], 4.5);
+    g.beginPath(); g.roundRect(24, 24, 16, 17, 5); g.fillStyle = grad(g, 24, 24, 40, 41, ['#7fb0e0', '#3f6fb8']); g.fill(); g.stroke();
+    line(g, [[25, 28], [16, 18]], 4.5); line(g, [[39, 28], [46, 16]], 4.5);
+    circ(g, 32, 16, 7.5, '#f6e6d0');
+    g.lineWidth = 2; starP(g, 48, 11, 8, '#ffd23c'); g.lineWidth = 3.5; g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(46.5, 9.5, 1.4, 0, 7); g.fill(); g.restore();
+  },
 };
+function grad(g, x0, y0, x1, y1, stops) { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
 // ---- 素材（ここは絵の種類。レア度で背景色と金色が変わる） ----
 const MAT_ICON = {
   paper(g) { poly(g, [[16, 30], [24, 14], [40, 12], [50, 24], [48, 44], [34, 52], [18, 46]], '#ece4cc'); line(g, [[24, 22], [34, 30], [28, 42]], 2); line(g, [[40, 20], [36, 34], [44, 40]], 2); },
@@ -1426,7 +1510,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202sm1';
+const ASSET_V = '20261202it1';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2390,7 +2474,7 @@ async function boot() {
   uiInit();
   tcv.style.display = 'none'; startGame();
   document.body.dataset.ready = '1';
-  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, CREW, animate, STAM};
+  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), iconURL: (...a) => iconURL(...a), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, CREW, animate, STAM};
 }
 
 // =====================================================================
@@ -2578,7 +2662,7 @@ talkEl.onclick = advanceTalk;
 // 説明は ふりがな（ruby）つき。画面の 説明欄に そのまま 入れる
 const PAD_TILES = [
   ['nakama', '仲間', 'いっしょに<ruby>出動<rt>しゅつどう</rt></ruby>する<ruby>隊員<rt>たいいん</rt></ruby>をきめます'],
-  ['ikusei', '育成', '<ruby>朕玉<rt>ちんぎょく</rt></ruby>で<ruby>隊員<rt>たいいん</rt></ruby>のレベルをあげます'],
+  ['ikusei', '育成', '朕玉で<ruby>隊員<rt>たいいん</rt></ruby>のレベルをあげます'],
   ['mochi', '持ち物', 'アイテム・<ruby>素材<rt>そざい</rt></ruby>・<ruby>装備<rt>そうび</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>できます'],
   ['zukan', '風情大辞典', '<ruby>仲間<rt>なかま</rt></ruby>になった<ruby>隊員<rt>たいいん</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>られます'],
   ['multi', 'マルチ募集', 'いっしょにあそぶ<ruby>仲間<rt>なかま</rt></ruby>を<ruby>募集<rt>ぼしゅう</rt></ruby>します'],
@@ -3765,8 +3849,8 @@ SCREENS.gacha = () => {
     return `<div class="gr ${i === 0 ? 'top' : ''}">${ic}<span>${esc(nm)}</span><b>×${g.n}</b>${g.first ? '<span class="nw">NEW!</span>' : ''}</div>`; }).join('');
   const can = save.coins >= G.amt && gachaLeft() > 0;
   const pop = G.pop === 'ask' ? `<div class="veil" data-gx="no"><div class="ask" data-gx="stop">
-      <h3>にっきを<ruby>書<rt>か</rt></ruby>いて<br><ruby>朕玉<rt>ちんぎょく</rt></ruby>ガシャを<ruby>回<rt>まわ</rt></ruby>しますか？</h3>
-      <p><ruby>朕玉<rt>ちんぎょく</rt></ruby>を<ruby>消費<rt>しょうひ</rt></ruby>し、<ruby>景品<rt>けいひん</rt></ruby>は もちものに<ruby>入<rt>はい</rt></ruby>ります。</p>
+      <h3>にっきを<ruby>書<rt>か</rt></ruby>いて<br>朕玉ガシャを<ruby>回<rt>まわ</rt></ruby>しますか？</h3>
+      <p>朕玉を<ruby>消費<rt>しょうひ</rt></ruby>し、<ruby>景品<rt>けいひん</rt></ruby>は もちものに<ruby>入<rt>はい</rt></ruby>ります。</p>
       <div class="use"><small>つかう朕玉</small><span><i></i>${fmt(G.amt)}</span></div>
       <div class="yn"><button class="y ${G.ask !== 1 ? 'on' : ''}" data-gx="yes">はい</button><button class="n ${G.ask === 1 ? 'on' : ''}" data-gx="no">いいえ</button></div></div></div>`
     : G.pop === 'menu' ? `<div class="veil" data-gx="close">${omHtml().replace(B('gcMenuClose', 'ガシャにもどる', 'Esc'), '<button class="btn" data-gx="close"><span class="key">Esc</span>ガシャにもどる</button>')}</div>` : '';
@@ -3782,7 +3866,7 @@ SCREENS.gacha = () => {
           <span class="lb">つかう朕玉</span>
           <div class="amt"><span class="ar" data-gx="down">◀</span><div class="v ${save.coins >= G.amt ? '' : 'ng'}"><i></i><b id="gcAmt">${fmt(G.amt)}</b></div><span class="ar" data-gx="up">▶</span></div>
           <div class="mini"><button data-gx="min">最小</button><button data-gx="max"><kbd>Y</kbd>MAX</button></div>
-          <button class="go ${can ? '' : 'off'}" data-gx="spin"><span><span><ruby>朕玉<rt>ちんぎょく</rt></ruby>ガシャを<br>まわす</span></span></button>
+          <button class="go ${can ? '' : 'off'}" data-gx="spin"><span><span>朕玉ガシャを<br>まわす</span></span></button>
           <button class="back" data-gx="back"><kbd>Esc</kbd>もどる</button>
           <button class="mn" data-gx="menu"><kbd>Q</kbd>本日のお品書き</button><div class="left">きょうの のこり ${save.settings.demo ? '∞（デモ）' : gachaLeft() + ' / ' + GDATA.dailyLimit}</div>
         </div>
