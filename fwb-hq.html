@@ -493,8 +493,7 @@
   .om .omr + .omr { border-top:2px dashed #c9a86a; }
   .om .rib { justify-self:start; padding:4px 14px 6px; font-size:20px; color:#fff; -webkit-text-stroke:5px #241010; paint-order:stroke fill; transform:rotate(-5deg) skewX(-6deg);
     border:3px solid #241010; border-radius:6px; box-shadow:inset 0 2px 0 #fff6, 0 4px 0 #241010; white-space:nowrap; }
-  .om .rib.t4 { background:linear-gradient(#e8443c,#b81e22); } .om .rib.t3 { background:linear-gradient(#ff6ab4,#d02a80); } .om .rib.t2 { background:linear-gradient(#3fae4a,#22792c); }
-  .om .rib.t1 { background:linear-gradient(#3f7fe0,#1f4fb0); } .om .rib.t0 { background:linear-gradient(#a8a49a,#76726a); }
+  .om .rib.t2 { background:linear-gradient(#e8443c,#b81e22); } .om .rib.t1 { background:linear-gradient(#3fae4a,#22792c); } .om .rib.t0 { background:linear-gradient(#3f7fe0,#1f4fb0); }
   .om .its { display:flex; gap:10px; align-items:flex-end; min-height:64px; }
   .om .it { position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:104px; }
   .om .it .ic { position:relative; width:50px; height:50px; display:grid; place-items:center; }
@@ -546,7 +545,6 @@
   .face.lock img { filter:brightness(0) opacity(.45); }
   /* 朕玉ガシャ */
   body.game.cine .hud { display:none; }
-  @keyframes gaSlam { 0% { transform:translateX(-50%) scale(2.4); opacity:0; } 60% { transform:translateX(-50%) scale(.94); opacity:1; } 100% { transform:translateX(-50%) scale(1); opacity:1; } }
   #gaRank { position:fixed; left:0; right:0; top:50%; height:0; z-index:31; pointer-events:none; }
   #gaRank .band { position:absolute; left:-10%; right:-10%; top:-62px; height:124px; transform:rotate(-6deg) translateX(110%); background:linear-gradient(90deg,transparent,#1b1519 12%,#1b1519 88%,transparent); border-top:6px solid var(--c,#fff); border-bottom:6px solid var(--c,#fff); display:grid; place-items:center; opacity:0; }
   #gaRank .band span { font:900 78px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:var(--c,#fff); -webkit-text-stroke:3px var(--ink); paint-order:stroke fill; letter-spacing:.06em; text-shadow:0 5px 0 var(--ink),0 0 26px var(--c,#fff); white-space:nowrap; }
@@ -558,7 +556,6 @@
   #gaFlash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:29; }
   #gaFlash.on { animation:gaFlash .55s ease-out; }
   @keyframes gaFlash { 0% { opacity:.95; } 100% { opacity:0; } }
-  @keyframes gaMedalIn { from { transform:scale(.2) rotate(-200deg); opacity:0; } to { transform:none; opacity:1; } }
   #gaHint { position:fixed; right:18px; bottom:16px; display:none; font-weight:900; color:#f4ecd8; background:#0009; padding:6px 12px; border-radius:8px; z-index:30; }
   #gaHint.on { display:block; }
   /* ---- 朕玉ガシャ（全画面）：むらさきの 雲の 見出し・左に 機械と 黄色の 操作パネル・右に 景品一覧と 手に入れた景品。1280×720 で 作って 拡大・縮小 ---- */
@@ -636,52 +633,62 @@
   #gcx .ask .yn .y { background:linear-gradient(#e6dcff,#b8a4f6); } #gcx .ask .yn .n { background:linear-gradient(#fff6a8,#ffc928); }
   #gcx .ask .yn button.on { outline:5px solid #fff; box-shadow:0 0 0 9px #ff9a2a, 0 4px 0 #2b1a5c; }
   #gcx .veil .om { position:relative; left:auto; top:auto; transform:none; }
-  /* ---- ガシャの 2Dの 演出（③ 回る しるしと 光・④ むらさきの けむり・⑤ 景品の うしろの 光） ---- */
-  #gaFx { position:fixed; inset:0; z-index:29; pointer-events:none; overflow:hidden; }
-  #gaFx > div { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); opacity:0; transition:opacity .25s; }
-  #gaFx > div.on { opacity:1; }
-  #gaFx .burst { position:absolute; left:50%; top:50%; width:170vmax; height:170vmax; margin:-85vmax 0 0 -85vmax; border-radius:50%;
-    background:repeating-conic-gradient(#ffe25a 0 5deg, #ff8a2a 5deg 10deg, #ff4a6a00 10deg 15deg);
-    -webkit-mask:radial-gradient(circle, #000 0 4%, #0008 18%, transparent 46%); mask:radial-gradient(circle, #000 0 4%, #0008 18%, transparent 46%); animation:gaRot 4s linear infinite; }
-  #gaFx .glow { position:absolute; left:50%; top:50%; width:60vmin; height:60vmin; margin:-30vmin 0 0 -30vmin; border-radius:50%; background:radial-gradient(circle, #fff 0 18%, #fff6c0aa 34%, #ffb03a44 55%, transparent 70%); }
+  /* ---- 朕玉ガシャの 演出と 結果：左 75% が 3D（機械の 前に 景品）、右 25% は 暗くした 操作パネル ---- */
+  #gaFx, #gaRes { position:fixed; left:0; top:0; bottom:0; right:25%; z-index:29; pointer-events:none; overflow:hidden; }
+  #gaRes { z-index:30; }
+  #gaFx .fx { position:absolute; left:0; top:0; width:0; height:0; opacity:0; }
+  #gaFx .fx.on { opacity:1; }
+  /* エネルギー：朕玉が 赤・だいだい・むらさきの 光を 出し、機械へ 吸いこまれる */
+  #gaFx .en .rayA, #gaFx .en .rayB { position:absolute; left:-60vmin; top:-60vmin; width:120vmin; height:120vmin; border-radius:50%; }
+  #gaFx .en .rayA { background:repeating-conic-gradient(#ff5a2a 0 4deg, #ffb03a 4deg 8deg, #0000 8deg 15deg); -webkit-mask:radial-gradient(circle, #000 0 6%, #0009 22%, transparent 50%); mask:radial-gradient(circle, #000 0 6%, #0009 22%, transparent 50%); animation:gaRot 3s linear infinite; }
+  #gaFx .en .rayB { background:repeating-conic-gradient(#b05aff 0 3deg, #0000 3deg 11deg); -webkit-mask:radial-gradient(circle, #000 0 8%, #0007 26%, transparent 48%); mask:radial-gradient(circle, #000 0 8%, #0007 26%, transparent 48%); animation:gaRot 5s linear infinite reverse; }
+  #gaFx .en .core { position:absolute; left:-13vmin; top:-13vmin; width:26vmin; height:26vmin; border-radius:50%; background:radial-gradient(circle, #fff 0 22%, #ffe08add 38%, #ff7a2a66 58%, transparent 72%); }
+  #gaFx .en img { position:absolute; left:-8vmin; top:-8vmin; width:16vmin; height:16vmin; filter:drop-shadow(0 0 2vmin #fff) drop-shadow(0 0 4vmin #ff9a2a); animation:gaPulse .32s ease-in-out infinite alternate; }
+  #gaFx .en i { position:absolute; width:1.1vmin; height:1.1vmin; margin:-.55vmin; border-radius:50%; background:#fff; box-shadow:0 0 1.4vmin #ffd23c, 0 0 2.4vmin #ff7a2a; }
+  @keyframes gaPulse { to { transform:scale(1.1); } }
   @keyframes gaRot { to { transform:rotate(360deg); } }
-  #gaFx .emb { position:relative; width:30vmin; height:30vmin; animation:gaFlip .42s linear infinite; }
-  #gaFx .emb img { position:absolute; inset:0; width:100%; height:100%; }
-  #gaFx .emb .core { position:absolute; inset:14%; border-radius:50%; background:radial-gradient(circle at 40% 35%, #fff, #e9dcff 60%, #c9b2ff); }
-  #gaFx .emb .ci { inset:20%; width:60%; height:60%; filter:drop-shadow(0 3px 0 #0004); }
-  @keyframes gaFlip { 0% { transform:rotateY(0); } 100% { transform:rotateY(360deg); } }
-  #gaFx .spin.on .emb { animation-duration:.18s; }
-  #gaFx .smoke { width:70vmin; height:60vmin; }
-  #gaFx .smoke i { position:absolute; border-radius:50%; background:radial-gradient(circle at 40% 35%, #ffd8ff, #e08cf0 55%, #b066e0); box-shadow:inset -6px -8px 0 #a04ad866; }
+  /* けむり：まるい 雲・うすい むらさきと ピンク・うずまき・中に 白い 光の つぶ */
+  #gaFx .smoke .pf { position:absolute; border-radius:50%; background:radial-gradient(circle at 38% 32%, #fff0ff, #f2b8f6 40%, #d38cf0 70%, #b26ae0); box-shadow:inset -.8vmin -1vmin 0 #a24ad84d; }
   #gaFx .smoke svg { position:absolute; }
-  #gaFx .smoke { transition:none; }
-  #gaFx .prz { width:52vmin; height:52vmin; top:44%; }
-  #gaFx .prz .burst { width:110vmin; height:110vmin; margin:-55vmin 0 0 -55vmin; background:repeating-conic-gradient(#fff6b0 0 6deg, #ffd23c00 6deg 15deg);
-    -webkit-mask:radial-gradient(circle, #000 0 10%, transparent 50%); mask:radial-gradient(circle, #000 0 10%, transparent 50%); animation-duration:9s; }
-  #gaFx .prz .glow { width:44vmin; height:44vmin; margin:-22vmin 0 0 -22vmin; background:radial-gradient(circle, #fffbe0 0 25%, #ffe08a99 45%, transparent 70%); }
-  #gaFx .prz img { position:absolute; left:50%; top:50%; width:30vmin; height:30vmin; margin:-15vmin 0 0 -15vmin; border-radius:22%; filter:drop-shadow(0 6px 0 #0005); }
-  #gaFx .prz.on img { animation:gaPrz .5s cubic-bezier(.2,1.6,.4,1) both; }
-  @keyframes gaPrz { from { transform:scale(.1) rotate(-30deg); opacity:0; } to { transform:none; opacity:1; } }
-  /* ---- 朕玉ガシャの 結果（たての 帯と 文の 箱） ---- */
+  #gaFx .smoke b { position:absolute; width:.9vmin; height:.9vmin; margin:-.45vmin; border-radius:50%; background:#fff; box-shadow:0 0 1.2vmin #fff; }
+  /* 結果：左に 斜めの たての 当たり札、下に うす紫の 文の 箱 */
+  #gaRes .vban { position:absolute; left:7%; top:9%; height:min(46vh, 440px); aspect-ratio:1/3.6; opacity:0; transform-origin:50% 60%;
+    background:linear-gradient(var(--bc), var(--bd)); border:.7vmin solid #2a1530; border-radius:1.2vmin; box-shadow:0 1.2vmin 0 #0006, 0 0 0 .5vmin #fff; display:grid; place-items:center; }
+  #gaRes .vban::before { content:''; position:absolute; inset:.9vmin; border:.35vmin solid #ffd86a; border-radius:.7vmin; box-shadow:inset 0 0 0 .25vmin #8a5a1a66; }
+  #gaRes .vban::after { content:''; position:absolute; inset:0; border-radius:.8vmin; background:linear-gradient(115deg, #fff4 0 18%, #0000 19%); }
+  #gaRes .vban b { position:relative; writing-mode:vertical-rl; font:normal clamp(40px, 6.6vmin, 78px)/1.02 'FWB', sans-serif; color:#fff; -webkit-text-stroke:1.2vmin #2a1530; paint-order:stroke fill; letter-spacing:.02em; }
+  #gaRes.on .vban { animation:gaBan .55s cubic-bezier(.2,.9,.3,1) forwards; }
+  @keyframes gaBan { 0% { opacity:0; transform:translateX(-140%) rotate(-15deg) scale(.9); } 55% { opacity:1; transform:translateX(0) rotate(-15deg) scale(1.16); } 78% { transform:rotate(-15deg) scale(.96); } 100% { opacity:1; transform:rotate(-15deg) scale(1); } }
+  #gaRes .msg { position:absolute; left:4%; right:4%; bottom:3.5%; height:26%; box-sizing:border-box; border-radius:2.2vmin; opacity:0; transform:translateY(12%);
+    background:radial-gradient(circle at 50% 100%, #0000 0 14px, #b59ae81c 15px 17px, #0000 18px 24px, #b59ae81c 25px 27px, #0000 28px) 0 0/40px 20px, linear-gradient(#fbf9ff, #e7dcfb 70%, #dccff7);
+    border:.55vmin solid #fff; box-shadow:0 0 0 .45vmin #9a82e0, 0 1vmin 0 #2e1f7488, 0 1.4vmin 3vmin #0005; display:flex; align-items:center; justify-content:center; gap:3vmin; padding:0 6% 0 6%; }
+  #gaRes.on .msg { animation:gaMsg .3s .3s ease-out forwards; }
+  @keyframes gaMsg { to { opacity:1; transform:none; } }
+  #gaRes .msg .gface { width:15vmin; height:15vmin; flex:none; filter:drop-shadow(0 .5vmin 0 #2e1f7455); }
+  #gaRes .msg .gm { font:normal clamp(26px, 5.4vmin, 50px)/1.42 'FWB', sans-serif; color:#2b1a4a; text-align:center; }
+  #gaRes .msg .gm em { font-style:normal; color:#24a03a; -webkit-text-stroke:.25vmin #fff; paint-order:stroke fill; }
+  #gaRes .msg .sb { display:block; font:normal clamp(13px, 2.2vmin, 20px) 'FWBMaru', sans-serif; color:#6a5a96; }
+  #gaRes .msg .nx { position:absolute; right:3.2%; bottom:12%; width:0; height:0; border-left:1.7vmin solid transparent; border-right:1.7vmin solid transparent; border-top:2.2vmin solid #ffc928; filter:drop-shadow(0 0 0 #fff) drop-shadow(.15vmin .15vmin 0 #fff) drop-shadow(-.15vmin -.1vmin 0 #fff) drop-shadow(0 .4vmin .2vmin #0005); opacity:0; }
+  #gaRes.ready .msg .nx { opacity:1; animation:gaNx .7s ease-in-out infinite alternate; }
+  @keyframes gaNx { to { transform:translateY(.8vmin); } }
+  #gaRes .msg .new { position:absolute; right:-1.2vmin; top:-2.4vmin; transform:rotate(8deg); background:linear-gradient(#ff7a3a,#e8342a); color:#fff; border:.4vmin solid #fff; border-radius:1vmin; padding:0 1.4vmin; font:normal clamp(14px, 2.6vmin, 24px) 'FWB', sans-serif; box-shadow:0 .4vmin 0 #0004; }
+  #gaRes.ready { pointer-events:auto; cursor:pointer; }
+  /* 右の 操作パネル（演出中は 暗くして さわれない） */
+  #gaSide { position:fixed; right:0; top:0; bottom:0; width:25%; z-index:30; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2.4vmin; box-sizing:border-box; padding:3vmin 2vmin;
+    background:radial-gradient(ellipse at 50% 20%, #9d86f0, #6a4fd0 60%, #4a32a8); border-left:.6vmin solid #fff; box-shadow:inset .6vmin 0 0 #3b2694; font-family:'FWB', sans-serif; }
+  #gaSide.on { display:flex; }
+  #gaSide .rt { align-self:stretch; padding:1.2vmin 2vmin; border-radius:1.6vmin; background:linear-gradient(#2a2430,#121016); color:#fff; font-size:2.4vmin; }
+  #gaSide .rt b { display:block; font-weight:normal; font-size:6vmin; line-height:1; background:linear-gradient(#fff2a0,#ffb21c 55%,#ff6a1c); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #gaSide .pn { align-self:stretch; display:flex; flex-direction:column; align-items:center; gap:1.8vmin; padding:2.4vmin 1.6vmin; border-radius:2vmin; background:repeating-linear-gradient(90deg, #fff1b0 0 14px, #ffe88e 14px 28px); border:.5vmin solid #e0a82a; }
+  #gaSide .pn small { font-size:2.4vmin; color:#3f5fe0; }
+  #gaSide .pn .v { display:flex; align-items:center; gap:1vmin; padding:.4vmin 2.4vmin .4vmin .6vmin; border-radius:3vmin; background:linear-gradient(#3a2a4e,#1c1426); color:#fff; font-size:3.4vmin; border:.4vmin solid #fff; }
+  #gaSide .pn .v i { width:4.6vmin; height:4.6vmin; background:url('img/chingyoku.png?v=c') center/contain no-repeat; }
+  #gaSide .pn .go { width:90%; padding:2vmin 0; text-align:center; font-size:3.2vmin; color:#3a1a08; background:linear-gradient(#fff6a8,#ffd23c 50%,#f5a81a); border:.5vmin solid #3a1a08; clip-path:polygon(14% 0,86% 0,100% 24%,100% 76%,86% 100%,14% 100%,0 76%,0 24%); }
+  #gaSide .pn .bk { padding:.8vmin 3vmin; border-radius:3vmin; border:.4vmin solid #2b1a5c; background:linear-gradient(#e6dcff,#b8a4f6); color:#2b1a5c; font-size:2.8vmin; }
+  #gaSide::after { content:'演出中'; position:absolute; inset:0; display:grid; place-items:center; background:#120a2acc; color:#fff8; font-size:3vmin; letter-spacing:.3em; }
+  #gaSide.res::after { content:''; }
+  #gaHint { right:calc(25% + 18px) !important; }
   /* 結果：左に たての 帯（区分）、下に 文の 箱 */
-  #gaRes { position:fixed; inset:0; z-index:30; pointer-events:none; opacity:0; transition:opacity .2s; }
-  #gaRes.on { opacity:1; pointer-events:auto; cursor:pointer; }
-  #gaRes .vban { position:absolute; left:6%; top:10%; width:clamp(80px, 9.5vw, 130px); height:min(60vh, 450px); transform:rotate(-12deg) translateY(-30px); opacity:0;
-    background:linear-gradient(var(--bc), var(--bd)); border:5px solid #fff; border-radius:8px; box-shadow:0 0 0 5px #1a2a6a, inset 0 0 0 3px #ffffff55, 0 10px 0 #0006; display:grid; place-items:center; }
-  #gaRes.on .vban { animation:gaBan .45s cubic-bezier(.2,1.5,.4,1) forwards; }
-  @keyframes gaBan { to { opacity:1; transform:rotate(-12deg) translateY(0); } }
-  #gaRes .vban b { writing-mode:vertical-rl; font:normal clamp(44px, 6.4vw, 82px)/1 'FWB', sans-serif; color:#fff; -webkit-text-stroke:10px #1a2a6a; paint-order:stroke fill; letter-spacing:.04em; }
-  #gaRes .vban i { position:absolute; right:4px; top:10px; writing-mode:vertical-rl; font:normal 14px 'FWB', sans-serif; color:#fff; -webkit-text-stroke:4px #1a2a6a; paint-order:stroke fill; letter-spacing:.1em; }
-  #gaRes .vban small { position:absolute; left:50%; bottom:-34px; transform:translateX(-50%); white-space:nowrap; font-weight:900; font-size:13px; color:#fff; padding:2px 10px; border-radius:10px; background:var(--ink); }
-  #gaRes .vban.rainbow { background:linear-gradient(#ff8b7b,#ffd84a,#8fe08a,#7fd3ff,#c79bff); }
-  #gaRes .msg { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); width:min(760px, calc(100% - 40px)); padding:18px 30px 16px; border-radius:24px; text-align:center; font-family:'FWB', sans-serif;
-    background:linear-gradient(#fff,#ece4ff); border:5px solid #6a52d0; box-shadow:0 0 0 4px #fff, 0 8px 0 #2e1f74; color:#2b2142; }
-  #gaRes .msg .nm { display:block; font-weight:normal; font-size:32px; line-height:1.4; } #gaRes .msg .nm em { font-style:normal; color:#2f9a3c; }
-  #gaRes .msg .sb { font-family:'FWBMaru', sans-serif; font-size:14px; margin-top:2px; color:#5a4e7a; }
-  #gaRes .msg .nx { position:absolute; right:22px; bottom:10px; width:0; height:0; border:13px solid transparent; border-top:17px solid #f2b21c; border-bottom:0; filter:drop-shadow(0 2px 0 #7a4a0e); animation:gaNx .8s ease-in-out infinite alternate; }
-  @keyframes gaNx { to { transform:translateY(5px); } }
-  #gaRes .msg .new { position:absolute; right:-14px; top:-16px; transform:rotate(10deg); background:var(--red); color:#f4ecd8; border:4px solid var(--ink); border-radius:8px; font-weight:900; padding:0 10px; font-size:20px; }
-  #gaRes .gaMedal { width:72px; height:72px; vertical-align:middle; margin-right:10px; filter:drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
   #gaRank.t-hazure .band, #gaRank.t-normal .band { height:90px; top:-45px; } #gaRank.t-hazure .band span, #gaRank.t-normal .band span { font-size:54px; }
   .gcStage { padding:0; background:#1b1712; }
   .gcStage canvas { position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
@@ -877,7 +884,7 @@
 <div id="talk"></div>
 <div id="toast"></div>
 <canvas id="stam" width="68" height="68"></canvas>
-<div id="gaFx"></div><div id="gaRes"></div>
+<div id="gaFx"></div><div id="gaSide"></div><div id="gaRes"></div>
 <div id="gaRank"></div>
 <div id="gaFlash"></div>
 <div id="bt">
@@ -1419,7 +1426,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202g5d';
+const ASSET_V = '20261202rv2';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2383,7 +2390,7 @@ async function boot() {
   uiInit();
   tcv.style.display = 'none'; startGame();
   document.body.dataset.ready = '1';
-  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, CREW, animate, STAM};
+  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, CREW, animate, STAM};
 }
 
 // =====================================================================
@@ -3614,9 +3621,9 @@ Object.assign(ACT, {
 // =====================================================================
 //  朕玉ガシャ（屋上）
 //  投入する朕玉の量で「大当たり確率」が変わる。設定は data/fwb-gacha.json（GDATA）
-//    大当たり：jackpotRate(投入量)%　→ 激レア隊員など（虹カプセル）
-//    のこりを shares の 比で あたり（金）・中当たり（紫）・小当たり（青）・はずれ（灰）に 分ける
-//    投入が 最小の とき 0.2%・1.8%・8%・30%・60%
+//    大当たり：jackpotRate(投入量)%　→ 激レア隊員・特別アイテム（金の カプセル）
+//    中当たり：(100 − 大当たり)% × rareShare　→ 緑の カプセル
+//    小当たり：のこり　→ 青の カプセル（アイテム・素材）
 //  1回まわすと、投入した朕玉と「きょうのガシャ回数」を1つ使う。回す前に「にっきを書いて回しますか？」と きく
 //  状態：idle（投入・確率変動）→ crank → eject（カプセル排出・色の示唆）→ open（開封・カットイン）→ result
 // =====================================================================
@@ -3625,7 +3632,7 @@ async function loadGachaData() {
   try { const r = await fetch('data/fwb-gacha.json', { cache: 'no-cache' }); GDATA = await r.json(); }
   catch (e) { GDATA = null; console.warn('ガシャの設定が読めませんでした', e); }
 }
-const TIERS = ['hazure', 'normal', 'rare', 'atari', 'jackpot'];   // はずれ・小当たり・中当たり・あたり・大当たり（並びはランクの順）
+const TIERS = ['normal', 'rare', 'jackpot'];          // 小当たり・中当たり・大当たり（並びはランクの順）
 // 投入できる量の一覧（設定の steps から作る）
 function investLadder() {
   const I = GDATA.invest, out = [I.min]; let v = I.min;
@@ -3638,11 +3645,10 @@ function jackpotRate(amt) {
   const x = Math.max(0, Math.min(1, (amt - I.min) / (I.max - I.min)));
   return Math.round((C.minRate + (C.maxRate - C.minRate) * Math.pow(x, C.exponent)) * 10) / 10;
 }
-// [はずれ, 小当たり, 中当たり, あたり, 大当たり] の確率（%）。大当たり 以外は のこりを shares の 比で 分ける（はずれは 合計 100 に なるように）
+// [小当たり, 中当たり, 大当たり] の確率（%）
 function tierRates(amt) {
-  const j = jackpotRate(amt), S_ = GDATA.shares, tot = TIERS.slice(0, 4).reduce((a, t) => a + S_[t], 0);
-  const r = (t) => Math.round((100 - j) * S_[t] / tot * 10) / 10, at = r('atari'), ra = r('rare'), no = r('normal');
-  return [Math.max(0, Math.round((100 - j - at - ra - no) * 10) / 10), no, ra, at, j];
+  const j = jackpotRate(amt), r = Math.round((100 - j) * GDATA.rareShare * 10) / 10;
+  return [Math.max(0, Math.round((100 - j - r) * 10) / 10), r, j];
 }
 const pct1 = (p) => p.toFixed(1) + '%';
 const pickW = (arr, w) => { let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < arr.length; i++) { x -= w[i]; if (x < 0) return arr[i]; } return arr[arr.length - 1]; };
@@ -3660,7 +3666,7 @@ let LINEUP = null;
 const gcPool = (tier) => GDATA.tiers[tier].pool.filter(p => p.type !== 'char' || CREW_KEYS.has(p.id));
 function lineupToday() {
   const d = today(); if (LINEUP && LINEUP.d === d) return LINEUP;
-  const rnd = seedRng('fwb-lineup|' + d + '|' + TEAM_ID), cnt = (GDATA.lineup && GDATA.lineup.counts) || { jackpot: 1, atari: 2, rare: 3, normal: 3, hazure: 3 }, out = { d };
+  const rnd = seedRng('fwb-lineup|' + d + '|' + TEAM_ID), cnt = (GDATA.lineup && GDATA.lineup.counts) || { jackpot: 1, rare: 3, normal: 3 }, out = { d };
   for (const tier of TIERS) {
     const pool = gcPool(tier).map(p => ({ ...p })), pick = [];
     while (pick.length < (cnt[tier] || 0) && pool.length) {
@@ -3691,9 +3697,9 @@ const OM_BOW = (c1, c2) => `<svg class="bow" viewBox="0 0 78 92"><g stroke="#3a0
   <circle cx="39" cy="23" r="7" fill="${c2}"/><path d="M30 64 h18 l-3 22 h-12 z" fill="${c1}"/><path d="M33 86 v4 M39 86 v5 M45 86 v4" /></g></svg>`;
 function omHtml() {
   const L = lineupToday(), now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), mins = Math.ceil((next - now) / 60000);
-  const rows = [4, 3, 2, 1, 0].map(t => [t, GDATA.tiers[TIERS[t]].label + (t ? '！' : '')]).map(([t, lab]) => {
+  const rows = [2, 1, 0].map(t => [t, GDATA.tiers[TIERS[t]].label + '！']).map(([t, lab]) => {
     const list = L[TIERS[t]];
-    return `<div class="omr ${t === 4 ? 'big' : ''}"><span class="rib t${t}">${lab}</span><div class="its">${list.length ? list.map(p => omItem(p, t === 4)).join('') : '<span class="empty">きょうは ありません</span>'}</div></div>`;
+    return `<div class="omr ${t === 2 ? 'big' : ''}"><span class="rib t${t}">${lab}</span><div class="its">${list.length ? list.map(p => omItem(p, t === 2)).join('') : '<span class="empty">きょうは ありません</span>'}</div></div>`;
   }).join('');
   return `<div class="om">${OM_BOW('#d23a2a', '#e6b54a')}${OM_BOW('#d23a2a', '#e6b54a').replace('class="bow"', 'class="bow r"')}<div class="plq">本日のお品書き</div>
     ${rows}
@@ -3708,7 +3714,7 @@ function gcRoll(amt) {
   const cap = pickW(T.capsules, T.capsules.map(c => c.weight)).color;
   const today_ = lineupToday()[tier], pool = today_.length ? today_ : gcPool(tier);   // 本日のお品書きの 中から 出る
   const e = pickW(pool, pool.map(p => p.type === 'char' && !owned(p.id) ? p.weight * GDATA.newCharBonus : p.weight));
-  const res = { tier, ti, cap, rate: R[4] };
+  const res = { tier, ti, cap, rate: R[R.length - 1] };
   if (e.type === 'char') {
     const c = crewByKey[e.id]; Object.assign(res, { ch: c.key, name: c.name });
     if (!owned(c.key)) { save.own[c.key] = 1; res.isNew = true; }
@@ -3718,11 +3724,11 @@ function gcRoll(amt) {
     }
   } else if (e.type === 'item') {
     const it = itemByKey[e.id]; save.items[it.key] = (save.items[it.key] || 0) + e.count;
-    Object.assign(res, { it: it.key, n: e.count, name: it.name, src: iconURL('it', it.key, 64, '#cdbf92') });
+    Object.assign(res, { it: it.key, n: e.count, name: it.name, src: iconURL('it', it.key, 64, '#cdbf92'), big: iconURL('it', it.key, 0, null, 0, 4) });
   } else {
     const id = e.type === 'mat' ? e.id : (() => { const en = ENEMIES[Math.floor(Math.random() * ENEMIES.length)]; return e.rarity <= 3 ? en.key + e.rarity : en.key + 1; })();
     const m = MATS[id]; save.mats[id] = have(id) + e.count;
-    Object.assign(res, { mat: id, n: e.count, name: m.name, src: iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r) });
+    Object.assign(res, { mat: id, n: e.count, name: m.name, src: iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r), big: iconURL('mat', m.draw, 0, null, m.r, 4) });
   }
   // 手に入れた景品（新しい 順に 5つ）。はじめて 手に 入れた 物には NEW!
   const gk = res.ch ? 'c:' + res.ch : res.it ? 'i:' + res.it : 'm:' + res.mat;
@@ -3732,8 +3738,8 @@ function gcRoll(amt) {
 }
 // 王冠（区分の 色）
 const gcCrown = (col) => `<svg class="crown" viewBox="0 0 28 22"><path d="M3 18 L2 6 L8.5 11 L14 3 L19.5 11 L26 6 L25 18 Z" fill="${col}" stroke="#1b1519" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="17" width="22" height="3.5" rx="1" fill="${col}" stroke="#1b1519" stroke-width="2"/><circle cx="14" cy="3" r="1.8" fill="#fff" stroke="#1b1519" stroke-width="1.2"/></svg>`;
-const GC_CROWN = ['#a8a6a0', '#7fc8ff', '#3f7fe0', '#ff5aa8', '#ffc928'];   // はずれ・小・中・あたり・大当たり
-S.gc = { amt: 100, shown: .2, res: null, last: null, pop: null };
+const GC_CROWN = ['#6fb8ff', '#4fcf5a', '#ffc928'];   // 小当たり・中当たり・大当たり
+S.gc = { amt: 100, shown: .1, res: null, last: null, pop: null };
 function gcResultText(res) {
   if (!res) return '';
   const lab = GDATA.tiers[res.tier].label;
@@ -3747,8 +3753,8 @@ SCREENS.gacha = () => {
   const cloud = (x, y, w, f) => `<svg class="cl" viewBox="0 0 120 40" style="left:${x}px;top:${y}px;width:${w}px;${f ? 'transform:scaleX(-1)' : ''}"><path d="M8 34 H108 a10 10 0 0 0 -6 -18 a15 15 0 0 0 -27 -7 a13 13 0 0 0 -24 5 a10 10 0 0 0 -17 9 a9 9 0 0 0 -26 11 z" fill="#c9b8ff"/><path d="M58 24 a6 6 0 1 1 8 -7" stroke="#8a72e0" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
   const ico = (p) => p.type === 'char' ? `<img src="${F[crewByKey[p.id].img].src}" alt="" style="object-position:50% 20%;${owned(p.id) ? '' : 'filter:brightness(0) opacity(.7)'}">`
     : `<img src="${p.type === 'item' ? iconURL('it', p.id, 64, '#ffffff') : (m => iconURL('mat', m.draw, 64, RAR_BG[m.r - 1], m.r))(MATS[p.id])}" alt="">`;
-  const TB = ['#d8d6d0', '#c6e8ff', '#bcd4ff', '#ffc8e4', '#fff0a0'];
-  const rows = [4, 3, 2, 1, 0].map(r => { const T = GDATA.tiers[TIERS[r]], L = LU[TIERS[r]];
+  const TB = ['#c6e8ff', '#c8f0c8', '#fff0a0'];
+  const rows = [2, 1, 0].map(r => { const T = GDATA.tiers[TIERS[r]], L = LU[TIERS[r]];
     return `<div class="tr" style="--tc:${GC_CROWN[r]};--tb:${TB[r]}">${gcCrown(GC_CROWN[r])}<span class="t">${T.label}<small>（<span id="gcP${r}">${pct1(R[r])}</span>）</small></span><span class="its">${L.slice(0, 3).map(ico).join('')}<span>${esc(T.note || '')}</span></span></div>`; }).join('');
   const got = save.gcGot || [];
   const gotRows = [0, 1, 2, 3, 4].map(i => { const g = got[i]; if (!g) return '<div class="gr e"></div>';
@@ -3949,7 +3955,8 @@ const capRanked = () => Object.entries(GDATA.capsules).sort((a, b) => a[1].rank 
 const CAP_HEX = (k) => capRanked()[k][1].hex;
 const GA = { on: false, t: 0 };
 // 時間（秒）：① 待機 → ② 回す → ③ 抽選（光の輪・中のカプセルが回る）→ ④ 出口に カプセル → ⑤ 拡大（目の前に うかぶ）→ ⑥ 開く（光があふれる）→ ⑦ 結果（キャラ・アイテム）→ ⑧ 取得（メダルと文字）
-const GT = { idle: .5, turn: 1.0, draw: 2.5, out: 3.0, zoom: 3.5, open: 4.3, show: 5.5 };
+// 時間（秒）：① 実行・エネルギー出現（0.5）→ ② エネルギー注入・発光（1.2）→ ③ カプセル排出（0.7）→ ④ うかんで 回る（0.8）→ ⑤ 開封（0.4）→ ⑥ けむり（0.8）→ ⑦ 景品（0.5）→ ⑧ 当たり札・メッセージ
+const GT = { idle: .5, turn: .9, draw: 1.7, out: 2.4, zoom: 3.2, open: 3.6, show: 5.0 };
 let hemiMeshC = null;
 function hemiMesh() {          // 半球（上半分）＋切り口のふた。半径 0.5
   if (hemiMeshC) return hemiMeshC;
@@ -4058,7 +4065,7 @@ function gaStart(res) {
   gaParts();
   const F0 = gachaFx.pos, isChar = !!res.ch;
   // 大当たりの前ぶれ：大当たりは必ず。中当たり・小当たりでも、ときどきフェイントで出る（omen の値）
-  const omen = Math.random() < GDATA.tiers[res.tier].omen;
+  const omen = false;   // 前ぶれ（空が 暗くなる）は 使わない。当たりで 変わるのは 光の 強さと つぶの 数だけ
   Object.assign(GA, {
     on: true, t: 0, res, isChar, omen, rank: GDATA.capsules[res.cap].rank, end: GT.show, flash: 0, quake: 0,
     opened: false, ended: false, popped: false, smoked: false, omenOn: false, tick: 0, sparkT: 0, drawTick: 0, spin: 0, chr: null, item: null, skip: false, shot: -1, posed: 0,
@@ -4069,28 +4076,25 @@ function gaStart(res) {
   GA.cap.enabled = false; GA.top.setLocalPosition(0, 0, 0); GA.top.setLocalEulerAngles(0, 0, 0); GA.bot.setLocalPosition(0, 0, 0); GA.bot.setLocalEulerAngles(0, 0, 0); GA.bot.setLocalScale(1, 1, 1);
   GA.ol.enabled = true; GA.band.enabled = true; GA.top.enabled = true; GA.bot.enabled = true; GA.cap.setLocalScale(1, 1, 1);
   GA.rays.enabled = false; GA.ball.enabled = false;
-  camera.camera.fov = 50;
+  camera.camera.fov = 50; camera.camera.rect = new Vec4(0, 0, .75, 1);   // 左 75% が 3D、右 25% は 操作パネル
+  camera.camera.aspectRatioMode = 1; camera.camera.aspectRatio = app.graphicsDevice.width * .75 / app.graphicsDevice.height;   // 1 ＝ ASPECT_MANUAL（せまくした ぶんの 比）
+  gaSidePanel(); $('gaSide').className = 'on';
   $('pad').classList.remove('on'); S.cur = null; state.ui = 'gacha3d'; document.body.classList.add('cine');
-  $('gaHint').classList.add('on'); $('gaRes').classList.remove('on');
+  $('gaHint').classList.add('on'); $('gaRes').className = '';
 }
 // ---- カメラ：① 通常（やや引き）→ ③ 少し寄る → ④ 出口 → ⑤ カプセル（ズーム）→ ⑦ キャラの正面アップ ----
-const CAP_FLOAT = [0, 1.45, 2.9];        // ⑤ カプセルが うかぶ ところ（機械から 見て）
+const CAP_FLOAT = [0, 1.9, 1.5];         // カプセルが うかぶ ところ・景品が 出る ところ（機械の 正面、ハンドルより 上）
 function gaCamera(dt) {
-  const F0 = gachaFx.pos, t = GA.t;
-  let shot, pos, look, snap = false, spd = 3.2;
-  if (t < GT.idle) { shot = 0; pos = [0, 2.1, 8.4]; look = [0, 1.9, 0]; snap = true; }
-  else if (t < GT.draw) { shot = 1; pos = [0, 2.1, 6.4]; look = [0, 1.95, 0]; spd = 1.6; }
-  else if (t < GT.out) { shot = 2; pos = [0, 1.35, 5.8]; look = [0, .6, 1.2]; spd = 5; }
-  else if (!GA.opened || t < GT.open + .35) { shot = 3; pos = [0, 1.75, 5.9]; look = CAP_FLOAT; spd = 5; }
-  else if (GA.isChar) { shot = 4; pos = [0, 1.45, 7.0]; look = [0, 1.0, 3.6]; spd = 4; }
-  else { shot = 5; pos = [0, 1.45, 6.5]; look = [0, 1.1, 3.7]; spd = 4; }
+  const F0 = gachaFx.pos, t = GA.t, rv = GA.opened && t >= GT.open + .3;
+  // 機械を 正面から（全体が 入るように）。景品が 出るときだけ すこし 寄る／キャラは 全身が 入るように すこし 引く
+  camera.camera.aspectRatio = app.graphicsDevice.width * .75 / app.graphicsDevice.height;
+  const pos = rv ? (GA.isChar ? [0, 2.05, 6.4] : [0, 2.0, 5.5]) : [0, 2.0, 5.8], look = rv && GA.isChar ? [0, 1.8, 0] : [0, 1.82, 0];
   const tp = new Vec3(F0.x + pos[0], F0.y + pos[1], F0.z + pos[2]), tl = new Vec3(F0.x + look[0], F0.y + look[1], F0.z + look[2]);
-  if (GA.shot !== shot && snap) { GA.camPos.copy(tp); GA.camLook.copy(tl); }
-  GA.shot = shot;
-  const k = 1 - Math.exp(-dt * (GA.skip ? 30 : spd));
+  if (GA.shot !== 1) { GA.camPos.copy(tp); GA.camLook.copy(tl); GA.shot = 1; }
+  const k = 1 - Math.exp(-dt * (GA.skip ? 30 : 3));
   GA.camPos.lerp(GA.camPos, tp, k); GA.camLook.lerp(GA.camLook, tl, k);
   GA.quake = Math.max(0, GA.quake - dt * 1.6);
-  const q = GA.quake * .12;
+  const q = GA.quake * .06;
   camera.setPosition(GA.camPos.x + (Math.random() - .5) * q, GA.camPos.y + (Math.random() - .5) * q, GA.camPos.z + (Math.random() - .5) * q);
   camera.lookAt(GA.camLook);
 }
@@ -4112,24 +4116,38 @@ function gaOmen(dt) {
   if (GA.omen && t > GT.idle && !GA.omenOn) { GA.omenOn = true; GA.quake = .8; if (!GA.skip) { Snd.beep(55, 1.2, 'sawtooth', 1, -20); setTimeout(() => Snd.beep(70, 1.0, 'sawtooth', .9, 30), 300); } }
   if (d > .3 && t < GT.open && t - GA.sparkT > .22) { GA.sparkT = t; gaSparks(new Color(1, .5 + Math.random() * .3, .15), 6, .8, new Vec3(F0.x + (Math.random() - .5) * 2.2, F0.y + .4, F0.z + (Math.random() - .5) * 2.2)); }
 }
-// ---- 2Dの 演出（画像の とおり）：③ 光の 中で しるしが 回る・④ カプセルが 割れて むらさきの けむり・⑤ 景品の うしろに 光 ----
+// ---- 2Dの 演出（3Dの 位置に 合わせて 出す）：エネルギー（朕玉と 赤・だいだい・むらさきの 光、つぶが 集まって 機械へ 吸いこまれる）・開封の むらさきの けむり ----
+function gaScr(x, y, z) { const p = camera.camera.worldToScreen(new Vec3(x, y, z)); return [p.x, p.y]; }
 function gaFx2D() {
-  const el = $('gaFx'), t = GA.t;
+  const el = $('gaFx'), t = GA.t, F0 = gachaFx.pos, R = el.getBoundingClientRect();
   if (!el.firstChild) {
-    const puffs = [[8, 34, 34], [30, 14, 40], [56, 22, 36], [70, 44, 30], [40, 46, 38], [16, 58, 26], [60, 64, 26]].map(([x, y, r]) => `<i style="left:${x}%;top:${y}%;width:${r}%;height:${r * 1.15}%"></i>`).join('');
-    const sw = (x, y, w) => `<svg viewBox="0 0 60 60" style="left:${x}%;top:${y}%;width:${w}%"><path d="M30 30 a5 5 0 1 1 6 -6 a11 11 0 1 1 -16 -6 a17 17 0 1 1 -4 22" fill="none" stroke="#fff6ff" stroke-width="4" stroke-linecap="round"/></svg>`;
-    el.innerHTML = `<div class="spin"><div class="burst"></div><div class="glow"></div><div class="emb"><img src="img/medal/frame.png?v=${ASSET_V}" alt=""><div class="core"></div><img class="ci" src="img/chingyoku.png?v=c" alt=""></div></div>
-      <div class="smoke">${puffs}${sw(36, 24, 30)}${sw(10, 40, 20)}${sw(62, 50, 18)}</div>
-      <div class="prz"><div class="burst"></div><div class="glow"></div><img alt=""></div>`;
+    const dots = Array.from({ length: 18 }, () => '<i></i>').join('');
+    const puffs = [[-30, -6, 22], [-12, -20, 26], [10, -16, 24], [26, -2, 20], [0, 4, 28], [-22, 12, 18], [18, 14, 18], [-4, -30, 16]].map(([x, y, r]) => `<span class="pf" style="left:${x - r / 2}vmin;top:${y - r / 2}vmin;width:${r}vmin;height:${r * 1.05}vmin"></span>`).join('');
+    const sw = (x, y, w) => `<svg viewBox="0 0 60 60" style="left:${x}vmin;top:${y}vmin;width:${w}vmin"><path d="M30 30 a5 5 0 1 1 6 -6 a11 11 0 1 1 -16 -6 a17 17 0 1 1 -4 22" fill="none" stroke="#fff8ff" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+    const twk = Array.from({ length: 10 }, () => '<b></b>').join('');
+    el.innerHTML = `<div class="fx en"><div class="rayB"></div><div class="rayA"></div><div class="core"></div><img src="img/chingyoku.png?v=c" alt="">${dots}</div>
+      <div class="fx smoke">${puffs}${sw(-14, -18, 15)}${sw(-30, -2, 10)}${sw(12, -4, 11)}${twk}</div>`;
   }
-  const [sp, sm, pz] = el.children;
-  sp.classList.toggle('on', t >= GT.turn - .05 && t < GT.draw + .1 && !GA.skip);
-  // けむり：開いてから 1.2秒（ゲームの 時間で 動かす。とばしたときは 出さない）
-  const u = t - GT.open, on = u >= 0 && u < 1.2 && !GA.skip;
-  sm.classList.toggle('on', on);
-  if (on) { const k = u / 1.2, sc = .3 + 1.0 * (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)); sm.style.transform = `translate(-50%,${-50 - k * 14}%) scale(${sc})`; sm.style.opacity = k < .15 ? k / .15 : k > .6 ? Math.max(0, 1 - (k - .6) / .4) : 1; }
-  const wantP = !GA.isChar && t >= GT.open + .6;   // けむりが うすれてから 景品
-  if (wantP && !pz.classList.contains('on')) { pz.querySelector('img').src = GA.res.src; pz.classList.add('on'); }
+  const [en, sm] = el.children, ox = R.left, oy = R.top;
+  // エネルギー：機械の 正面の まんなか → さいごに ガラスの 中へ 吸いこまれる
+  const eOn = t >= GT.idle - .45 && t < GT.draw && !GA.skip;
+  en.classList.toggle('on', eOn);
+  if (!eOn) en.style.opacity = 0;
+  if (eOn) {
+    const k = Math.max(0, (t - (GT.draw - .35)) / .35), [x0, y0] = gaScr(F0.x, F0.y + 1.45, F0.z + 1.1), [x1, y1] = gaScr(F0.x, F0.y + 2.35, F0.z);
+    const x = x0 + (x1 - x0) * ease(k), y = y0 + (y1 - y0) * ease(k), a = Math.min(1, (t - GT.idle + .45) / .3);
+    en.style.transform = `translate(${x - ox}px,${y - oy}px) scale(${(1 - k * .9) * (.6 + .4 * a)})`; en.style.opacity = a * (1 - k * .6);
+    [...en.querySelectorAll('i')].forEach((d, i) => { const ph = (t * .9 + i / 18) % 1, ang = i * 2.4 + t * .8, r = (1 - ph) * 34; d.style.transform = `translate(${Math.cos(ang) * r}vmin,${Math.sin(ang) * r}vmin) scale(${.4 + ph})`; d.style.opacity = Math.sin(ph * Math.PI); });
+  }
+  // けむり：カプセルの まんなかから 0.8秒で ふくらんで うすれる
+  const u = t - GT.open, sOn = u >= 0 && u < 1.1 && !GA.skip;
+  sm.classList.toggle('on', sOn);
+  if (!sOn) sm.style.opacity = 0;
+  if (sOn) {
+    const k = u / 1.1, [x, y] = gaScr(F0.x + CAP_FLOAT[0], F0.y + CAP_FLOAT[1], F0.z + CAP_FLOAT[2]), sc = .3 + .95 * (1 - Math.pow(1 - Math.min(1, k * 1.7), 3));
+    sm.style.transform = `translate(${x - ox}px,${y - oy - k * 30}px) scale(${sc})`; sm.style.opacity = k < .12 ? k / .12 : k > .5 ? Math.max(0, 1 - (k - .5) / .5) : 1;
+    [...sm.querySelectorAll('b')].forEach((d, i) => { const a = i * 2.1, r = 6 + (i % 4) * 5 + k * 6; d.style.transform = `translate(${Math.cos(a) * r}vmin,${Math.sin(a) * r * .8}vmin)`; d.style.opacity = .5 + .5 * Math.sin(t * 14 + i * 1.7); });
+  }
 }
 function gaFx2DOff() { const el = $('gaFx'); if (el) [...el.children].forEach(c => c.classList.remove('on')); }
 function gaUpdate(dt) {
@@ -4174,7 +4192,7 @@ function gaUpdate(dt) {
     } else {                                               // うかんで ゆれる → 開く まえに ぷるぷる
       const u = t - GT.zoom, near = cl((u - (GT.open - GT.zoom - .35)) / .35);
       y = CAP_FLOAT[1] + Math.sin(u * 4) * .05; z = CAP_FLOAT[2]; sc = 1.25 + near * .1; ry = 180 + u * 40;
-      rz = Math.sin(u * 50) * 10 * near; x = Math.sin(u * 61) * .02 * near;
+      rz = Math.sin(u * 50) * 6 * near; x = 0;
       GA.flash = Math.max(GA.flash, near * .6);
       if (near > 0 && t - GA.tick > .07 && !quiet) { GA.tick = t; Snd.beep(600 + near * 600, .03, 'square', .3); }
     }
@@ -4184,13 +4202,19 @@ function gaUpdate(dt) {
   if (t >= GT.open && !GA.opened) {
     GA.opened = true; GA.flash = 1.4; GA.quake = .45; GA.ol.enabled = false; GA.band.enabled = false;
     const c = new Vec3(F0.x + CAP_FLOAT[0], F0.y + CAP_FLOAT[1], F0.z + CAP_FLOAT[2]);
-    gaSparks(new Color(1, .85, .4), 22, 1.1, c); setTimeout(() => GA.on && gaSparks(capCol, 14, .8, c), 90);
+    gaSparks(new Color(1, .85, .4), [10, 16, 22][GA.res.ti], 1.1, c);   // 光の つぶ：当たりが 大きいほど 多い setTimeout(() => GA.on && gaSparks(capCol, 14, .8, c), 90);
     if (!quiet) { Snd.beep(120, .3, 'sawtooth', .9, 300); setTimeout(() => Snd.beep(900, .4, 'sine', .6, -700), 60); setTimeout(() => [1047, 1319, 1568].forEach((f, i) => setTimeout(() => Snd.beep(f, .1, 'triangle', .6), i * 70)), 150); }
-    gaCutin(GA.res); $('gaFlash').classList.remove('on'); void $('gaFlash').offsetWidth; $('gaFlash').classList.add('on');
-    GA.rays.enabled = false; GA.ball.enabled = false;   // 白い 光の すじと 玉は 使わない（2Dの けむりと 光）
+    if (GA.res.ti === 2) { $('gaFlash').classList.remove('on'); void $('gaFlash').offsetWidth; $('gaFlash').classList.add('on'); }   // 大当たりだけ 画面が 光る
+    GA.rays.enabled = false; GA.ball.enabled = false;
     if (GA.isChar) {
-      const a = makeChar(crewByKey[GA.res.ch]); a.pos = new Vec3(F0.x, F0.y, F0.z + 3.6); a.face = 0; a.root.enabled = false; GA.chr = a;
-    }   // アイテム・素材は 2Dで 大きく 出す（gaFx2D）
+      const a = makeChar(crewByKey[GA.res.ch]); a.pos = new Vec3(F0.x, F0.y + 1.3, F0.z + 1.7); a.face = 0; a.root.enabled = false; GA.chr = a;
+    } else {   // アイテム・素材：背景なしの 絵を 機械の 正面に うかべる（カメラの ほうを むく）
+      const im = new Image(); im.src = GA.res.big || GA.res.src;
+      const keep = root; root = floors[2];
+      GA.item = decal((g, W, H) => { if (im.complete) g.drawImage(im, 0, 0, W, H); }, 256, 256, F0.x + CAP_FLOAT[0], F0.y + CAP_FLOAT[1], F0.z + CAP_FLOAT[2], 1.3, 1.3, '+z', { alpha: true, glow: .12 });
+      root = keep; GA.item.holder.setLocalScale(.01, .01, .01); GA.item.holder.enabled = false;
+      if (!im.complete) im.onload = () => { GA.item && (GA.item.ctx.drawImage(im, 0, 0, 256, 256), GA.item.tex.upload()); };
+    }
   }
   if (GA.opened) {
     const u = t - GT.open;
@@ -4202,22 +4226,29 @@ function gaUpdate(dt) {
     // 光の すじ と 光の 玉
     const ra = u < .15 ? u / .15 : Math.max(0, 1 - (u - .15) / 1.0), rs = .5 + ease(u / .5) * 1.1;
     GA.rayMat.opacity = ra * .85; GA.rayMat.emissive.set(1, .85 + capCol.g * .1, .55); GA.rayMat.update();
-    GA.rays.enabled = false;
+    // 景品の うしろの 金色の 放射光（当たりで 強さと 大きさが ちがう。結果を 閉じるまで 出したまま）
+    const rp = cl((u - .7) / .5), RI = [.42, .62, .9][GA.res.ti], RS = [.75, .9, 1.1][GA.res.ti];
+    GA.rays.enabled = rp > 0; GA.rayMat.opacity = rp * RI; GA.rayMat.emissive.set(1, .82, .35); GA.rayMat.update();
+    const ry0 = GA.isChar ? F0.y + 2.05 : F0.y + CAP_FLOAT[1] + Math.sin(u * 2.4) * .06;
+    GA.rays.setLocalPosition(F0.x, ry0, F0.z + (GA.isChar ? 1.05 : CAP_FLOAT[2] - .12));   // キャラは 体の うしろ（機械の すぐ 前） GA.rays.setLocalEulerAngles(0, 0, u * 18); GA.rays.setLocalScale(RS * (.6 + .4 * ease(rp)), RS * (.6 + .4 * ease(rp)), 1);
     const bo = u < .1 ? u / .1 : Math.max(0, 1 - (u - .1) / .55), bsz = .4 + ease(u / .45) * 2.6;
     GA.ball.enabled = false;
     // ⑦ 結果：光の 中から キャラが あらわれる → ぴょんと はねて ポーズ
-    if (GA.chr) {
-      const a = GA.chr, k = cl((u - .3) / .45); a.root.enabled = u > .3;
-      const s0 = .3 + .7 * ease(k); a.root.setLocalScale(s0, s0, s0);
-      const hop = u > .75 && u < 1.15 ? Math.sin((u - .75) / .4 * Math.PI) * .5 : 0;
-      a.pos.y = F0.y + hop; a.face = 0;
-      animate(a, false, false, dt, time); a.head.setLocalEulerAngles(-10, 0, 0);
-      if (u > 1.15) { const q = cl((u - 1.15) / .15); a.arms[1].setLocalEulerAngles(-160 * q, 0, 25 * q); a.arms[0].setLocalEulerAngles(-20 * q, 0, -40 * q); a.body.setLocalPosition(0, Math.sin(time * 6) * .03, 0); }
-      if (u > .75 && !GA.posed) { GA.posed = 1; if (!quiet) Snd.beep(520, .15, 'triangle', .7, 500); }
-      if (u > 1.15 && GA.posed === 1) { GA.posed = 2; GA.quake = .2; if (!quiet) Snd.beep(1047, .12, 'square', .6); }
+    // ⑦ 景品：けむりが うすれる ころに あらわれる（0.5秒で ふわっと 大きく）
+    const rv = cl((u - .6) / .5);
+    if (GA.chr) {   // キャラ：機械の 正面に うかんで、カメラの ほうを むいて 待機の 動き
+      const a = GA.chr; a.root.enabled = u > .6;
+      const s0 = .3 + .7 * ease(rv); a.root.setLocalScale(s0, s0, s0);
+      a.pos.y = F0.y + 1.3 + Math.sin(u * 2.4) * .06; a.face = 0;
+      animate(a, false, false, dt, time);
       const f = a.root.findByName('float'); if (f) f.setLocalPosition(0, .25 + Math.sin(time * 3) * .06, .2);
+      if (u > .6 && !GA.posed) { GA.posed = 1; if (!quiet) Snd.beep(520, .15, 'triangle', .7, 500); }
     }
-    if (GA.item) { const sc = cl(ease((u - .25) / .35) * 1.15); GA.item.holder.setLocalScale(sc, sc, sc); GA.item.holder.setLocalPosition(F0.x, F0.y + 1.1 + Math.sin(u * 3) * .08, F0.z + 3.7); GA.item.holder.setLocalEulerAngles(0, Math.sin(u * 2) * 12, 0); }
+    if (GA.item) {  // アイテム：正面を むけて、すこし 上下に
+      const sc = ease(rv) * (1 + .08 * Math.sin(Math.min(1, rv) * Math.PI)); GA.item.holder.enabled = u > .6;
+      GA.item.holder.setLocalScale(sc, sc, sc); GA.item.holder.setLocalPosition(F0.x + CAP_FLOAT[0], F0.y + CAP_FLOAT[1] + Math.sin(u * 2.4) * .06, F0.z + CAP_FLOAT[2]); GA.item.holder.setLocalEulerAngles(0, 0, 0);
+      if (u > .6 && !GA.posed) { GA.posed = 1; if (!quiet) Snd.beep(784, .12, 'triangle', .7, 300); }
+    }
   }
   // 火花
   for (const s of GA.sparks) {
@@ -4230,31 +4261,32 @@ function gaUpdate(dt) {
   if (t >= GA.end && !GA.ended) { GA.ended = true; GA.skip = false; gaShowResult(); }
   gaCamera(dt);
 }
-// フェーズ3：カプセルが開いた瞬間のカットイン（ななめの帯に「大当たり！！」など）
-function gaCutin(res) {
-  const T = GDATA.tiers[res.tier], el = $('gaRank');
-  el.className = ''; el.innerHTML = `<div class="band"><span>${esc(T.cutin)}</span></div>`;
-  el.style.setProperty('--c', T.color); void el.offsetWidth; el.className = 'on t-' + res.tier;
-  if (res.ti >= 2) [784, 988, 1319, 1568].slice(0, res.ti).forEach((f, i) => setTimeout(() => Snd.beep(f, .1, 'triangle', .9), i * 80));
+// ---- 右の 操作パネル（演出中・結果中は 暗くして さわれない）----
+function gaSidePanel() {
+  const G = S.gc, R = GDATA ? tierRates(G.amt) : [0, 0, 0];
+  $('gaSide').innerHTML = `<div class="rt">大当たり確率<b>${pct1(R[R.length - 1])}</b></div>
+    <div class="pn"><small>つかう朕玉</small><div class="v"><i></i>${fmt(G.amt)}</div><div class="go">朕玉ガシャを<br>まわす</div><div class="bk">もどる</div></div>`;
 }
-// 結果：左に 区分の たての 帯、下に「〜を 手に入れた！」の 文の 箱（Enter／クリックで ガシャへ）
+// ---- 結果：左に 斜めの たての 当たり札、下に うす紫の 文の 箱（決定キー／クリックで ガシャへ）----
 function gaShowResult() {
   const res = GA.res, ti = res.ti, T = GDATA.tiers[res.tier], el = $('gaRes');
-  const nm = !res.ch ? `<em>${esc(res.name)}</em>${res.n > 1 ? ' ×' + res.n : ''} を<br>手に入れた！`
-    : res.isNew ? `<img class="gaMedal" src="${medalURL(res.ch)}" alt=""><em>${esc(res.name)}</em> と<br>ともだちに なった！` : `<img class="gaMedal" src="${medalURL(res.ch)}" alt=""><em>${esc(res.name)}</em> が きてくれた！`;
-  const sub = !res.ch ? (res.it ? 'もちものに 入れました' : '素材を 手に入れました') : res.isNew ? '2F の 結成ボードで メンバーに 入れられます' : `かさなりボーナス：${res.lv ? 'Lv ＋' + res.lv : ''}${res.coins ? (res.lv ? '・' : '') + '朕玉 ＋' + fmt(res.coins) : ''}`;
-  const BAN = [['#8a8a96', '#4a4a56', 'はずれ'], ['#3f6fe0', '#1a2f8a', 'しょうあたり'], ['#3aa0e8', '#1a4a9a', 'ちゅうあたり'], ['#f05aa8', '#9a1a5a', 'あたり'], ['#ffd23c', '#e07a18', 'おおあたり']][ti];
-  el.innerHTML = `<div class="vban ${ti === 4 ? 'rainbow' : ''}" style="--bc:${BAN[0]};--bd:${BAN[1]}"><b>${T.label}</b>${ti && ti < 3 ? `<i>${BAN[2]}</i>` : ''}<small>大当たり確率 ${pct1(res.rate)}</small></div>
-    <div class="msg">${res.first ? '<div class="new">NEW!</div>' : ''}<div class="nm"><span>${nm}</span></div><div class="sb">${sub}</div><span class="nx"></span></div>`;
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); $('gaHint').classList.remove('on');
-  if (ti === 4) { Snd.up(); setTimeout(() => Snd.up(), 260); setTimeout(() => [1568, 2093].forEach((f, i) => setTimeout(() => Snd.beep(f, .12, 'triangle', .9), i * 90)), 520); }
-  else if (ti >= 2) { Snd.up(); setTimeout(() => Snd.ok(), 250); }
+  const BC = [['#4a8cf0', '#1f4fb8'], ['#3fbf4a', '#1f7f2a'], ['#f0483c', '#b01e1a']][ti];
+  const nm = !res.ch ? `<em>${esc(res.name)}</em>${res.n > 1 ? ' ×' + res.n : ''}を<br>手に入れた！`
+    : res.isNew ? `<em>${esc(res.name)}</em>と<br>ともだちになった。` : `<em>${esc(res.name)}</em>と<br>もっと なかよく なった！`;
+  const sub = res.ch && !res.isNew ? `<span class="sb">かさなりボーナス：${res.lv ? 'Lv ＋' + res.lv : ''}${res.coins ? (res.lv ? '・' : '') + '朕玉 ＋' + fmt(res.coins) : ''}</span>` : '';
+  el.innerHTML = `<div class="vban" style="--bc:${BC[0]};--bd:${BC[1]}"><b>${esc(T.cutin || T.label)}</b></div>
+    <div class="msg">${res.first ? '<div class="new">NEW!</div>' : ''}${res.ch ? `<img class="gface" src="${medalURL(res.ch)}" alt="">` : ''}<div class="gm">${nm}${sub}</div><span class="nx"></span></div>`;
+  el.className = ''; void el.offsetWidth; el.className = 'on';
+  $('gaHint').classList.remove('on'); $('gaSide').className = 'on res';
+  GA.readyAt = performance.now() + 700; setTimeout(() => { if (GA.on && GA.ended) el.classList.add('ready'); }, 700);   // 決定は メッセージが 出きってから
+  if (ti === 2) { Snd.up(); setTimeout(() => Snd.up(), 260); setTimeout(() => [1568, 2093].forEach((f, i) => setTimeout(() => Snd.beep(f, .12, 'triangle', .9), i * 90)), 520); }
+  else if (ti === 1) { Snd.up(); setTimeout(() => Snd.ok(), 250); }
   else Snd.buy();
   dirty();
 }
 function gaSkip() {
   if (!GA.on) return;
-  if (GA.ended) return gaEnd();
+  if (GA.ended) { if (performance.now() >= (GA.readyAt || 0)) gaEnd(); return; }
   GA.skip = true; GA.t = Math.max(GA.t, GA.end - .02);
 }
 function gaEnd() {
@@ -4265,7 +4297,8 @@ function gaEnd() {
   Fx.mach.setLocalPosition(F0.x, F0.y, F0.z); Fx.crank.setLocalEulerAngles(0, 0, 0); GA.halos.forEach(h => h.enabled = false); GA.spin = 0; GA.rays.enabled = false; GA.ball.enabled = false; if (GA.chr) GA.chr.root.setLocalScale(1, 1, 1);
   Fx.glow.emissive.set(1, .54, .16); Fx.glow.update(); Fx.lamp.light.color = new Color(1, .55, .2); Fx.lamp.light.intensity = 1.2;
   camera.camera.fov = 40; sun.light.intensity = SUN_I; app.scene.ambientLight = AMB.clone(); camera.camera.clearColor = BG_SKY; GA.flames.forEach(f => f.e.enabled = false);
-  $('gaRes').classList.remove('on'); $('gaHint').classList.remove('on'); $('gaRank').className = ''; document.body.classList.remove('cine'); gaFx2DOff();
+  $('gaRes').className = ''; $('gaHint').classList.remove('on'); $('gaRank').className = ''; $('gaSide').className = ''; document.body.classList.remove('cine'); gaFx2DOff();
+  camera.camera.rect = new Vec4(0, 0, 1, 1); camera.camera.aspectRatioMode = 0;   // 0 ＝ ASPECT_AUTO
   // カメラは今の位置からなめらかに戻す
   const p = player.pos; cam.x = GA.camLook.x; cam.y = GA.camLook.y;
   S.gc.last = GA.res; state.ui = null;
@@ -5981,7 +6014,7 @@ addEventListener('keydown', (e) => {
   if (BT.on) { if (state.ui === 'talk') { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); advanceTalk(); } return; } battleKey(e); return; }
   if (state.busy) return;
   const k = e.code;
-  if (state.ui === 'gacha3d') { if (k === 'Enter' || k === 'Space' || k === 'Escape' || k === 'KeyE') { e.preventDefault(); gaSkip(); } return; }
+  if (state.ui === 'gacha3d') { if (!e.repeat && (k === 'Enter' || k === 'Space' || k === 'Escape' || k === 'KeyE')) { e.preventDefault(); gaSkip(); } return; }   // おしっぱなしで 次へ 進まない
   if (state.ui === 'talk') { if (k === 'Enter' || k === 'Space' || k === 'KeyE' || k === 'Escape') { e.preventDefault(); advanceTalk(); } return; }
   if (state.ui === 'pad') {
     e.preventDefault();
