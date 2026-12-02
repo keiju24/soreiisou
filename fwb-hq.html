@@ -606,12 +606,12 @@
   #gcx .pnl { position:absolute; left:812px; width:452px; border-radius:18px; background:linear-gradient(#8f78e6,#7a62d8); border:4px solid #3b2694; box-shadow:inset 0 0 0 3px #b9a8ff, 0 6px 0 #2e1f74; padding:44px 12px 12px; box-sizing:border-box; }
   #gcx .pnl .tab { position:absolute; left:18px; top:-4px; padding:6px 22px; border-radius:0 0 16px 16px; background:#2b1a5c; color:#fff; font-size:20px; border:3px solid #b9a8ff; border-top:none; }
   #gcx .list { top:80px; height:356px; display:flex; flex-direction:column; gap:7px; }
-  #gcx .tr { display:grid; grid-template-columns:44px 104px 1fr; align-items:center; gap:8px; height:50px; padding:0 10px 0 6px; border-radius:12px; background:linear-gradient(90deg, var(--tb) 0%, #fbf8ff 70%); border:3px solid #fff; box-shadow:0 2px 0 #3b269466; }
+  #gcx .tr { display:grid; grid-template-columns:50px 116px 1fr; align-items:center; gap:8px; flex:1; max-height:92px; padding:0 10px 0 6px; border-radius:12px; background:linear-gradient(90deg, var(--tb) 0%, #fbf8ff 70%); border:3px solid #fff; box-shadow:0 2px 0 #3b269466; }
   #gcx .tr svg { width:40px; height:32px; }
-  #gcx .tr .t { font-size:21px; line-height:1; color:var(--tc); -webkit-text-stroke:5px #fff; paint-order:stroke fill; filter:drop-shadow(0 1px 0 #0003); }
+  #gcx .tr .t { font-size:25px; line-height:1; color:var(--tc); -webkit-text-stroke:5px #fff; paint-order:stroke fill; filter:drop-shadow(0 1px 0 #0003); }
   #gcx .tr .t small { display:block; margin-top:2px; font-size:13px; color:#2b2142; -webkit-text-stroke:0; filter:none; }
   #gcx .tr .its { display:flex; align-items:center; gap:4px; min-width:0; }
-  #gcx .tr .its img { width:34px; height:34px; border-radius:50%; background:#fff; border:2px solid #2b2142; object-fit:cover; flex:none; }
+  #gcx .tr .its img { width:44px; height:44px; border-radius:50%; background:#fff; border:2px solid #2b2142; object-fit:cover; flex:none; }
   #gcx .tr .its span { font-family:'FWBMaru', sans-serif; font-size:13px; margin-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#3a2f56; }
   #gcx .got { top:448px; height:258px; display:flex; flex-direction:column; gap:6px; }
   #gcx .gr { position:relative; display:flex; align-items:center; gap:10px; height:36px; padding:0 16px 0 6px; border-radius:18px; background:#fbf8ff; border:3px solid #fff; box-shadow:0 2px 0 #3b269466; font-size:18px; }
@@ -1426,7 +1426,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202rv2';
+const ASSET_V = '20261202rv3';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -4227,7 +4227,7 @@ function gaUpdate(dt) {
     const ra = u < .15 ? u / .15 : Math.max(0, 1 - (u - .15) / 1.0), rs = .5 + ease(u / .5) * 1.1;
     GA.rayMat.opacity = ra * .85; GA.rayMat.emissive.set(1, .85 + capCol.g * .1, .55); GA.rayMat.update();
     // 景品の うしろの 金色の 放射光（当たりで 強さと 大きさが ちがう。結果を 閉じるまで 出したまま）
-    const rp = cl((u - .7) / .5), RI = [.42, .62, .9][GA.res.ti], RS = [.75, .9, 1.1][GA.res.ti];
+    const rp = cl((u - .7) / .5), RI = [.3, .55, .9][GA.res.ti], RS = [.7, .88, 1.1][GA.res.ti];
     GA.rays.enabled = rp > 0; GA.rayMat.opacity = rp * RI; GA.rayMat.emissive.set(1, .82, .35); GA.rayMat.update();
     const ry0 = GA.isChar ? F0.y + 2.05 : F0.y + CAP_FLOAT[1] + Math.sin(u * 2.4) * .06;
     GA.rays.setLocalPosition(F0.x, ry0, F0.z + (GA.isChar ? 1.05 : CAP_FLOAT[2] - .12));   // キャラは 体の うしろ（機械の すぐ 前） GA.rays.setLocalEulerAngles(0, 0, u * 18); GA.rays.setLocalScale(RS * (.6 + .4 * ease(rp)), RS * (.6 + .4 * ease(rp)), 1);
