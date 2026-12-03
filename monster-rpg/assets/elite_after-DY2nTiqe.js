@@ -1,0 +1,1 @@
+var e={id:`elite_after`,steps:[{do:`say`,text:[`つぎの へやへ すすみなさい。`]}]};export{e as default};

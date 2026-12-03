@@ -1,0 +1,1 @@
+var e={id:`route01_kid`,name:`ケンタ`,className:`たんパンこぞう`,party:[{species:`chunba`,level:4},{species:`ishikoron`,level:4}],reward:16,intro:[`めと めが あったら しょうぶ だぜ！`],defeat:[`うわー まけた！`],after:[`くさむらで きたえると いいよ！`],smart:!1};export{e as default};

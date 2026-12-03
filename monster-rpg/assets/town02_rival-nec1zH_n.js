@@ -1,0 +1,1 @@
+var e={id:`town02_rival`,steps:[{do:`say`,text:[`よう {player}！ おいついたな！`],speaker:`ソウタ`},{do:`say`,text:[`この まちの ジムリーダーは いわタイプ つかい だってさ。`,`おれは さきに ちょうせん してくるぜ！`]},{do:`flag`,set:[`rival_town02`]},{do:`refresh`}]};export{e as default};

@@ -1,0 +1,1 @@
+var e={id:`route02_camper`,name:`ユウ`,className:`キャンプボーイ`,party:[{species:`hibachin`,level:12},{species:`amagappa`,level:12}],reward:20,intro:[`キャンプの あとは バトル だよね！`],defeat:[`たきびが きえちゃった…`],after:[`この さきの リーグは とても きびしいよ。`],smart:!1};export{e as default};

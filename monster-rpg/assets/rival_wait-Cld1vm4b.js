@@ -1,0 +1,1 @@
+var e={id:`rival_wait`,steps:[{do:`say`,text:[`よう {player}！ おれも ハカセに よばれたんだ。`],speaker:`ソウタ`},{do:`say`,text:[`さきに えらんで いいぜ。おれは あとから えらぶから！`]}]};export{e as default};

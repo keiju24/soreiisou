@@ -1,0 +1,1 @@
+var e={id:`gym01_sw2`,steps:[{do:`say`,text:[`ゆかの スイッチを ふんだ！`]},{do:`say`,text:[`ゴゴゴゴ…！ おくの かべが しずんだ！`]},{do:`flag`,set:[`gym01_sw2`]},{do:`refresh`}]};export{e as default};

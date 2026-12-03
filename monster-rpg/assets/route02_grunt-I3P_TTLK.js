@@ -1,0 +1,1 @@
+var e={id:`route02_grunt`,name:`したっぱ`,className:`くろぎぬだん`,party:[{species:`yoiyami`,level:12},{species:`chunba`,level:11}],reward:40,intro:[`じゃまだ！`],defeat:[`くそっ…！`],after:[`…`],smart:!1};export{e as default};

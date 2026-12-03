@@ -1,0 +1,1 @@
+var e={id:`nurse`,steps:[{do:`say`,text:[`ようこそ ケアセンターへ！`],speaker:`ケアセンターの ひと`},{do:`say`,text:[`モンスターを げんきに しますね。`]},{do:`heal`},{do:`flag`,set:[`visited_center01`]},{do:`say`,text:[`おまちどうさま！ みんな げんきに なりましたよ。`,`また いつでも どうぞ！`]}]};export{e as default};

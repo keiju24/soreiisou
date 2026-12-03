@@ -1,0 +1,1 @@
+var e={id:`elite4`,name:`ハヤテ`,className:`してんのう`,party:[{species:`chunba`,level:20},{species:`sorahane`,level:22}],reward:60,intro:[`かぜより はやく かけぬけるぞ！`],defeat:[`みごと…！ さきへ すすみなさい。`],after:[`さきへ すすみなさい。`],smart:!0,rematch:{when:{flags:[`game_clear`]},party:[{species:`sorahane`,level:51},{species:`sorahane`,level:53},{species:`hibashira`,level:50}],reward:80}};export{e as default};

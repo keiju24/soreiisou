@@ -1,0 +1,1 @@
+var e={id:`route01_girl`,name:`アヤ`,className:`ミニスカート`,party:[{species:`chunba`,level:5}],reward:16,intro:[`あなた、しんまい トレーナー？ しょうぶよ！`],defeat:[`もう！ つよいじゃない！`],after:[`チュンバは そらを とぶのが すきなの。`],smart:!1};export{e as default};

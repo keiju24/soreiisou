@@ -1,0 +1,1 @@
+var e={id:`gym01_t2`,name:`イワオ`,className:`やまおとこ`,party:[{species:`gankoron`,level:10}],reward:30,intro:[`ここまで きたか！ だが ここで おわりだ！`],defeat:[`まいった…！`],after:[`リーダーは つよいぞ。くさや みずの わざが ききめ あるかもな。`],smart:!1};export{e as default};

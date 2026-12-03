@@ -1,0 +1,1 @@
+var e={id:`elite3`,name:`ヨミ`,className:`してんのう`,party:[{species:`yoiyami`,level:20},{species:`yomiyami`,level:22}],reward:60,intro:[`よるの やみへ ようこそ…`],defeat:[`みごと…！ さきへ すすみなさい。`],after:[`さきへ すすみなさい。`],smart:!0,rematch:{when:{flags:[`game_clear`]},party:[{species:`yomiyami`,level:50},{species:`yomiyami`,level:52},{species:`harukazura`,level:49}],reward:80}};export{e as default};

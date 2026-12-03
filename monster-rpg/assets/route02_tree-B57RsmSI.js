@@ -1,0 +1,1 @@
+var e={id:`route02_tree`,steps:[{do:`if`,when:{partyMove:`kazekiri`,minBadges:1},then:[{do:`say`,text:[`ほそい 木が はえている。かぜきりで きりますか？`]},{do:`choice`,prompt:`かぜきりで きりますか？`,options:[`きる`,`やめる`],branches:[[{do:`say`,text:[`かぜきりで 木を きった！`]},{do:`flag`,set:[`route02_tree`]},{do:`refresh`}],[]]}],else:[{do:`say`,text:[`ほそい 木が はえている。`,`わざで きれそうだ…`]}]}]};export{e as default};

@@ -1,0 +1,1 @@
+var e={id:`champion_after`,steps:[{do:`if`,when:{notFlags:[`game_clear`]},then:[{do:`say`,text:[`…すばらしい。きみこそ あたらしい チャンピオンだ。`],speaker:`アカツキ`},{do:`say`,text:[`きみと モンスターの なまえを、でんどうに きざもう。`]},{do:`credits`},{do:`say`,text:[`これからも たびは つづく。やしろの うわさ… きみなら たしかめられる かもしれないね。`],speaker:`アカツキ`}],else:[{do:`say`,text:[`また いつでも ちょうせんして おいで。`],speaker:`アカツキ`}]}]};export{e as default};

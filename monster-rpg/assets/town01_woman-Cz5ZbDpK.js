@@ -1,0 +1,1 @@
+var e={id:`town01_woman`,steps:[{do:`if`,when:{flags:[`got_starter`]},then:[{do:`say`,text:[`モンスターと いっしょなら くさむらも こわくないね！`]}],else:[{do:`say`,text:[`ハカセの けんきゅうじょは みなみの おおきな たてものよ。`]}]}]};export{e as default};

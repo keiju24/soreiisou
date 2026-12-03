@@ -1,0 +1,1 @@
+var e={id:`grunt`,steps:[{do:`say`,text:[`おっと！ ここは とおさないぜ！`],speaker:`したっぱ`},{do:`say`,text:[`われら くろぎぬだんは、やしろに ねむる かがみの ちからを いただくのさ。`,`じゃまする なら いたい めに あうぜ！`]},{do:`battle`,trainer:`route02_grunt`},{do:`say`,text:[`ちっ… おぼえてろよ！`],speaker:`したっぱ`},{do:`npcMove`,npc:`grunt`,x:0,z:-18},{do:`flag`,set:[`grunt_left`]},{do:`refresh`}]};export{e as default};

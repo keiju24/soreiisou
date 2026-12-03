@@ -1,0 +1,1 @@
+var e={id:`block_route`,steps:[{do:`say`,text:[`ちょっと まって！`]},{do:`say`,text:[`モンスターを もたずに くさむらに はいるのは あぶないよ。`,`まずは ミズハ ハカセの けんきゅうじょへ いってみて！`]},{do:`playerMove`,x:0,z:15}]};export{e as default};
