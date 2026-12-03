@@ -1,0 +1,1 @@
+var e={id:`rival1_merajishi`,name:`ソウタ`,className:`ライバル`,party:[{species:`merajishi`,level:5}],reward:8,intro:[`いくぜ！`],defeat:[`くっ… まけたか！`],after:[`つぎは まけないぞ！`],smart:!1};export{e as default};

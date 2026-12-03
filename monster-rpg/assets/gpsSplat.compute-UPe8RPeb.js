@@ -1,0 +1,1 @@
+export{n as gpsSplatComputeShaderWGSL}from"./splatFileLoader.pure-8ccz3LER.js";
