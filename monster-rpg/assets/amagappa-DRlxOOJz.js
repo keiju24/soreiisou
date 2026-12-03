@@ -1,0 +1,1 @@
+var e={id:`amagappa`,name:`アマガッパ`,types:[`water`],baseStats:{hp:50,atk:50,def:56,spa:55,spd:58,spe:43},femaleRatio:.125,catchRate:45,baseExp:64,growthRate:`medium_slow`,heightM:.6,weightKg:8.4,color:`#4a8fd8`,learnset:[{level:1,move:`tsukitobashi`},{level:1,move:`odokashi`},{level:7,move:`shibukidama`},{level:14,move:`hayagake`}]};export{e as default};

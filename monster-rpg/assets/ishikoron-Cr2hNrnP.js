@@ -1,0 +1,1 @@
+var e={id:`ishikoron`,name:`イシコロン`,types:[`rock`,`ground`],baseStats:{hp:42,atk:70,def:90,spa:25,spd:30,spe:18},femaleRatio:.5,catchRate:190,baseExp:60,growthRate:`medium_slow`,heightM:.4,weightKg:18,color:`#8d8a84`,learnset:[{level:1,move:`tsukitobashi`},{level:6,move:`koishinage`}]};export{e as default};

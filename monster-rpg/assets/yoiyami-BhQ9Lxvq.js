@@ -1,0 +1,1 @@
+var e={id:`yoiyami`,name:`ヨイヤミ`,types:[`ghost`,`dark`],baseStats:{hp:48,atk:62,def:45,spa:70,spd:52,spe:66},femaleRatio:null,catchRate:120,baseExp:85,growthRate:`medium_fast`,heightM:.8,weightKg:4,color:`#5a4a8a`,learnset:[{level:1,move:`yamikage`},{level:1,move:`odokashi`},{level:9,move:`gaburi`}]};export{e as default};
