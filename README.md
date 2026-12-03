@@ -8,6 +8,12 @@
 | `shimarin-brawl.html` | 大乱交しまりんブラザーズ（Phaser 3） | CPU と最大8人・チーム戦 / オンライン最大8人 |
 | `shimarin-party.html` | しまりんブラザーズ パーティー（すごろく＋ミニゲーム8種） | CPU と最大4人 / オンライン最大4人 |
 | `fire-station-3d.html` | 消防署さんぽ（PlayCanvas・3D。写真をもとにした消防署と、4階建ての室内を歩きまわる） | 1人 |
+| `monster-rpg/` | 3D育成RPG（仮・制作中。Babylon.js。仮の町・道路・家を歩きまわれる） | 1人 |
+
+## 3D育成RPG（monster-rpg/）
+
+- ソースは別の非公開リポジトリ `keiju24/monster-rpg` にあり、ここに置いているのはビルド結果だけです。直接書きかえないでください。
+- 更新するときは monster-rpg で `npm run build` を実行し、`client/dist/` の中身でこの `monster-rpg/` フォルダを置きかえます。
 
 ## オンラインのしくみ
 
