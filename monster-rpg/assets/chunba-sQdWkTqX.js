@@ -1,1 +1,0 @@
-var e={id:`chunba`,name:`チュンバ`,types:[`normal`,`flying`],baseStats:{hp:38,atk:44,def:38,spa:34,spd:36,spe:58},femaleRatio:.5,catchRate:255,baseExp:50,growthRate:`medium_slow`,heightM:.3,weightKg:1.6,color:`#b08a5a`,learnset:[{level:1,move:`tsukitobashi`},{level:5,move:`tsumujikaze`},{level:11,move:`hayagake`}]};export{e as default};

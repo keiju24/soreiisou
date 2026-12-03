@@ -1,0 +1,1 @@
+var e={id:`hibachin`,name:`ヒバチン`,types:[`fire`],baseStats:{hp:42,atk:55,def:40,spa:62,spd:50,spe:63},femaleRatio:.125,catchRate:45,baseExp:64,growthRate:`medium_slow`,evYield:{spe:1},heightM:.5,weightKg:7.5,color:`#e06a3a`,learnset:[{level:1,move:`tsukitobashi`},{level:1,move:`odokashi`},{level:7,move:`hinokodama`},{level:14,move:`hayagake`}]};export{e as default};
