@@ -1,0 +1,1 @@
+var e={id:`konoharu`,name:`コノハル`,types:[`grass`],baseStats:{hp:45,atk:52,def:48,spa:60,spd:55,spe:50},femaleRatio:.125,catchRate:45,baseExp:64,growthRate:`medium_slow`,heightM:.5,weightKg:6.2,color:`#6fb04a`,learnset:[{level:1,move:`tsukitobashi`},{level:1,move:`odokashi`},{level:7,move:`konohagiri`},{level:11,move:`dokunoha`},{level:14,move:`hayagake`}]};export{e as default};

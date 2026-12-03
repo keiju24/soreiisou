@@ -8,27 +8,36 @@
       href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%23c96a4a%27/%3E%3C/svg%3E"
     />
     <title>monster-rpg（開発中）</title>
-    <script type="module" crossorigin src="./assets/index-mLLDSZHP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D_ddJ4CL.css">
+    <script type="module" crossorigin src="./assets/index-BvEULS4O.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BoXrR0nB.css">
   </head>
   <body>
     <div id="frame">
       <canvas id="game" aria-label="ゲーム画面"></canvas>
       <div id="area-name" aria-live="polite"></div>
       <div id="fade"></div>
+      <div id="battle" hidden>
+        <div class="hud hud-enemy" hidden>
+          <div class="hud-top"><span class="hud-name"></span><span class="hud-lv"></span></div>
+          <div class="hud-bottom">
+            <span class="hud-status"></span>
+            <div class="hp"><div class="hp-fill"></div></div>
+          </div>
+        </div>
+        <div class="hud hud-player" hidden>
+          <div class="hud-top"><span class="hud-name"></span><span class="hud-lv"></span></div>
+          <div class="hud-bottom">
+            <span class="hud-status"></span>
+            <div class="hp"><div class="hp-fill"></div></div>
+          </div>
+          <div class="hud-hpnum"></div>
+        </div>
+        <div class="msg" hidden><p class="msg-text"></p></div>
+        <div class="menu" hidden></div>
+      </div>
       <div id="encounter" hidden>
         <div class="enc-flash"></div>
         <div class="enc-iris"></div>
-        <div class="enc-card" role="dialog" aria-live="assertive">
-          <div class="enc-monster" aria-hidden="true"></div>
-          <p class="enc-text">
-            やせいの <b class="enc-name"></b> が <span class="enc-lead"></span>
-          </p>
-          <p class="enc-meta"><span class="enc-level"></span><span class="enc-types"></span></p>
-          <p class="enc-hint">
-            バトルは フェーズ4で 追加します（Enter / Space / クリックで もどる）
-          </p>
-        </div>
       </div>
       <div id="loading" role="status">読み込み中…</div>
       <div id="fps" aria-hidden="true"></div>
