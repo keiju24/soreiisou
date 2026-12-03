@@ -1,0 +1,1 @@
+var e={id:`mom`,steps:[{do:`if`,when:{flags:[`got_starter`]},then:[{do:`say`,text:[`おかえり！ すこし やすんで いきなさい。`]},{do:`heal`},{do:`say`,text:[`てもちの モンスターが げんきに なった！`]},{do:`say`,text:[`{player}、むりは しないでね。`]}],else:[{do:`say`,text:[`{player}、ハカセが よんでいたわよ。`,`けんきゅうじょは むらの みなみ。いってらっしゃい！`]}]}]};export{e as default};

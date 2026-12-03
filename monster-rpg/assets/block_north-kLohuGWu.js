@@ -1,0 +1,1 @@
+var e={id:`block_north`,steps:[{do:`say`,text:[`この さきは あぶないよ。`,`ジムの バッジを もっていない トレーナーは とおせないんだ。`],speaker:`けいびいん`},{do:`playerMove`,x:0,z:15.5}]};export{e as default};

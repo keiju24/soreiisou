@@ -1,0 +1,1 @@
+var e={id:`intro`,steps:[{do:`say`,text:[`…おきた？ きょうは だいじな ひ でしょう？`],speaker:`おかあさん`},{do:`say`,text:[`そうそう、なまえを まだ きいて いなかったね。`]},{do:`name`},{do:`say`,text:[`{player}… すてきな なまえ！`]},{do:`pan`,x:8,z:-10,ms:1400},{do:`say`,text:[`むらの みなみに ある ミズハ ハカセの けんきゅうじょで、はじめての モンスターを もらえるんだって。`]},{do:`say`,text:[`さあ、いってらっしゃい！`]}]};export{e as default};

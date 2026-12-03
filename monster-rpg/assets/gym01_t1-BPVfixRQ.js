@@ -1,0 +1,1 @@
+var e={id:`gym01_t1`,name:`ゴロウ`,className:`やまおとこ`,party:[{species:`ishikoron`,level:8},{species:`ishikoron`,level:9}],reward:30,intro:[`カタネさんに あう まえに おれを こえていけ！`],defeat:[`いわが くだけた…！`],after:[`スイッチを ふむと かべが しずむぞ。`],smart:!1};export{e as default};

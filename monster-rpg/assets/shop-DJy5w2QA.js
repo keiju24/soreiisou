@@ -1,0 +1,1 @@
+var e={id:`shop`,steps:[{do:`say`,text:[`いらっしゃいませ！`],speaker:`おみせの ひと`},{do:`shop`,items:[`tsukamaedama`,`tsuyodama`,`nurigusuri`,`koigusuri`,`dokunuki`,`shibirenuki`,`mezamekou`,`okoshibana`,`oyatsu`]},{do:`say`,text:[`また どうぞ！`]}]};export{e as default};
