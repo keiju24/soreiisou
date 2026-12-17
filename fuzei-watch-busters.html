@@ -113,14 +113,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--title-
   100% { transform: translateY(0) scale(1, 1); }
 }
 
-/* デバッグ */
-#dbg { position: fixed; right: 8px; top: 8px; z-index: 9; padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, .6); font: 12px system-ui, sans-serif; }
-#dbg select { font: inherit; margin: 2px; padding: 2px 4px; border: 1px solid #888; border-radius: 5px; background: #333; color: #fff; cursor: pointer; }
-/* キャラを動かすデバッグ（debug-kuroneko.html をそのまま中に出す） */
+/* 本編（本部）を 中に 出す */
 #play { background: #000; }
 #play iframe { width: 100%; height: 100%; border: 0; display: block; }
-body.playing #dbg { top: auto; bottom: 8px; right: auto; left: 8px; }
-#dbg button { font: inherit; margin: 2px; padding: 2px 8px; border: 1px solid #888; border-radius: 5px; background: #333; color: #fff; cursor: pointer; }
 @media (max-width: 720px) {
   #select { flex-direction: column; }
   .team img { width: min(78vw, 400px); max-height: 32vh; }
@@ -162,26 +157,8 @@ body.playing #dbg { top: auto; bottom: 8px; right: auto; left: 8px; }
 
 <div id="play" class="screen"><iframe id="playFrame" title="キャラを動かす" allow="autoplay; fullscreen"></iframe></div>
 
-<div id="dbg">デバッグ
-  <select id="dJump" title="画面へとぶ">
-    <option value="">画面へとぶ…</option>
-    <option value="select">団えらび</option>
-    <option value="title">タイトル</option>
-    <option value="diary-new">にっきせんたく（はじめから）</option>
-    <option value="diary-cont">にっきせんたく（つづきから）</option>
-    <option value="naming">なまえをきめる</option>
-    <option value="play">キャラを動かす</option>
-    <option value="game">本部（本編・にっき1）</option>
-    <option value="hq">本部（3D）</option>
-    <option value="schoolyard">校庭マップ（歩く）</option>
-    <option value="battle">バトル（インポニャン）</option>
-    <option value="kazami">風見ニュータウン（歩く）</option>
-    <option value="kazamiBattle">風見ニュータウン（バトル操作）</option>
-  </select>
-  <button data-d="drop">落下もう一回</button><button data-d="wipe">にっきを全部消す</button></div>
-
 <script>
-// 風情ウォッチバスターズ（作り直し版・デバッグ）：団をえらぶ → タイトル
+// 風情ウォッチバスターズ：団をえらぶ → タイトル
 const $ = (id) => document.getElementById(id);
 const TEAMS = { kuroneko: { name: '黒猫団', logo: 'img/fwb-logo-kuroneko.png' }, shimainu: { name: '島犬隊', logo: 'img/fwb-logo-shimainu.png' } };
 const SAVE_KEY = 'fwb2.team';
@@ -219,7 +196,6 @@ function show(id) {
   document.body.classList.toggle('playing', id === 'play');
   // キャラを動かす画面をはなれたら、中の 3D を止める（読みこみなおしは次に開いたとき）
   const f = $('playFrame'); if (f && id !== 'play' && f.getAttribute('src')) f.removeAttribute('src');
-  const j = $('dJump'); if (j) j.value = '';
 }
 
 // ---- 団をえらぶ ----
@@ -405,17 +381,6 @@ function drawDots(id = 'dDots') {
 }
 
 // 団えらび・タイトルの操作はマウスだけ（キーボードでは動かさない）
-document.querySelectorAll('#dbg button').forEach(b => b.addEventListener('click', (e) => {
-  e.stopPropagation();
-  if (b.dataset.d === 'drop') startTitle(); else if (b.dataset.d === 'wipe') { saveDiary([null, null, null]); if ($('diary').classList.contains('on')) openDiary(DM.mode); }
-}));
-// ---- デバッグ：ドロップダウンから各画面へとぶ ----
-function openPlay(src = 'debug-kuroneko.html') {
-  timers.forEach(clearTimeout); timers = [];
-  show('play');
-  const f = $('playFrame'); f.src = src;
-  f.onload = () => { try { f.contentWindow.focus(); } catch (e) { } };   // そのままキーボードで動かせるように
-}
 // ---- 本編：本部（fwb-hq.html）。にっきの番号をわたす。タイトルの BGM は止める ----
 function stopBgm() { if (bgmSrc) { try { bgmSrc.stop(); } catch (e) { } bgmSrc = null; } }
 function openGame(slot) {
@@ -426,24 +391,6 @@ function openGame(slot) {
 }
 // 本部の「セーブして タイトルへ」
 addEventListener('message', (e) => { if (e.data && e.data.fwb === 'title') { startTitle(); playBgm(); } });
-function jumpTo(v) {
-  if (!v) return;
-  timers.forEach(clearTimeout); timers = [];
-  if (v === 'select') goSelect();
-  else if (v === 'title') startTitle();
-  else if (v === 'diary-new') openDiary('new');
-  else if (v === 'diary-cont') openDiary('cont');
-  else if (v === 'naming') { DM.d = loadDiary(); openNaming(Math.max(0, DM.d.findIndex(x => !x))); }
-  else if (v === 'play') openPlay();
-  else if (v === 'game') openGame(0);
-  else if (v === 'hq') openPlay('debug-hq.html');
-  else if (v === 'schoolyard') openPlay('debug-map.html?map=schoolyard');
-  else if (v === 'battle') openPlay('debug-battle.html');
-  else if (v === 'kazami') openPlay('debug-map.html?map=kazami');
-  else if (v === 'kazamiBattle') openPlay('debug-battle.html?map=kazami');
-}
-$('dJump').addEventListener('change', (e) => { jumpTo(e.target.value); e.target.blur(); });
-$('dJump').addEventListener('pointerdown', (e) => e.stopPropagation());
 setCur(null);
 // ---- タイトルの背景を組み立てる ----
 (() => {

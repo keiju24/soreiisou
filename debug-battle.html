@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>バトル デバッグ</title>
+<title>風情ウォッチバスターズ バトル</title>
 <link rel="preload" href="fonts/LightNovelPOPv2.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: 'FWB'; src: url('fonts/LightNovelPOPv2.woff2') format('woff2'); font-display: block; }
@@ -297,7 +297,7 @@ function playClip(name, fade = .1, speed = 1) {
 // =====================================================================
 let TS_KEY = 'fwb2.techset.' + DAN + '.' + CHAR; const LV_KEY = 'fwb2.level';
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
-let level = store.get(LV_KEY, 1);
+let level = QS.has('slot') ? PLV : store.get(LV_KEY, 1);   // 本編からは 本部の レベルで 技を おぼえる
 const learned = (id) => { const L = SK[id].learn; return !L || level >= (L.level || 1); };
 function loadTechset(C, chName) {
   let t = Object.assign({}, C.defaultSet, store.get('fwb2.techset.' + DAN + '.' + chName, {}));
@@ -1316,7 +1316,7 @@ function toggleTechset(on) {
   el.classList.toggle('on', on); if (on) { tsPick = techset[tsSel]; renderTs(); }
 }
 function renderTs() {
-  $('tsWho').textContent = CH.name; $('tsLv').value = level;
+  $('tsWho').textContent = CH.name; $('tsLv').value = level; $('tsLv').parentElement.style.display = QS.has('slot') ? 'none' : '';
   const slot = (s, label, id, fixed) => `<div class="tslot${fixed ? ' fixed' : ''}${tsSel === s ? ' cur' : ''}" data-s="${s}"><span class="s">${label}</span><div>${SK[id].name}<small>${fixed ? '変更できない' : 'クリックで えらぶ'}</small></div></div>`;
   $('tsSlots').innerHTML = slot('A', 'A', CH.fixed.A, true) + slot('X', 'X', techset.X) + slot('Y', 'Y', techset.Y) + slot('SP', '必', CH.fixed.special, true) + slot('SK', 'ス', CH.fixed.skill, true);
   $('tsSlots').querySelectorAll('.tslot:not(.fixed)').forEach(e => e.onclick = () => { tsSel = e.dataset.s; tsPick = techset[tsSel]; renderTs(); });
