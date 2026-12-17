@@ -1435,7 +1435,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261217on2';
+const ASSET_V = '20261217on3';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -4416,7 +4416,8 @@ function hostData(conn, d) {
     for (const k of ['x', 'y', 'z', 'f']) if (Number.isFinite(m[k])) P[k] = m[k];
     P.x = Math.max(-1, Math.min(RW + 1, P.x)); P.z = Math.max(-RD - 1, Math.min(1, P.z)); P.y = Math.max(-1, Math.min(FH + 2, P.y)); P.m = !!m.m;
     if (m.full && (S.cur === 'nakama' || S.cur === 'dispatch')) renderScreen();
-  } else if (m.t === 'stamp' && m.s >= 0 && m.s < STAMPS.length) { bcast({ t: 'stamp', id: mem.id, s: m.s | 0 }); showStamp(mem.id, m.s | 0); }
+  } else if (m.t === 'mvskip') { bcast({ t: 'mvskip' }); if (MV.on) mvFinish(); }
+  else if (m.t === 'stamp' && m.s >= 0 && m.s < STAMPS.length) { bcast({ t: 'stamp', id: mem.id, s: m.s | 0 }); showStamp(mem.id, m.s | 0); }
 }
 function hostDrop(conn) {
   if (!NET.conns.has(conn.peer)) return;
@@ -4467,6 +4468,7 @@ async function netJoin(target) {
 }
 function guestData(d, timer) {
   let m; try { m = JSON.parse(d); } catch (e) { return; }
+  if (m.t === 'mvskip') { if (MV.on) mvFinish(); return; }
   if (m.t === 'movie') { NET.btag = String(m.tag || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16); if (NET.btag) NET.sortie = { tag: NET.btag, host: false, n: 0, party: [], at: Date.now() }; const q = QUESTS.find(x => x.key === m.q); if (q && !MV.on && !BT.on) { if (state.ui === 'talk') advanceTalk(); closePad(true); playSortieMovie(q, { crew: Array.isArray(m.crew) ? m.crew.slice(0, 4) : null, plan: Array.isArray(m.plan) && m.plan.length === 4 && [0, 1, 2, 3].every(n => m.plan.includes(n)) ? m.plan : null }); } return; }
   if (m.t === 'welcome') {
     clearTimeout(timer); Object.assign(NET, { on: true, host: false, me: m.you, busy: '', myReady: false });
@@ -5172,7 +5174,8 @@ function mvFinish() {
   startSortie(MV.q);
   setTimeout(() => $('mvBlack').classList.remove('on'), 420);
 }
-function mvSkip() { if (MV.on && mvTime() > .3) mvFinish(); }
+// スキップ：マルチでは 全員の ムービーを いっしょに とばす（ひとりだけ 先に 戦闘へ 行って はぐれないように）
+function mvSkip() { if (!(MV.on && mvTime() > .3)) return; if (NET.on) { if (NET.host) bcast({ t: 'mvskip' }); else send(NET.hostConn, { t: 'mvskip' }); } mvFinish(); }
 
 // =====================================================================
 //  Blender で作った 救急車（models/ambulance.glb）と 風見ニュータウン（models/kazami.glb）
@@ -5255,7 +5258,7 @@ function startSortie(q) {
   save.quest = q.key; writeSave(); saveTimer = 1e9;
   $('sortieLoad').classList.add('on'); try { bgm.pause(); } catch (e) { }
   if (net) { try { NET.peer && NET.peer.destroy(); } catch (e) { } }   // 募集の つながりは 閉じて、戦闘の ページで つなぎ直す
-  setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&team=${TEAM_ID}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}${net}&t=${Date.now()}`; }, SO && SO.host ? 600 : 30);   // t：毎回 ちがう アドレスに して 古い 戦闘画面（キャッシュ）を 使わない
+  setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&team=${TEAM_ID}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}${net}&t=${Date.now()}`; }, SO ? (SO.host ? 700 : 400) : 30);   // マルチ：知らせが とどいてから ページを うつる   // t：毎回 ちがう アドレスに して 古い 戦闘画面（キャッシュ）を 使わない
 }
 // 出動から もどったとき：報酬（朕玉・素材・アイテム）を セーブに入れて、結果を見せる
 function applyBattleResult() {
