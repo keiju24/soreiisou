@@ -1435,7 +1435,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261202it2';
+const ASSET_V = '20261217nd1';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2419,7 +2419,7 @@ function newSave() {
   return {
     v: 2, name: DIARY.name || '新人隊員', coins: 2000, team: [LEADER0, null, null, null], tactic: 0,
     chars: {}, equips: [], nextId: 1, mats: {}, items: {}, set: [null, null], quest: null,
-    seen: {}, crafted: {}, settings: { bgm: 3, se: 4, quality: 1, zoom: 1, text: 1, guide: 1, demo: 1 },
+    seen: {}, crafted: {}, settings: { bgm: 3, se: 4, quality: 1, zoom: 1, text: 1, guide: 1, demo: 0 },
     daily: '', gift: false, play: 0,
     own: Object.fromEntries(STARTERS.map(k => [k, 1])), gacha: 0,
   };
@@ -2456,6 +2456,7 @@ const save = (() => {
 // デモプレイ用：せっていの「朕玉（デモ用）」が「むげん」のあいだは、朕玉がへらない（表示は ∞）。
 // 本当の朕玉は realCoins にとっておき、セーブにもそちらを書く
 const DEMO_COINS = 99999999;
+save.settings.demo = 0;   // デモモードは 解除ずみ（前の セーブで 「むげん」に なっていても ふつうに もどす）
 let realCoins = save.coins;
 Object.defineProperty(save, 'coins', {
   get() { return save.settings.demo ? DEMO_COINS : realCoins; },
@@ -3425,7 +3426,6 @@ const SET_ROWS = [
   ['zoom', 'カメラの距離', ['近い', 'ふつう', '遠い'], '本部を見下ろすカメラの距離を変えます'],
   ['text', '文字の速さ', ['おそい', 'ふつう', 'はやい'], '会話の文字が出る速さを変えます'],
   ['guide', '操作ガイド', ['表示しない', '表示する'], '画面の下の操作説明を出すかどうかを変えます'],
-  ['demo', '朕玉（デモ用）', ['ふつう', 'むげん'], 'デモプレイ用。「むげん」のあいだは朕玉がへりません（ふつうにもどすと、もとの朕玉にもどります）'],
 ];
 SCREENS.settei = () => ({
   title: 'せってい', sub: 'CONFIG / 音量・画質・操作・データ', cols: '1fr 320px',
