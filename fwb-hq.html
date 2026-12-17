@@ -1435,7 +1435,7 @@ function tmat(t, tu, tv, o = {}) {
 
 // ---- 置き方の道具 ----
 // モデルを 直したら ASSET_V を かえる（ブラウザに のこった 古いモデルを 使わないように）
-const ASSET_V = '20261217on1';
+const ASSET_V = '20261217on2';
 let colliders = [], furnNoCol = false;   // furnNoCol：家具の当たり判定は hq.glb から作ったもの（models/hq.col.json）を使う          // 出動中は戦闘マップの当たり判定に入れかえる
 let root = app.root;
 function addCol(x0, x1, y0, y1, z0, z1) { colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }); }
@@ -2399,7 +2399,7 @@ async function boot() {
   uiInit();
   tcv.style.display = 'none'; startGame();
   document.body.dataset.ready = '1';
-  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), iconURL: (...a) => iconURL(...a), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, ITEMS, btUseItem: (i) => btUseItem(i), CREW, animate, STAM};
+  if (new URLSearchParams(location.search).has('debug')) window.__dbg = { app, get player() { return player; }, state, gaStart: (r) => gaStart(r), iconURL: (...a) => iconURL(...a), startGame, setPlayer, FH, npcs, openPad, openScreen, interact, save, NET, GA, Snd, BT, startSortie, QUESTS, MV, playSortieMovie , makeChar, ITEMS, btUseItem: (i) => btUseItem(i), netCreate, netJoin, netRoomQuest, netSendMe, ACT, S, CREW, animate, STAM};
 }
 
 // =====================================================================
@@ -3613,6 +3613,7 @@ Object.assign(ACT, {
       // 全員に同じメンバー・同じ乗りこみ方を送って、そろって再生する
       const crew = teamView().map(sl => sl.key).filter(Boolean), plan = [0, 1, 2, 3].sort(() => Math.random() - .5);
       NET.btag = Array.from({ length: 8 }, () => CODE_CHARS[Math.random() * CODE_CHARS.length | 0]).join('');   // 戦闘の ページで つなぎ直す 合言葉
+      NET.sortie = { tag: NET.btag, host: true, n: NET.room.members.length - 1, party: teamView().filter(sl => sl.kind === 'cpu' && sl.key).map(sl => sl.key), at: Date.now() };   // 募集が 切れても 戦闘で つなぎ直せるように 覚えておく
       bcast({ t: 'movie', q: q.key, crew, plan, tag: NET.btag });
       setTimeout(() => playSortieMovie(q, { crew, plan }), 250);
     } else playSortieMovie(q);
@@ -4461,12 +4462,12 @@ async function netJoin(target) {
     NET.hostConn = conn;
     conn.on('open', () => send(conn, { t: 'join', ...myInfo() }));
     conn.on('data', d => guestData(d, timer));
-    conn.on('close', () => { if (NET.on) netReset('ホストが募集を閉じました'); });
+    conn.on('close', () => { if (NET.on) netReset(NET.sortie ? '' : 'ホストが募集を閉じました'); });
   });
 }
 function guestData(d, timer) {
   let m; try { m = JSON.parse(d); } catch (e) { return; }
-  if (m.t === 'movie') { NET.btag = String(m.tag || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16); const q = QUESTS.find(x => x.key === m.q); if (q && !MV.on && !BT.on) { if (state.ui === 'talk') advanceTalk(); closePad(true); playSortieMovie(q, { crew: Array.isArray(m.crew) ? m.crew.slice(0, 4) : null, plan: Array.isArray(m.plan) && m.plan.length === 4 && [0, 1, 2, 3].every(n => m.plan.includes(n)) ? m.plan : null }); } return; }
+  if (m.t === 'movie') { NET.btag = String(m.tag || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16); if (NET.btag) NET.sortie = { tag: NET.btag, host: false, n: 0, party: [], at: Date.now() }; const q = QUESTS.find(x => x.key === m.q); if (q && !MV.on && !BT.on) { if (state.ui === 'talk') advanceTalk(); closePad(true); playSortieMovie(q, { crew: Array.isArray(m.crew) ? m.crew.slice(0, 4) : null, plan: Array.isArray(m.plan) && m.plan.length === 4 && [0, 1, 2, 3].every(n => m.plan.includes(n)) ? m.plan : null }); } return; }
   if (m.t === 'welcome') {
     clearTimeout(timer); Object.assign(NET, { on: true, host: false, me: m.you, busy: '', myReady: false });
     if (m.ch !== save.team[0]) { const j = save.team.indexOf(m.ch); if (j > 0) save.team[j] = save.team[0]; save.team[0] = m.ch; setPlayer(m.ch); }
@@ -5245,15 +5246,16 @@ const kzInArena = (p) => p.x > KZ.arena[0][0] && p.x < KZ.arena[1][0] && p.z > K
 // セーブを書いてから 風見ニュータウンの ミッションへ。結果は もどってきたときに applyBattleResult でうけとる
 function startSortie(q) {
   // オンライン：募集の メンバーで 戦闘の ページへ。ホストは 自分の CPU も つれていく。ゲストは 自分の 隊員だけ
+  // （ホストが 先に 戦闘へ 行くと 募集の つながりが 切れるので、出動の 合図で 覚えた NET.sortie を 使う）
   let net = '';
-  if (NET.on && NET.room && NET.btag) {
-    const mine = NET.host ? teamView().filter(sl => sl.kind === 'cpu' && sl.key).map(sl => sl.key) : [];
-    net = `&net=${NET.host ? 'h' : 'g'}&tag=${NET.btag}&nm=${encodeURIComponent(save.name || '隊員')}&n=${NET.room.members.length - 1}&party=${mine.join(',')}` + (new URLSearchParams(location.search).get('peerhost') ? '&peerhost=' + new URLSearchParams(location.search).get('peerhost') : '');
+  const SO = NET.sortie && Date.now() - NET.sortie.at < 10 * 60 * 1000 ? NET.sortie : null; NET.sortie = null;
+  if (SO) {
+    net = `&net=${SO.host ? 'h' : 'g'}&tag=${SO.tag}&nm=${encodeURIComponent(save.name || '隊員')}&n=${SO.n}&party=${SO.party.join(',')}` + (new URLSearchParams(location.search).get('peerhost') ? '&peerhost=' + new URLSearchParams(location.search).get('peerhost') : '');
   }
   save.quest = q.key; writeSave(); saveTimer = 1e9;
   $('sortieLoad').classList.add('on'); try { bgm.pause(); } catch (e) { }
   if (net) { try { NET.peer && NET.peer.destroy(); } catch (e) { } }   // 募集の つながりは 閉じて、戦闘の ページで つなぎ直す
-  setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&team=${TEAM_ID}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}${net}&t=${Date.now()}`; }, net && NET.host ? 600 : 30);   // t：毎回 ちがう アドレスに して 古い 戦闘画面（キャッシュ）を 使わない
+  setTimeout(() => { location.href = `debug-battle.html?map=kazami&mission=${q.mission || 'kazami'}&slot=${SLOT}&team=${TEAM_ID}&q=${encodeURIComponent(q.key)}&v=${ASSET_V}${net}&t=${Date.now()}`; }, SO && SO.host ? 600 : 30);   // t：毎回 ちがう アドレスに して 古い 戦闘画面（キャッシュ）を 使わない
 }
 // 出動から もどったとき：報酬（朕玉・素材・アイテム）を セーブに入れて、結果を見せる
 function applyBattleResult() {
